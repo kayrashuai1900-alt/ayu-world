@@ -4,118 +4,179 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fff2dc">
-<meta name="description" content="我是阿鱼，产品经理出身，和 AI 一起做游戏、产品和短片。跟我潜进海里，打开沿途的漂流瓶。">
-<title>阿鱼的世界 · 一场海底漂流展</title>
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>阿鱼的世界 · 海底之旅</title>
 <link rel="icon" href="assets/fish.webp">
 <link rel="preload" href="assets/sea.webp" as="image" fetchpriority="high">
 <link rel="preload" href="assets/fish.webp" as="image" fetchpriority="high">
-<link rel="stylesheet" href="ocean.css">
+<link rel="stylesheet" href="assets/ocean.css">
+<link rel="stylesheet" href="assets/coast.css">
+<link rel="stylesheet" href="assets/voyage.css">
+<link rel="stylesheet" href="assets/world.css">
+<link rel="stylesheet" href="assets/play.css">
+<link rel="stylesheet" href="assets/cabinet.css">
+<link rel="stylesheet" href="assets/hearth.css">
 </head>
 <body>
 <div id="distance" aria-hidden="true"></div>
 <main id="stage" aria-label="阿鱼的世界，滚动下潜">
+  <div id="camera">
   <div class="environment" aria-hidden="true">
     <img class="sea-layer" id="kelp" alt="" decoding="async" src="assets/kelp.webp">
     <img class="sea-layer" id="abyss" alt="" fetchpriority="low" decoding="async" src="assets/abyss.webp">
-    <div class="sea-layer" id="surface"><img fetchpriority="high" alt="" src="assets/sea.webp"></div>
+    <div class="sea-layer" id="surface">
+      <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+        <defs>
+          <!-- Let the sky show through the pale paper, keeping the original painted wave in front. -->
+          <filter id="wave-ink" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+            <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 -3.8 0 1 2.51"/>
+          </filter>
+          <filter id="dry-brush" x="-10%" y="-10%" width="120%" height="120%">
+            <feTurbulence type="fractalNoise" baseFrequency=".38" numOctaves="3" seed="12" result="grain"/>
+            <feDisplacementMap in="SourceGraphic" in2="grain" scale="2.3" xChannelSelector="R" yChannelSelector="G"/>
+          </filter>
+          <linearGradient id="sunset" x2="0" y2="1">
+            <stop stop-color="#ff8751"/><stop offset=".85" stop-color="#f5523c"/>
+          </linearGradient>
+          <path id="gull" d="M0 0Q7 -1 11 4Q14 -3 25 -5Q15 -1 12 7Q8 2 0 0Z"/>
+          <path id="wisp" d="M0 5L56 3 35 2 95 0 130 2 116 3 179 4 98 6 143 7 58 7 71 6Z"/>
+          <path id="glint" d="M0 -7Q.7 -.6 5 0Q.7 .6 0 7Q-.7 .6 -5 0Q-.7 -.6 0 -7"/>
+        </defs>
+      </svg>
+      <div class="sky dawn">
+        <svg class="sky-art" viewBox="0 0 400 240">
+          <circle cx="200" cy="120" r="34" fill="#ffac72" filter="url(#dry-brush)"/>
+          <g fill="#fff4de" filter="url(#dry-brush)">
+            <use href="#wisp" x="70" y="132"/><use href="#wisp" x="184" y="143"/>
+          </g>
+          <g fill="#355777"><use href="#gull" transform="translate(118 64) rotate(-9) scale(.73)"/><use href="#gull" transform="translate(90 78) scale(.46)"/></g>
+        </svg>
+      </div>
+      <div class="sky day">
+        <svg class="sky-art" viewBox="0 0 400 240">
+          <circle cx="200" cy="120" r="29" fill="#ffda89" filter="url(#dry-brush)"/>
+          <g fill="#fffaf0" filter="url(#dry-brush)">
+            <use href="#wisp" x="180" y="131"/><use href="#wisp" transform="translate(245 141) scale(.46 .37)"/>
+          </g>
+          <g class="gulls" fill="#183b63">
+            <use href="#gull" transform="translate(79 162) rotate(9) scale(1.06)"/>
+            <use href="#gull" transform="translate(118 147) rotate(-8) scale(.76)"/>
+            <use href="#gull" transform="translate(145 156) rotate(8) scale(.46)"/>
+          </g>
+        </svg>
+      </div>
+      <div class="sky dusk">
+        <svg class="sky-art" viewBox="0 0 400 240">
+          <circle cx="200" cy="120" r="60" fill="url(#sunset)" filter="url(#dry-brush)"/>
+          <g fill="#ffdfaa" opacity=".74" filter="url(#dry-brush)">
+            <use href="#wisp" transform="translate(43 121) scale(.86 .62)"/>
+            <use href="#wisp" transform="translate(98 130) scale(.83 .32)"/>
+          </g>
+          <g class="gulls" fill="#623746">
+            <use href="#gull" transform="translate(252 41) rotate(-12) scale(.93)"/>
+            <use href="#gull" transform="translate(287 22) rotate(4) scale(.57)"/>
+          </g>
+        </svg>
+      </div>
+      <div class="sky night">
+        <svg class="stars" viewBox="0 0 1000 730" preserveAspectRatio="none">
+          <path d="M43 134h.1M152 92h.1M211 36h.1M258 122h.1M375 86h.1M409 52h.1M480 194h.1M534 70h.1M573 130h.1M688 48h.1M736 163h.1M803 88h.1M669 254h.1M537 305h.1M446 356h.1M342 485h.1M164 521h.1M34 347h.1" stroke="#fff5df" stroke-width="2" vector-effect="non-scaling-stroke"/>
+          <path d="M19 244h.1M71 175h.1M125 107h.1M273 75h.1M315 133h.1M300 23h.1M408 118h.1M432 147h.1M469 75h.1M505 114h.1M566 22h.1M612 81h.1M685 111h.1M787 110h.1M766 35h.1M742 56h.1M853 67h.1M490 270h.1M560 255h.1M606 295h.1M564 396h.1M422 395h.1M418 438h.1M380 478h.1M57 481h.1M260 494h.1M110 516h.1" stroke="#ffefdb" stroke-width="1.1" vector-effect="non-scaling-stroke"/>
+          <g fill="#ffe6aa"><use href="#glint" x="345" y="74"/><use href="#glint" x="561" y="209"/><use href="#glint" x="722" y="91"/></g>
+        </svg>
+        <svg class="sky-art" viewBox="0 0 400 240">
+          <path d="M181 85A40 40 0 1 0 235 139A40 40 0 0 1 181 85Z" fill="#fff1bf" filter="url(#dry-brush)"/>
+          <g fill="#fff4ce"><use href="#glint" x="231" y="94"/><circle cx="267" cy="112" r="1.5"/><circle cx="157" cy="65" r="1.2"/></g>
+        </svg>
+      </div>
+      <img fetchpriority="high" alt="" src="assets/sea.webp" style="filter:url(#wave-ink)">
+    </div>
     <div id="tint"></div>
     <div id="rays"></div>
     <div id="drift"></div>
   </div>
   <canvas id="silt" aria-hidden="true"></canvas>
-  <div class="journey">
-    <section class="chapter present home" id="top" aria-label="海面">
-      <div class="opening">
-        <h1><img fetchpriority="high" src="assets/signature.webp" alt="阿鱼的世界" width="980" height="299"></h1>
-        <p>我是阿鱼，和 AI 一起做游戏、产品和短片。<br>我把作品装进漂流瓶，留了一只给你。</p>
-      </div>
-      <button class="dive" data-go="1">跟我下潜<svg width="22" height="33" viewBox="0 0 22 33" aria-hidden="true"><path d="M11.4 2Q10 17 11.1 30M3 21L11 30 19 20"/></svg></button>
-    </section>
-    <section class="chapter exhibit" id="cinema" aria-label="放映室">
-      <button class="flask" data-panel="film" aria-label="打开海底放映室"><img src="assets/film.webp" alt="一台老放映机，灯光里藏着一座小镇。"></button>
-      <div class="copy">
-        <div class="folio">01 <i></i> 影像</div>
-        <h2>海底放映室</h2>
-        <p>如果 AI 能当一天人类，它会怎么过？<br>我把和 AI 的几段对话，拍成了像素短片。</p>
-        <button class="action" data-panel="film"><span class="play">▶</span> 挑一部看</button>
-      </div>
-    </section>
-    <section class="chapter exhibit flip" id="town" aria-label="苏七镇奇缘">
-      <button class="flask" data-panel="town" aria-label="打开苏七镇的漂流瓶"><img decoding="async" fetchpriority="low" src="assets/town.webp" alt="玻璃瓶里，石桥两边挂起红灯笼。"></button>
-      <div class="copy">
-        <div class="folio">02 <i></i> 像素叙事游戏</div>
-        <h2>苏七镇奇缘</h2>
-        <p>写一封婚礼请柬，要走过多少地方？<br>在苏七镇，连一张信纸也有自己的来路。</p>
-        <button class="action" data-panel="town">拆开请柬 <b>↗</b></button>
-        <a class="quiet" href="https://sqzqy.ayu.thinkinggyro.com/" target="_blank" rel="noopener noreferrer">直接试玩 ↗</a>
-      </div>
-    </section>
-    <section class="chapter exhibit" id="race" aria-label="落日飞车">
-      <button class="flask" data-panel="race" aria-label="打开落日飞车的漂流瓶"><img decoding="async" fetchpriority="low" src="assets/race.webp" alt="一辆红色赛车正绕过落日下的弯道。"></button>
-      <div class="copy">
-        <div class="folio">03 <i></i> 网页赛车游戏</div>
-        <h2>落日飞车</h2>
-        <p>这只瓶子里，太阳还没落下。<br>从火焰山的红土出发，跑过八个赛地，二十四段路。</p>
-        <a class="action" href="https://lrfc.ayu.thinkinggyro.com/" target="_blank" rel="noopener noreferrer">上赛道 <b>↗</b></a>
-        <button class="quiet" data-panel="race">看游戏画面</button>
-      </div>
-    </section>
-    <section class="chapter exhibit flip" id="studio" aria-label="工作室">
-      <button class="flask" data-panel="studio" aria-label="翻开产品手记"><img decoding="async" fetchpriority="low" src="assets/studio.webp" alt="一盏台灯照在打开的原型手稿上。"></button>
-      <div class="copy">
-        <div class="folio">04 <i></i> 产品设计</div>
-        <h2>灯下的手记</h2>
-        <p>做产品经理时，我常从一个小问题开始。<br>比如，预约咨询时，你会先找时间，还是先找人？</p>
-        <button class="action" data-panel="studio">翻看两个原型 <b>↗</b></button>
-      </div>
-    </section>
-    <section class="chapter exhibit" id="work" aria-label="合作与报价">
-      <button class="flask" data-panel="rates" aria-label="打开合作与报价"><img decoding="async" fetchpriority="low" src="assets/ink.webp" alt="一支红色羽毛笔，蘸了半瓶海水蓝的墨。"></button>
-      <div class="copy">
-        <div class="folio">05 <i></i> 合作</div>
-        <h2>从一句话开始</h2>
-        <p>想做个游戏，还是让一件麻烦事变简单？<br>说说你的想法，我来做一个能试的版本。</p>
-        <button class="action" data-panel="rates">合作与报价 <b>↗</b></button>
-        <button class="quiet" data-panel="contact">直接聊聊</button>
-      </div>
-    </section>
-    <section class="chapter exhibit flip final" id="letter" aria-label="联系阿鱼">
-      <button class="flask" data-panel="contact" aria-label="写一封信给阿鱼"><img decoding="async" fetchpriority="low" src="assets/post.webp" alt="最后一只瓶子里有一张空白信纸。"></button>
-      <div class="copy">
-        <div class="folio">06 <i></i> 海底信箱</div>
-        <h2>这只瓶子，<br>留给你。</h2>
-        <p>写下你想做的事，一句话就好。</p>
-        <button class="action" data-panel="contact">给阿鱼写信 <b>↗</b></button>
-        <button class="quiet" data-panel="bio">看简历</button>
-      </div>
-      <button class="return" data-go="0">↑　回到海面</button>
-    </section>
+  <div id="headland" aria-hidden="true">
+    <i id="jetty"></i>
   </div>
   <div id="swimmer" aria-hidden="true"><img src="assets/fish.webp" id="carp" fetchpriority="high" alt=""><canvas id="animal"></canvas></div>
   <div id="fronds" aria-hidden="true"></div>
-  <nav class="stones" aria-label="海流导航"></nav>
-  <header>
-    <div class="instruments">
+  <div id="outside">
+    <header class="mast">
+      <div class="instruments">
       <button id="sound" aria-label="听海，打开环境声音" aria-pressed="false"><span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="soundtext">听海</span></button>
       <button id="clock" aria-label="切换海面光线"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="12" cy="12" r="9.7"/><path id="hands" d="M12 5v7l4 2"/></svg><span></span></button>
     </div>
-    <nav class="links" aria-label="主导航">
-      <button data-panel="map">作品<span class="cross">＋</span></button>
-      <button data-panel="bio">简历</button>
-      <button data-panel="contact">联系</button>
-    </nav>
-  </header>
-  <div id="time-note" role="status"></div>
-</main>
-<dialog id="dialog" aria-labelledby="panel-title">
-  <div class="paper">
-    <button class="close" aria-label="关闭，回到海里" title="关闭" id="close"><svg viewBox="0 0 26 26" width="24" height="24"><path d="M4 4L22 22M22 4L4 22"/></svg></button>
-    <div id="inside"></div>
+      <nav class="links" aria-label="主导航">
+        <button data-locale>EN</button><button id="shortcut">跳过序章</button>
+        <button data-direct="letter">写信</button>
+      </nav>
+    </header>
+    <div id="time-note" role="status"></div>
+    <div class="journey">
+      <section class="chapter present home" id="top" aria-label="海边">
+        <div class="opening"><h1><img fetchpriority="high" src="assets/signature.webp" alt="阿鱼的世界" width="980" height="299"></h1><div class="verse"><p id="motto"></p><button id="poem" aria-haspopup="dialog"></button></div></div>
+        <button id="plank" aria-haspopup="dialog"><img src="assets/shore.webp" alt=""><span></span></button>
+        <div class="shore-note"><i>Make the world just a little better.</i><small data-ver></small></div>
+        <button class="dive" id="drive">提灯入海<svg width="22" height="33" viewBox="0 0 22 33" aria-hidden="true"><path d="M11.4 2Q10 17 11.1 30M3 21L11 30 19 20"/></svg></button>
+      </section>
+    </div>
+    <button id="tiny-light" aria-label="唤来小灯鱼" hidden></button>
+    <nav class="stones" aria-label="旅程站点"></nav>
+    <nav class="travel" aria-label="沿途移动" hidden><button id="prev"></button><button id="next"></button></nav>
+    <p class="sr" id="scene-description" role="status"></p>
   </div>
-</dialog>
-<noscript>阿鱼的世界需要启用 JavaScript 才能下潜。你也可以直接访问 <a href="https://sqzqy.ayu.thinkinggyro.com/">苏七镇奇缘</a> 或 <a href="https://lrfc.ayu.thinkinggyro.com/">落日飞车</a>。</noscript>
-<script src="sound.js"></script>
-<script src="ocean.js"></script>
-<script src="journal.js"></script>
-</body>
-</html>
+  <canvas id="glow" aria-hidden="true"></canvas>
+  </div>
+  <section id="room" aria-labelledby="room-title" hidden>
+    <div class="room-top"><button id="leave">←　回到海里</button><div class="inside-controls"><button id="music" aria-pressed="false">听海</button><button data-locale>EN</button><span id="room-title"></span></div></div>
+    <div id="experience" tabindex="-1"></div>
+  </section>
+  <p id="discovery" aria-live="polite"></p>
+  <div id="guest" aria-hidden="true">
+    <svg viewBox="0 0 60 86" overflow="visible">
+      <defs><radialGradient id="lamp-bloom"><stop stop-color="#fffa92" stop-opacity=".95"/><stop offset=".29" stop-color="#ffbd42" stop-opacity=".36"/><stop offset="1" stop-color="#ff9b24" stop-opacity="0"/></radialGradient></defs>
+      <g stroke="#102748" stroke-width="2.5" stroke-linejoin="round">
+        <g stroke-width="8"><path class="leg" d="M24 60L22 81 18 81"/><path class="leg" d="M34 60L36 81 40 81"/></g>
+        <path fill="#fff2d9" d="M19 36Q11 45 10 64Q24 72 48 64Q47 48 39 36Z"/>
+        <path fill="#ff7458" stroke-width="1.5" d="M17 39Q4 43 -6 38L-14 48Q-3 45 9 48L21 43Z"/>
+        <g class="head">
+          <path fill="#fff4db" d="M10 30C6 17 15 3 30 3Q48 3 49 25Q53 42 30 42Q14 42 10 30Z"/>
+          <path fill="#102748" d="M21 29Q22 16 37 18Q51 17 50 29Q48 38 36 37Q22 39 21 29Z"/>
+          <g fill="#fff0ca" stroke="none"><circle cx="32" cy="27" r="2.45"/><circle cx="43" cy="27" r="2.45"/></g>
+        </g>
+        <path fill="#ff7051" stroke-width="1.5" d="M14 35Q30 43 45 36L46 43Q28 51 13 42Z"/>
+        <path class="hand" stroke-linecap="round" stroke="#162a48" stroke-width="4" d="M20 49L17 58M42 49L54 46"/>
+        <path class="knuckle" stroke-linecap="round" stroke="#fff3d1" stroke-width="7" fill="none" d="M37 50Q61 53 67 29"/>
+        <path class="hood" fill="#fcddb6" d="M11 31C4 12 18 3 30 3Q48 3 49 24L46 34Q28 43 11 31Z"/>
+        <g class="lantern">
+          <circle cx="64" cy="59" r="56" fill="url(#lamp-bloom)" stroke="none"/>
+          <path fill="none" d="M54 46L65 42M58 54Q65 33 71 54" stroke="#202446"/>
+          <path d="M55 55Q63 47 73 55L71 68Q63 74 57 68Z" fill="#ffaf3f" stroke="#ad5125" stroke-width="1.6"/>
+          <ellipse cx="64" cy="61" rx="6" ry="8" fill="#fffbc6" stroke="none"/>
+          <path d="M58 52L71 52M58 70H70" stroke-width="3.6" stroke="#633d32"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+</main>
+<section id="goodbye" hidden>
+    <div class="last-words"><h2 id="thank"></h2><i>Make the world just a little better.</i>
+    <nav><button id="again"></button><button id="parting"></button></nav></div>
+    <small data-ver></small></section>
+<dialog id="origin"><h2></h2><p></p><p></p><button></button></dialog>
+<noscript>阿鱼的世界需要启用 JavaScript。</noscript>
+<script src="assets/config.js"></script>
+<script src="assets/world.js"></script>
+<script src="assets/sound.js"></script>
+<script src="assets/qr.js"></script>
+<script src="assets/play.js"></script>
+<script src="assets/cabinet.js"></script>
+<script src="assets/hearth.js"></script>
+<script src="assets/coast.js"></script>
+<script src="assets/reefs.js"></script>
+<script src="assets/wildlife.js"></script>
+<script src="assets/lanterns.js"></script>
+<script src="assets/ocean.js"></script>
+</body></html>

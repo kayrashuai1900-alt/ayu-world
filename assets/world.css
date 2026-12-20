@@ -1,0 +1,136 @@
+/* Shared stage, with all furniture anchored to its painted backdrop. */
+#stage #room{display:block;position:absolute;inset:0;padding:0;background:#031837;overflow:hidden}
+#room #experience{position:absolute;inset:0;overflow:hidden;isolation:isolate}
+#stage #room .room-top{position:absolute;inset:0 0 auto;height:calc(62px + env(safe-area-inset-top));padding:env(safe-area-inset-top) max(3.4vw,22px) 0;z-index:7;background:linear-gradient(#010c24e3,#02143375 60%,transparent);pointer-events:none}
+#room .room-top button{pointer-events:auto;letter-spacing:.055em;font-size:16px;transition:color .2s}
+.inside-controls{display:flex;align-items:center;gap:clamp(16px,2.2vw,36px)}
+#room-title{padding-left:2.1vw;border-left:1px solid #ffdfa559;line-height:1.2;color:#ffdeb3;text-shadow:0 2px 8px #091425}
+#room.immersive .room-top,#room.immersive~#guest,body:has(dialog[open]) #guest{display:none!important}
+html:has(dialog[open]){overflow:hidden}
+#guest .knuckle,#guest .hood{display:none}
+#guest[data-pose=back] .hood,#guest[data-pose=knock] .knuckle{display:block}
+#guest[data-pose=knock] .knuckle{transform-origin:37px 50px;animation:tapdoor .27s ease-in-out infinite alternate}
+#guest[data-pose=back] .hand,#guest[data-pose=back] .lantern,#guest[data-pose=sit] .lantern{opacity:0}
+#guest[data-pose=knock] .lantern{transform:translate(-49px,4px)}
+#guest[data-pose=back] .leg,#guest[data-pose=sit] .leg{stroke:#14254b;transform:rotate(-45deg)}
+#guest[data-pose=back] .leg{transform:rotate(18deg)}
+#guest[data-pose=back] .leg+.leg{transform:rotate(-18deg)}
+#guest svg{filter:drop-shadow(0 2px 3px #01112c61)}
+@keyframes tapdoor{to{transform:rotate(-24deg)}}
+#top .opening{top:16.8%;left:8.4%;width:max-content;max-width:50vw}
+#top h1{width:min(34vw,57vh)}
+#top .verse{margin:.9vh 0 0 .2vw;font-family:var(--s);font-weight:500}
+.verse #motto{font-size:clamp(18px,min(1.8vw,3.2vh),34px);letter-spacing:.22em;line-height:1.45;margin:0}
+#poem{font:500 clamp(12px,min(1.04vw,1.92vh),18px) var(--s);letter-spacing:.1em;opacity:.82;min-height:32px}
+#poem::after{content:' ↗';font:1em var(--sans)}
+#poem:hover{opacity:1;text-decoration:underline;text-underline-offset:6px}
+#origin{border:none;box-shadow:0 10px 70px #00173945;max-width:min(88vw,480px);padding:clamp(22px,4vw,44px);background:#fff1d6;color:#0a2754}
+#origin::backdrop{background:#03122dc4}
+#origin h2{font:500 1.44em var(--script)}
+#origin p{line-height:1.95;margin-top:1em}
+#origin button{margin-top:1.4em;color:#943923;border-bottom:1px solid}
+#plank{position:absolute;width:clamp(111px,10vw,185px);bottom:calc(100% - var(--road) - .5vh);left:17.6%;transform:translate(-50%) rotate(-4deg);transform-origin:50% 100%;opacity:var(--words);transition:rotate .42s;color:#fff1ce}
+#plank img{width:100%;filter:drop-shadow(0 2px 3px #091f4780)}
+#plank span{position:absolute;left:43%;top:40%;transform:translate(-50%,-50%);font:600 clamp(15px,1.35vw,24px) var(--script);white-space:nowrap}
+#plank small{display:none}
+#plank:hover,#plank:focus-visible{rotate:7deg}
+.shore-note{position:absolute;bottom:4.1%;left:var(--safe-x);right:var(--safe-x);display:flex;align-items:center;justify-content:space-between;letter-spacing:.04em;color:#fff1db;font:italic clamp(14px,1.07vw,20px) Georgia,serif;opacity:var(--words);text-shadow:0 1px 4px #00173c}
+[data-ver]{font:12px Georgia,serif;letter-spacing:.16em;opacity:.82}
+#stage #tools .flask{left:29%}
+#stage #house .flask{width:65.333%;height:70%;left:17.333%;bottom:32%}
+#house .flask .threshold{position:absolute;isolation:isolate;background:radial-gradient(ellipse at 50% 99%,#fff5ce 4%,#ffd686 47%,#754328 100%);border-radius:50% 50% 3% 3%/43% 43% 0 0;top:33.5%;left:33.1%;width:23.4%;height:37.8%;clip-path:inset(0 100% 0 0);transition:clip-path .56s,filter .75s;pointer-events:none}
+#house .threshold:before{border-radius:inherit;content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 70%,#05363f 70%);opacity:.65}
+#house .flask.opened .threshold{clip-path:inset(-4%);filter:drop-shadow(0 0 13px #ffbf47)}
+#stage #house .flask:hover img,#stage #house .flask img{scale:1}
+#stage #house .flask .threshold img{height:72%;width:auto;position:absolute;left:62%;bottom:0;translate:-50% 0;opacity:0;transition:opacity .6s .18s}
+#stage #house .flask.opened .threshold img{opacity:1}
+#stage .exhibit.final .copy:before{width:1.6em}
+#stage.surfacing #outside,#stage.surfacing #fronds{visibility:hidden}
+#stage.surfacing #headland{opacity:.55}
+#goodbye{position:fixed;inset:0;z-index:20;pointer-events:none;color:#fff4de;display:flex;align-items:flex-end;justify-content:center;padding:0 var(--safe-x) 7vh;text-align:center;background:linear-gradient(transparent 55%,#021632a1)}
+#goodbye .last-words{position:absolute;left:8%;top:17%;color:var(--ink);text-align:left}
+#stage[data-light="3"]~#goodbye .last-words{color:#fff2d7}
+#goodbye h2{font:500 clamp(34px,4.1vw,90px) var(--script);letter-spacing:.07em;margin-bottom:.25em}
+#goodbye i{font:italic clamp(17px,1.7vw,36px) Georgia,serif}
+#goodbye nav{position:fixed;inset:auto 0 7%;display:flex;gap:4vw;justify-content:center;color:var(--paper)}
+#goodbye button{pointer-events:auto;font:500 clamp(16px,1.5vw,26px) var(--script);padding:10px 8px;border-bottom:1px solid #fff4df88}
+#goodbye small{position:absolute;bottom:3%;right:var(--safe-x)}
+:lang(en) .verse #motto{font:italic clamp(18px,1.65vw,34px)/1.24 Georgia,serif;max-width:23em;letter-spacing:.01em}
+:lang(en) #poem{letter-spacing:0}
+:lang(en) #stage .exhibit .copy h2{letter-spacing:.01em;font-size:clamp(26px,min(3vw,5vh),58px)}
+:lang(en) #stage .exhibit .copy .action,:lang(en) .mast button,:lang(en) #stage .travel button,:lang(en) #room-title,:lang(en) button.dive,:lang(en) #plank span{letter-spacing:.02em}
+@media(max-aspect-ratio:4/5),(max-width:670px) and (orientation:portrait){
+ #top .opening{left:8%;top:15.8%;max-width:86vw}
+ #top .opening h1{width:min(68vw,41vh)}
+ .verse #motto{font-size:clamp(17px,5.1vw,29px);letter-spacing:.1em}
+ :lang(en) .verse #motto{max-width:76vw;font-size:clamp(16px,4.5vw,24px)}
+ #poem{font-size:clamp(12px,3vw,17px);letter-spacing:.035em}
+ #plank{left:14%;width:clamp(83px,25.3vw,128px)}
+ #plank span{font-size:clamp(13px,3.8vw,20px)}
+ #stage .mast .links,#stage .mast .instruments{gap:3.5vw}
+ #stage .mast button,#stage.deep #sound{font-size:clamp(12px,3.45vw,17px)}
+ #stage .mast #clock{font-size:12px;gap:4px}
+ #stage .shore-note{bottom:max(16px,env(safe-area-inset-bottom));font-size:13px;letter-spacing:0}
+ #stage .shore-note small{font-size:11px}
+ #drive{bottom:7.4%}
+ #stage #room .room-top{padding-inline:4vw}
+ #stage .room-top button,#room-title{font-size:clamp(12px,3.7vw,17px);letter-spacing:0}
+ .inside-controls{gap:3vw}
+ #room-title{padding-left:2.4vw}
+ #goodbye .last-words{top:14%}
+ #goodbye i{font-size:4.3vw}
+ #stage .exhibit .copy h2{font-size:min(7.1vw,4.5vh)}
+ #stage #house .copy h2{font-size:min(6.8vw,4.3vh)}
+}
+@media(max-height:555px) and (orientation:landscape){
+ #stage #room .room-top{height:43px} #stage #room .room-top button{font-size:14px}
+ #top .opening{top:14%} #top .opening h1{width:43vh}
+ #top .verse #motto{font-size:4vh} #poem{font-size:3vh;min-height:18px}
+ #plank{width:21vh} #plank span{font-size:3vh}
+ #stage .mast .links{gap:1.3em} .shore-note{font-size:12px}
+ #stage .dive{bottom:3px;gap:0}
+}
+#stage.surfacing #outside{display:none!important}
+#stage.surfacing #swimmer{z-index:2}
+#stage.surfacing #guest{z-index:4}
+#stage:not(.deep) #top .opening{top:14.9%}
+#stage.surfacing #glow{z-index:3}
+#stage .exhibit.final .flask.opened .threshold{filter:drop-shadow(0 0 8px #ffdc92)}
+#stage .exhibit.final .flask.opened:before{opacity:.35}
+#stage .inside-controls button:focus-visible{outline-offset:1px}
+@media (max-aspect-ratio:4/5),(max-width:670px) and (orientation:portrait){
+ #stage #drive{bottom:6.5%} #stage #plank{left:14%}
+ #stage #house .flask{bottom:31.5%}
+ #stage #house .copy h2:lang(en){font-size:min(7vw,4vh)}
+ #stage #top .opening{top:16%}
+ #stage #discovery{max-width:88%;text-align:center;text-wrap:balance}
+}
+@media(max-width:359px) and (orientation:portrait){
+ #stage #drive{bottom:6%;gap:0}
+ #stage #drive svg{height:19px}
+ #stage #plank{width:25vw}
+ #stage #top .opening{top:14%}
+ #stage .shore-note{font-size:12px}
+ #stage .mast .links,#stage .mast .instruments{gap:2.65vw}
+ #stage #discovery{bottom:12%;font-size:13px}
+}
+html[lang=en] #tiny-light:is(:hover,:focus-visible):before{content:'Call the fish'}
+html[lang=en] #goodbye h2{font-size:min(3.8vw,6vh);max-width:46vw;line-height:1.16;letter-spacing:.015em;text-wrap:balance}
+#guest[data-pose="back"] svg{clip-path:inset(-12% -70% 25% -70%)}
+#guest[data-pose="back"] .hood{stroke:#182344;fill:#ffeacc}
+#stage.inside #swimmer{transition:none}
+#stage #house .flask.opened .threshold:before{transform-origin:right center;transform:perspective(280px) rotateY(-86deg);animation:open-door .9s cubic-bezier(.22,.65,.2,1) both;background:#154851}
+@keyframes open-door{from{transform:perspective(280px) rotateY(0deg)}to{transform:perspective(280px) rotateY(-86deg)}}
+@media (max-aspect-ratio:4/5){
+ html[lang=en] #goodbye h2{font-size:8vw;max-width:82vw}
+ #goodbye .last-words{top:16%}
+ #goodbye .last-words i{font-size:4.05vw}
+ #stage #discovery{left:6%;width:88%}
+}
+#swimmer .passage{position:absolute;transform-origin:50% 100%;overflow:visible;pointer-events:none}
+.passage .hood,.passage .knuckle{display:none}
+.passage .leg{stroke:#ffc495;transform-origin:30px 60px;transform:rotate(-32deg)}
+.passage .leg+.leg{transform:rotate(-8deg)}
+@media (max-height:510px) and (orientation:landscape){
+ #stage #room[data-place="1"] .room-top,#stage #room[data-place="2"] .room-top{background:linear-gradient(90deg,#011432aa,transparent 26%,transparent 74%,#011432aa)}
+}
