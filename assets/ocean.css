@@ -17,7 +17,7 @@ p,h1,h2,h3,figure{margin:0}img,video{display:block;max-width:100%}
 .environment{pointer-events:none;background:linear-gradient(180deg,#10398a,#08284c 70%,#061e3d)}
 .sea-layer,#tint{position:absolute;left:0;width:100%;user-select:none;will-change:transform}
 #kelp{height:299%;top:0}
-#abyss{height:343%;top:0;mask-image:linear-gradient(transparent,#000 13%)}
+#abyss{height:343%;top:0}
 #surface{top:0;height:105%;mask-image:linear-gradient(#000 94%,transparent);background:#ffefdb;overflow:hidden}
 #surface img{width:100%;height:100%;position:absolute;max-width:none;z-index:1}
 /* The sky travels with the surface. Each small vignette keeps its aspect ratio. */
@@ -33,14 +33,16 @@ p,h1,h2,h3,figure{margin:0}img,video{display:block;max-width:100%}
 [data-light="3"]:not(.deep) .stars g{animation:starlight 5s ease-in-out infinite alternate}
 @keyframes starlight{from{opacity:.5}to{opacity:1}}
 #surface:after{content:"";position:absolute;inset:0;opacity:.12;mix-blend-mode:overlay;
- background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.76' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath d='M0 0h160v160H0z' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E")}
+ background-image:url('paint/grain.webp')}
 [data-light="0"] .dawn,[data-light="1"] .day,[data-light="2"] .dusk,[data-light="3"] .night{opacity:1}
 [data-light="3"] .home,[data-light="3"] .mast,[data-light="3"] #time-note{color:var(--paper)}
 [data-light="3"] .home h1 img{filter:invert(1) sepia(.23) brightness(1.08)}
 .home,.home h1 img{transition:color .16s .17s,filter .16s .17s}
 #tint{inset:0;transition:background-color 1s,opacity 1s;mix-blend-mode:multiply}
 #tint[data-period="0"]{background:#ade6fa;opacity:.18}
-#tint[data-period="1"]{background:#fffff9;opacity:.04}
+/* Daylight was a near-white multiply pass (less than one RGB level).
+   Skip that full-screen blend while the water scrolls. */
+#tint[data-period="1"]{background:#fffff9;opacity:0}
 #tint[data-period="2"]{background:#ffb381;opacity:.34}
 #tint[data-period="3"]{background:#8da4dd;opacity:.24}
 #rays{position:absolute;inset:0;opacity:0;transition:opacity 1.4s;mix-blend-mode:screen;pointer-events:none}
@@ -104,10 +106,10 @@ h1 img{width:100%;height:auto}
 .exhibit{display:flex;align-items:center;justify-content:center;gap:9vw;padding:0 9%;color:var(--paper)}
 .exhibit.flip{flex-direction:row-reverse}
 .flask{width:32vw;height:min(58vh,34vw);position:relative;display:flex;align-items:center;justify-content:center;outline-offset:10px}
-.flask img{width:100%;height:100%;object-fit:contain;transition:scale .55s,filter .55s;filter:drop-shadow(0 20px 38px #00163740);animation:float 6s ease-in-out infinite alternate;user-select:none}
+.flask img{width:100%;height:100%;object-fit:contain;transition:scale .55s,filter .55s;animation:float 6s ease-in-out infinite alternate;user-select:none}
 .flip .flask img{animation-direction:alternate-reverse;animation-duration:7s}
 @keyframes float{from{transform:translate(0,-2.5%) rotate(-7deg)}to{transform:translate(1%,2.5%) rotate(3deg)}}
-@media (hover:hover){.flask:hover img{scale:1.06;filter:drop-shadow(0 16px 40px #427bcd80) brightness(1.07)}}
+@media (hover:hover){.flask:hover img{scale:1.06;filter:brightness(1.07)}}
 .copy{width:35vw}
 .folio{display:flex;align-items:center;gap:14px;font:500 clamp(16px,1.25vw,24px)/1.3 var(--script);letter-spacing:.12em;color:#ffb39e;margin-bottom:clamp(14px,2.7vh,36px)}
 .folio i{width:2.8em;border-top:1px solid;opacity:.85}
@@ -276,4 +278,3 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,summary:focus-visibl
  .room-top button,.room-bottom button,.travel button{min-height:34px;font-size:14px}
 }
 @media(max-width:350px){.links{gap:11px}.links button{font-size:14px}}
-

@@ -216,6 +216,9 @@ lib.mute=off=>{
  if(muted===off)return;
  muted=off;if(soundOn)window.seaMusic.toggle()
 };
+function setLabel(el,value){
+ if(el.textContent!==value)el.textContent=value
+}
 function renderPanels(p){
  const a=Math.round(p),previous=section;
  if(a!==section){
@@ -224,13 +227,16 @@ function renderPanels(p){
  }
  const surfaceY=coastHeight(p);
  const deep=p>.48;
- $('#shortcut').textContent=deep?L('回海面','Surface'):L('跳过序章','Skip intro');
- $('.travel').hidden=!deep;
+ setLabel($('#shortcut'),deep?L('回海面','Surface'):L('跳过序章','Skip intro'));
+ const travel=$('.travel');
+ if(travel.hidden===deep)travel.hidden=!deep;
  if(deep){
   const up=Math.max(0,Math.ceil(p-.34)-1),down=Math.min(count,Math.floor(p+.34)+1);
-  const prev=$('#prev'),next=$('#next');prev.dataset.go=up;next.dataset.go=down;
-  prev.textContent='↑  '+(up?stops[up]:L('海面','Shore'));
-  next.textContent=p>5.77?L('进屋看看  ↗','Come in  ↗'):stops[down]+'  ↓'
+  const prev=$('#prev'),next=$('#next');
+  if(+prev.dataset.go!==up)prev.dataset.go=up;
+  if(+next.dataset.go!==down)next.dataset.go=down;
+  setLabel(prev,'↑  '+(up?stops[up]:L('海面','Shore')));
+  setLabel(next,p>5.77?L('进屋看看  ↗','Come in  ↗'):stops[down]+'  ↓')
  }
  if(previous!==a)$('#scene-description').textContent=stops[a];
  stage.classList.toggle('changing',surfaceY>.10&&surfaceY<.51);stage.classList.toggle('deep',surfaceY>.51);
@@ -288,7 +294,8 @@ function islands(p,t){
    if(ly>.13*H&&ly<.84*H)active={i,x:lx,y:ly}
   }
  }
- lure=active;lureButton.hidden=!lure;
+ lure=active;
+ if(lureButton.hidden!==(lure===null))lureButton.hidden=lure===null;
  if(lure){
   lureButton.style.left=lure.x+'px';lureButton.style.top=lure.y+'px';
   lureButton.setAttribute('aria-label',L('唤来'+stops[lure.i]+'的小灯鱼','Befriend the lanternfish at '+stops[lure.i]))
@@ -297,14 +304,17 @@ function islands(p,t){
 function seaLife(t,p){
  for(const o of drifts){
   const y=(.32+(o.v-p)*.82)*H;
-  o.el.hidden=y<-H*.18||y>H||p<.4;
+  const hidden=y<-H*.18||y>H||p<.4;
+  if(o.el.hidden!==hidden)o.el.hidden=hidden;
   if(o.el.hidden)continue;
   const x=W*(o.pos-o.s*.005+Math.sin(t*.074+o.v)*.114);
   o.el.style.transform='translate3d('+x+'px,'+(y+Math.sin(t*.6+o.v)*7)+'px,0) scaleX('+o.side+')';o.el.style.opacity=(port?.16:.36)*clamp((p-.42)*3)*(light===1?1.45:1)
  }
  for(const o of weeds){
   const y=(.63+(o.v-p)*1.18)*H;
-  o.el.hidden=y<-W*o.s*.016||y>H;if(o.el.hidden)continue;
+  const hidden=y<-W*o.s*.016||y>H;
+  if(o.el.hidden!==hidden)o.el.hidden=hidden;
+  if(hidden)continue;
   const x=o.side===1?W*(1-o.s*.006):W*(-o.s*.004);
   o.el.style.transform='translate3d('+(x+ptr.x*11)+'px,'+(y+ptr.y*14)+'px,0) scaleX('+(-o.side)+')'
  }
@@ -488,7 +498,7 @@ function place(x,y,size,dir,tilt,stride,sitting){
 function travelParty(t,p,dt){
  const q=clamp(at+1),park=ease(clamp(q/.50));
  const shoreY=-coastHeight(p)*H;
- shore.hidden=p>1.08;
+ if(shore.hidden!==(p>1.08))shore.hidden=p>1.08;
  if(!shore.hidden){
   shore.style.transform='translate3d(0,'+shoreY+'px,0)';
   window.AyuCoast.update({q,p,t,park,W,H,road,port,light,x:ptr.x,y:ptr.y,still:reduce.matches})
@@ -523,6 +533,7 @@ lib.guest=(x,y,pose='stand',height)=>{
  const next={x:clamp(x/100),y:clamp(y/100),pose,height};
  if(!moveTarget||reduce.matches){guestX=next.x;guestY=next.y}
  moveTarget=next;
+ wakeGuest();
 };
 function visit(dt){
  if(!current||!moveTarget)return;
@@ -537,6 +548,27 @@ function visit(dt){
  guest.dataset.pose=walking?'walk':pose;
  const sat=pose==='sit'||pose==='back';
  place(guestX*W,guestY*H-Math.abs(bounce)*h*.045,h/personH,dx<-.002?-1:1,0,bounce*31,sat&&!walking)
+}
+// A guest can still walk, sit and follow the pointer indoors. Only ask
+// for frames until the requested pose and gaze have settled.
+let guestFrame=0,guestTime=0;
+function wakeGuest(){
+ if(!current||guestFrame)return;
+ guestTime=performance.now();
+ guestFrame=requestAnimationFrame(moveGuest)
+}
+function moveGuest(time){
+ guestFrame=0;
+ if(!current||!moveTarget)return;
+ const dt=clamp((time-guestTime)/1000,0,.05);
+ guestTime=time;
+ const f=reduce.matches?1:1-Math.exp(-dt*6);
+ ptr.x=mix(ptr.x,ptr.tx,f);ptr.y=mix(ptr.y,ptr.ty,f);
+ visit(dt);
+ if(Math.abs(guestX-moveTarget.x)*W>.05||Math.abs(guestY-moveTarget.y)*H>.05||
+    Math.abs(ptr.ty-ptr.y)>.001||Math.abs(ptr.tx-ptr.x)>.001){
+  guestFrame=requestAnimationFrame(moveGuest)
+ }
 }
 let doorStep=0,doorRequested=false;
 const gate=lands[6].b;
@@ -593,10 +625,11 @@ function kindle(i){
  if(!current)tell(seen.size===1?L('小灯鱼跟上了你','A lanternfish has joined you'):seen.size===5?L('五尾灯鱼，陪你回家','Five lanternfish to guide you home'):'')
 }
 let taught=false,finished=false;
+function calling(){return at>-.989&&at<=-.36&&!reduce.matches}
 function lanternCall(){
  // The pier lantern sends one spark out over the water. Its path ends
  // at the nose of the waiting fish, just before the leap.
- if(at<=-.989||at>-.36||reduce.matches)return;
+ if(!calling())return;
  const u=clamp((at+.99)/.63),k=clamp(personH/62,.68,1.55);
  const x0=W*mix((port?.328:.355)+ptr.x*.043,.478,ease(clamp((at+1)/.5)))+personH*.37;
  const y0=road-personH*.26;
@@ -631,6 +664,10 @@ function companions(t,p,dt){
  if(p>5.955&&!finished&&seen.size){
   finished=true;tell(L('灯鱼游到了阿鱼的窗前','The lanternfish have found Ayu’s window'));window.seaMusic.note(5)
  }
+ // An empty full-window canvas still incurs clearing and compositing costs.
+ const idle=!seen.size&&!lure&&!mark&&!calling()&&!window.AyuLanterns.hasBursts;
+ if(glow.hidden!==idle)glow.hidden=idle;
+ if(idle)return;
  gold.clearRect(0,0,W,H);lanternCall();
  window.AyuLanterns.draw({ctx:gold,w:W,h:H,t,dt,still:reduce.matches,x:bodyX,y:bodyY,facing,span:r,lights:seen.size,home,lure,mark,room:p<.04||!!current})
 }
@@ -726,6 +763,12 @@ function crossRoom(i,inside,from){
   end
  ],{duration:time,easing:easeInOut});
 }
+// The portal animation owns the frozen outdoor frame until the room is opaque.
+function parkCamera(){
+ if(!current)return;
+ camera.classList.add('parked');
+ cameraMotion?.cancel();
+}
 function enter(i,intent,trigger,record=true){
  if(current||!window.AyuRooms[i]||rising)return;
  if(i===6&&doorStep<1&&record){knock(true);return}
@@ -734,6 +777,7 @@ function enter(i,intent,trigger,record=true){
  if(Math.abs(at-i)>.37){jump(i,true);paint(0)}
  const from=guest.getBoundingClientRect();
  current=i;kindle(i);tell('');
+ cancelAnimationFrame(seaFrame);seaFrame=0;
  if(record)history.pushState({ayu:i,intent},'');
  document.documentElement.classList.add('reading');
  $('#leave').textContent=returnHome?L('←　回到房间','←  Back to the room'):L('←　回到海里','←  Back to sea');
@@ -746,11 +790,18 @@ function enter(i,intent,trigger,record=true){
  host.scrollTop=0;
  cleanup=window.AyuRooms[i](host,{...lib,intent});
  visit(0);
- crossRoom(i,true,from)
+ crossRoom(i,true,from);
+ if(reduce.matches)parkCamera();
+ else{
+  const opening=roomMotion;
+  opening.onfinish=()=>{if(opening===roomMotion&&current===i)parkCamera()}
+ }
 }
 function exitRoom(next=false){
  if(!current)return;
  const i=current,from=guest.getBoundingClientRect();
+ cancelAnimationFrame(guestFrame);guestFrame=0;
+ camera.classList.remove('parked');
  cleanup?.();cleanup=null;host.dismiss=null;room.hidden=true;room.classList.remove('immersive');host.replaceChildren();
  guest.dataset.pose='';guest.style.opacity='';moveTarget=null;lib.mute(false);
  document.documentElement.classList.remove('reading');
@@ -760,6 +811,8 @@ function exitRoom(next=false){
  if(Math.abs(goal-i)>.29)jump(i,true);
  oldP=-2;paint(0);
  crossRoom(i,false,from);
+ lastTime=performance.now();
+ seaFrame=requestAnimationFrame(loop);
  if(next&&i<count){$('#next').focus({preventScroll:true});jump(i+1)}
  else focusBefore?.focus({preventScroll:true})
 }
@@ -809,7 +862,7 @@ function surface(){
  returnHome=false;
  if(current){exitRoom();history.replaceState(null,'')}
  cameraMotion?.cancel();guestMotion?.cancel();roomMotion?.cancel();fishMotion?.cancel();
- dismount();rideStart=performance.now();interrupt();aim=mark=null;rising=true;
+ glow.hidden=false;dismount();rideStart=performance.now();interrupt();aim=mark=null;rising=true;
  fromDepth=Math.max(0,at);fromX=bodyX;fromY=bodyY;
  fromAngle=wrapAngle(bodyAngle);breakWater=false;
  guest.dataset.pose='';stage.classList.add('surfacing');out.inert=true;
@@ -914,14 +967,14 @@ stage.addEventListener('click',e=>{
  if(current||rising||e.target.closest('button,input,a,summary,textarea,iframe,video'))return;
  if(at<.29||e.clientY>H*.09&&e.clientY<H*.91)callAt(e.clientX,e.clientY)
 });
-let lastTime=0,prevGoal=-2;
+let lastTime=0,prevGoal=-2,seaFrame=0;
 function loop(time){
+ if(current)return;
  const dt=clamp((time-lastTime)/1000,0,.05);lastTime=time;
  const still=reduce.matches;
  ptr.x=mix(ptr.x,ptr.tx,still?1:1-Math.exp(-dt*6));ptr.y=mix(ptr.y,ptr.ty,still?1:1-Math.exp(-dt*6));
  if(fishMotion&&passage.style.display!=='none'){if(fishMotion.effect.getComputedTiming().progress===null)dismount();else ferry()}
  if(rising)ascend(time,dt);
- else if(current)visit(dt);
  else{
   advance(time);tickSnap(time);
   if(!still||prevGoal!==goal||oldP<0){
@@ -929,7 +982,7 @@ function loop(time){
    paint(dt);prevGoal=goal
   }
  }
- requestAnimationFrame(loop)
+ seaFrame=requestAnimationFrame(loop)
 }
 addEventListener('resize',()=>{
  resize();oldP=prevGoal=-2;
@@ -939,8 +992,9 @@ addEventListener('resize',()=>{
 addEventListener('scroll',onScroll,{passive:true});
 function point(e){
  ptr.tx=clamp(e.clientX/W*2-1,-1,1);ptr.ty=clamp(e.clientY/H*2-1,-1,1);
+ if(current){wakeGuest();return}
  if(reduce.matches)prevGoal=-2;
- if(!current&&!rising&&e.buttons===1&&at>.4&&at<5.92&&e.pointerType==='mouse'&&!e.target.closest?.('button')){
+ if(!rising&&e.buttons===1&&at>.4&&at<5.92&&e.pointerType==='mouse'&&!e.target.closest?.('button')){
   aim={x:e.clientX,y:e.clientY}
  }
 }
@@ -969,7 +1023,6 @@ addEventListener('keydown',e=>{
   else jump(clamp(Math.round(goal)+(/Down/.test(e.key)?1:-1),0,count))
  }
 });
-resize();leap=at>=-.45?1:0;paint(0);requestAnimationFrame(loop);
+resize();leap=at>=-.45?1:0;paint(0);seaFrame=requestAnimationFrame(loop);
 if(history.state?.ayu)enter(history.state.ayu,history.state.intent,null,false);
 })();
-

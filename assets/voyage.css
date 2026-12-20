@@ -24,9 +24,11 @@
 .ayu-reef{position:absolute;width:100%;height:100%;inset:0;z-index:-1;overflow:visible}
 #stage .exhibit .flask{position:absolute;bottom:44.4%;left:29%;width:42%;height:58%;opacity:1;transform:none;overflow:visible;pointer-events:auto;max-height:none;border-radius:41%}
 #stage .exhibit .flask:before{content:'';position:absolute;inset:-20%;background:radial-gradient(closest-side,#ffde8f3b,transparent);pointer-events:none;opacity:.54;animation:none;transition:opacity .4s}
-#stage .exhibit .flask img{height:100%;object-position:50% 100%;object-fit:contain;animation:none;transform-origin:50% 100%;filter:drop-shadow(0 2px 12px #02163466);transition:scale .48s,filter .4s}
+#stage .exhibit .flask img{height:100%;object-position:50% 100%;object-fit:contain;animation:none;transform-origin:50% 100%;filter:none;transition:scale .48s,filter .4s}
+/* A static pool of shadow moves with the bottle without filtering the picture. */
+#stage .exhibit .flask:after{content:'';position:absolute;inset:1% -6% -9%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse closest-side at 50% 63%,#02163466 35%,transparent)}
 #stage .landmark.lit .flask:before,#stage .exhibit:has(button:hover) .flask:before{opacity:1;background:radial-gradient(closest-side,#ffd56e77,#fcc67326 60%,transparent)}
-#stage .exhibit:has(button:is(:hover,:focus-visible)) .flask img{scale:1.045;filter:brightness(1.08) drop-shadow(0 0 9px #ffca683d)}
+#stage .exhibit:has(button:is(:hover,:focus-visible)) .flask img{scale:1.045;filter:brightness(1.08)}
 #stage .exhibit.final .flask{width:60%;left:20%;height:70%;bottom:39.4%}
 #stage .exhibit .copy{position:absolute;top:0;left:0;width:max-content;max-width:30vw;text-align:left;margin:0;pointer-events:none;transform:none;filter:drop-shadow(0 3px 10px #021f41a1)}
 #stage .exhibit .copy:before{content:'';position:absolute;width:clamp(22px,4vw,92px);height:1px;top:1.14em;right:calc(100% + 1.1em);background:linear-gradient(90deg,transparent,#ffdda287)}
@@ -50,6 +52,9 @@
 #discovery{position:absolute;bottom:7%;width:100%;text-align:center;color:#ffdf9f;font:clamp(15px,1.24vw,24px) var(--script);letter-spacing:.1em;pointer-events:none;opacity:0;text-shadow:0 1px 6px #001934;transition:opacity .45s,translate .45s;translate:0 6px}
 #discovery.on{opacity:1;translate:0 0}
 #stage.inside #camera{pointer-events:none}
+/* Hide only once the portal covers the camera. Some descendants set visible inline. */
+#camera.parked,#camera.parked .environment,#camera.parked *{visibility:hidden!important}
+#camera.parked *,#camera.parked *::before,#camera.parked *::after{animation-play-state:paused!important}
 #stage.inside #outside,#stage.inside #swimmer{opacity:1;visibility:visible}
 #stage.inside .environment{transform:none}
 #stage.inside :is(.mast,.travel,.stones,.copy,#tiny-light,#discovery){opacity:0;transition:opacity .18s}
@@ -110,4 +115,3 @@
 .exhibit h2 button:hover{color:#ffda92}
 #stage .exhibit .copy[inert] button{pointer-events:none}
 #stage.deep .mast button{filter:drop-shadow(0 1px 2px #031842)}
-

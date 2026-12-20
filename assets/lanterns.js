@@ -171,5 +171,5 @@
     effects(c,dt,k);
     c.restore();
   }
-  window.AyuLanterns={draw,burst};
+  window.AyuLanterns={draw,burst,get hasBursts(){return events.length>0}};
 })();

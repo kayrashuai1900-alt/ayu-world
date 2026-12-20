@@ -17,8 +17,8 @@
     return b;
   };
   const studyPlan = t => t(
-    '未来几年，我希望继续深造，把「怎么让人愿意留在一段心理干预里」当成研究问题来做。目标在英国和美国（院校待填）。',
-    'I hope to continue studying in the next few years. How do we help people stay engaged in a psychological intervention? That’s the question I want to research. I’m looking at the UK and the US. Schools to be confirmed.'
+    '未来几年，我希望继续深造，把「怎么让人愿意留在一段心理干预里」当成研究问题来做。目标在英国和美国。',
+    'I hope to continue studying in the next few years. How do we help people stay engaged in a psychological intervention? That’s the question I want to research. I’m looking at the UK and the US.'
   );
   const where = t => t('常在香港、悉尼、上海，支持远程。','I spend time in Hong Kong, Sydney and Shanghai, and can work remotely.');
   function library(t) {
