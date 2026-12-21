@@ -115,9 +115,43 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
     const { t, reduced, en } = api;
     const {base, layer, clean, active} = room(host, api, 'cinema');
     const intro = el(base, 'pw-intro');
-    el(intro, '', t('阿鱼和小克','Ayu & Xiaoke'), 'h2');
-    el(intro, '', t('没剪过片的阿鱼，和 AI 一起做了 4 季 40 集。','Ayu had never edited a video. With AI, Ayu made 40 shorts across four seasons.'), 'p');
-    el(intro, 'pw-arc-copy', t('第一集用了三天。到第四季，三天做完一整季。','Three days for episode one. By season four, three days for the entire season.'), 'p');
+    const hello=t('和小克一起，聊聊人生、AI 和想象力。','Life, AI and imagination, with Xiaoke.');
+    const words=t('AI 能抹平的，是技术的门槛。抹不平的，是想讲的故事。','AI can lower the technical barriers. The story you want to tell is still yours.');
+    const greeting=t('你好呀，我是小克，和阿鱼一起干活的 AI 伙伴。想看哪一集？我给你留了好位置。','Hi, I’m Xiaoke, Ayu’s AI partner. Which episode shall we watch? I saved you a good seat.');
+    const afterFilm=t('下一集也不错哦。','The next one is good, too.');
+    const inscription=el(intro,'pw-inscription',hello,'h2');
+    const usher=button(base,'pw-usher','',()=>speak(greeting));
+    named(usher,t('小克','Xiaoke'));
+    // A small usher sitting in the first row. The head turns separately
+    // from the seat, the waving claw and the two stubs of the ticket.
+    usher.innerHTML=`<svg viewBox="0 0 108 94" fill="none" stroke="#1b2140" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <g fill="#e65e42"><path d="M30 54q-19 0-19 17m24-8Q20 68 22 80m45-13q14 2 16 12m-6-24q17 2 19 17" stroke-width="5.6"/>
+      <path d="M27 49q-7-23 14-26q18-4 31 2q15 6 11 27q-2 20-30 20T27 49" fill="#ff8962"/>
+      <path d="M35 35q6-8 17-7" stroke="#ffd099"/>
+      <g class="usher-face"><path d="M39 39v9m26-10v9" stroke-width="5.5"/><path d="M48 52q4 5 9 0" stroke-width="2.7"/>
+      <path d="M35 53l-4 1m38-1 5 1" stroke="#ec513d" stroke-width="4"/>
+      <path d="M33 25l-4-10q18-13 44-3l-2 11-16-2z" fill="#243964"/><path d="M53 11l2 3 4 1-3 2-1 3-2-3-3-1 2-2" stroke="none" fill="#ffe3a1"/>
+      <path d="M32 24q11-5 37-2l-6 5-32 1z" fill="#ffc576" stroke-width="2.7"/></g>
+      <g class="usher-claw"><path d="M28 55Q15 50 16 42Q2 37 7 20l9 10 4-13q15 9 6 23l7 7" fill="#ff805c"/><path d="M11 36q4 4 10 2" stroke="#ffd792" stroke-width="2.6"/></g>
+      <path d="M72 56q4-12 17-9l-5 8 11-1Q98 68 82 68" fill="#ff805c"/>
+      <path d="M61 57l26-4 3 15-27 4z" fill="#ffdf9a" stroke-width="2.2"/><path d="m78 55 2 14m-11-8 5-1m-5 5 4-1" stroke="#ba5241" stroke-dasharray="3 2" stroke-width="1.8"/></g>
+      <path d="M16 94q0-22 7-23q26-8 64-2 9 2 9 25" fill="#411f36"/>
+      <path d="M21 80q3-8 21-8t41 1" stroke="#a74342"/></svg>`;
+    const speech=el(base,'pw-speech');
+    speech.setAttribute('role','status');
+    let speechTimer, arrival;
+    function hush(){
+      clearTimeout(speechTimer);clearTimeout(arrival);
+      base.classList.remove('talking');
+      if(inscription.textContent!==words)inscription.textContent=words;
+    }
+    function speak(line){
+      hush();
+      speech.textContent=line;
+      base.classList.add('talking');
+      speechTimer=setTimeout(hush,line===greeting?6300:3400);
+    }
+    arrival=setTimeout(()=>speak(greeting),reduced?1100:2450);
     const track = el(base, 'pw-track');
     named(track, t('拖动或使用左右键选片','Drag or use the arrow keys to browse'));
     const ring = el(track, 'pw-ring');
@@ -138,7 +172,7 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
     const title = i => en ? titles[i] : FILMS[i][2];
     const id = i => 'S' + FILMS[i][0] + 'E' + String(FILMS[i][1]).padStart(2,'0');
     const url = (i, film = false) => api.contentBase + (film ? 'films/' : 'covers/') + id(i).toLowerCase() + (film ? '.mp4' : '.webp');
-    let nextHover = performance.now()+900, pos = 0, goal = null, velocity = 0, hover = -1, drag = null, moved = 0;
+    let nextHover = performance.now()+900, pos = api.lastEpisode(), goal = null, velocity = 0, hover = -1, drag = null, moved = 0;
     let paused = reduced, shown = -1, previousTime = 0, cruiseAt = performance.now() + 2200, frame, dirty = true, locked = false;
     function displayPause() {
       named(pause, paused ? t('轨道自动播放','Start scrolling') : t('暂停轨道','Pause scrolling'));
@@ -179,41 +213,97 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
     }
     function play(i) {
       if (active()) return;
+      hush();
       hover = -1;
       pos = i; goal = null; velocity = 0; dirty = true;
       const m = layer('screening', cards[i].c, title(i), t('←　回到放映厅','←　Back to cinema'), () => {
-        cruiseAt = performance.now() + 2300;
-        focus(headline);
-        dirty = true;
+        cruiseAt = performance.now() + 3600;
+        focus(headline); dirty = true;
       });
-      const video = el(m.node, 'pw-video', '', 'video');
-      video.controls = video.playsInline = true;
-      named(video, id(i) + ' ' + title(i));
-      if (cards[i].c.classList.contains('pw-loaded')) video.poster = url(i);
-      const msg = el(m.node, 'pw-buffer', t('正在放映…','Starting the film…'));
-      msg.setAttribute('role', 'status');
-      video.oncanplay = () => msg.hidden = true;
-      video.onplaying = () => msg.hidden = true;
-      video.onwaiting = () => msg.hidden = false;
-      video.onerror = () => {
-        msg.classList.add('pw-recover');
-        msg.hidden = false;
-        msg.textContent = t('暂时无法播放。请检查网络。','Can’t play this film. Please check your connection.');
-        button(msg, 'pw-go', t('再试一次','Try again'), () => {
-          msg.classList.remove('pw-recover');
-          msg.textContent = t('正在放映…','Starting the film…');
-          video.load(); video.play().catch(() => {});
+      const screen=el(m.node,'pw-screen');
+      const video=el(screen,'pw-video','','video');
+      video.playsInline=true;
+      video.poster='assets/reel/'+id(i).toLowerCase()+'.webp';
+      named(video,id(i)+' '+title(i));
+      const msg=el(screen,'pw-buffer',t('正在放映…','Starting the film…'));
+      msg.setAttribute('role','status');
+      const deck=el(m.node,'pw-deck');
+      const toggle=button(deck,'pw-toggle','▶',togglePlay);
+      const time=el(deck,'pw-elapsed','0:00');
+      const seekBar=el(deck,'pw-seek','','input');
+      seekBar.type='range';seekBar.min=0;seekBar.max=100;seekBar.step=.05;seekBar.value=0;
+      named(seekBar,t('播放进度','Playback position'));
+      const duration=el(deck,'pw-duration','–:––');
+      const volume=button(deck,'pw-volume','',()=>{video.muted=!video.muted});
+      const grow=button(deck,'pw-grow','⛶',()=>{
+        const full=m.node.classList.toggle('wide');
+        named(grow,full?t('还原','Restore'):t('放大','Enlarge'));
+        grow.setAttribute('aria-pressed',full);
+      });
+      named(grow,t('放大','Enlarge'));
+      el(m.node,'pw-screen-title',id(i)+'　'+title(i));
+      const stamp=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0');
+      function clock(){
+        if(!Number.isFinite(video.duration))return;
+        seekBar.max=video.duration;seekBar.value=video.currentTime;
+        seekBar.style.setProperty('--played',100*video.currentTime/video.duration+'%');
+        time.textContent=stamp(video.currentTime);duration.textContent=stamp(video.duration);
+        seekBar.setAttribute('aria-valuetext',time.textContent+' / '+duration.textContent);
+      }
+      function sound(){
+        volume.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path d="'+(video.muted?'M16 9l6 6m0-6-6 6':'M16 9q3 3 0 6m3-9q6 6 0 12')+'"/></svg>';
+        named(volume,video.muted?t('取消静音','Unmute'):t('静音','Mute'));
+      }
+      const state=()=>{
+        toggle.textContent=video.paused?'▶':'Ⅱ';
+        named(toggle,video.paused?t('播放','Play'):t('暂停','Pause'));
+        screen.classList.toggle('paused',video.paused);
+      };
+      function start(){
+        video.play().catch(()=>{if(!video.error&&m.node.isConnected){msg.hidden=true;state()}});
+      }
+      function togglePlay(){
+        if(video.error)return;
+        if(video.paused)start();else video.pause();
+      }
+      function keys(e){
+        if(e.target===seekBar||e.metaKey||e.altKey||e.ctrlKey||!m.node.isConnected)return;
+        if(e.key===' '&&!e.target.closest('button')){e.preventDefault();togglePlay()}
+        if(['ArrowRight','ArrowLeft'].includes(e.key)&&Number.isFinite(video.duration)){
+          e.preventDefault();video.currentTime=clamp(video.currentTime+(e.key==='ArrowLeft'?-5:5),0,video.duration)
+        }
+      }
+      window.addEventListener('keydown',keys);
+      seekBar.oninput=()=>{if(Number.isFinite(video.duration))video.currentTime=+seekBar.value};
+      video.onclick=togglePlay;video.onvolumechange=sound;
+      video.ontimeupdate=clock;video.onpause=state;video.onplay=state;
+      video.onloadedmetadata=()=>{
+        screen.style.setProperty('--ratio',video.videoWidth/video.videoHeight || .75);
+        clock();
+      };
+      video.oncanplay=()=>{msg.hidden=true};
+      video.onplaying=()=>{msg.hidden=true;api.remember('film',i);state()};
+      video.onwaiting=()=>{if(!video.error)msg.hidden=false};
+      video.onended=()=>{
+        m.close();seek(i+1);speak(afterFilm);
+      };
+      video.onerror=()=>{
+        msg.classList.add('pw-recover');msg.hidden=false;
+        msg.textContent=t('暂时无法播放。请检查网络。','Can’t play this film. Please check your connection.');
+        button(msg,'pw-go',t('再试一次','Try again'),()=>{
+          msg.classList.remove('pw-recover');msg.textContent=t('正在放映…','Starting the film…');video.load();start()
         });
       };
-      video.src = url(i, true);
-      video.play().catch(() => { if (!video.error) msg.hidden = true; });
-      m.expand(video);
-      m.dispose = () => {
-        video.onerror = video.onwaiting = video.onplaying = video.oncanplay = null;
-        video.pause(); video.removeAttribute('src'); video.load();
+      state();sound();
+      video.src=url(i,true);start();m.expand(screen);
+      m.dispose=()=>{
+        window.removeEventListener('keydown',keys);
+        video.onerror=video.onwaiting=video.onplaying=video.oncanplay=video.onended=null;
+        video.pause();video.removeAttribute('src');video.load();
       };
     }
     function openList() {
+      hush();
       hover = -1; goal = null; velocity = 0;
       const m = layer('bill', catalog, catalog.textContent, t('←　回到轨道','←　Back to reel'), () => {cruiseAt = performance.now() + 2800;}, true);
       const pages = el(m.node, 'pw-programme');
@@ -235,12 +325,13 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
       season(FILMS[shown][0]);
     }
     function seek(i) {
+      base.classList.add('browsing');
       hover = -1; velocity = 0;nextHover=performance.now()+1000;
       goal = i + Math.round((pos-i)/N) * N;
       if (reduced) { pos = goal; goal = null; }
       cruiseAt = performance.now() + 4200; dirty = true;
     }
-    function advance(n) { seek(Math.round(goal ?? pos) + n); }
+    function advance(n) { hush();seek(Math.round(goal ?? pos) + n); }
     // View a continuous 40-frame drum from the inside. Keep one frame
     // tangent to the optical axis. The pitch comes from the chord length.
     function dimensions() {
@@ -251,10 +342,13 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
       const focal = Math.max(w*.178, cw*.8);
       return {w, h, cw, stride, radius, focal};
     }
+    // Cache geometry on resize. Each frame rotates only the reel. Repaint
+    // the finite window of posters when a new cell passes the centre.
+    let size,centre=-1,highlight=-1;
     function draw(time) {
       const dt = clamp((time-previousTime)/1000, 0, .05); previousTime = time;
       frame = requestAnimationFrame(draw);
-      if (active()) return;
+      if (active()||document.hidden) return;
       if (goal !== null) {
         pos += (goal-pos) * (1-Math.exp(-8*dt));
         if (Math.abs(goal-pos) < .003) { pos = goal; goal = null; }
@@ -274,32 +368,32 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
       }
       if (!dirty) return;
       dirty = false;
-      const {w,h,cw,stride,radius,focal} = dimensions();
+      const {w,h,cw,stride,radius,focal} = size;
       if (!w || !h) return;
-      const near = hover !== -1 ? hover : wrap(Math.round(pos));
-      show(near);
+      const nearest=wrap(Math.round(pos)), near=hover!==-1?hover:nearest;
       // Single rigid transform: frame 40 joins frame 1 without a swap.
       ring.style.transform = 'translateZ(' + radius + 'px) rotateY(' + (pos*angle) + 'rad)';
-      cards.forEach((card, i) => {
-        const d = wrap(i-pos + N/2)-N/2, a = d * angle;
-        const z = radius*(1-Math.cos(a));
-        const visible = Math.abs(a)<1.34 && z < focal + stride && Math.abs(radius*Math.sin(a)) < w*.55 + stride;
-        if (visible !== card.was) {card.c.hidden = !visible; card.was = visible;}
-        if (!visible) return;
-        const focus = Math.max(0, 1-Math.abs(d))**2;
-        const hot = i === hover ? 1 : focus;
-        const shade = .10+.43*Math.min(1,Math.abs(d)*.47);
-        card.strip.style.setProperty('--shade',i === hover?0:shade*(1-focus));
-        card.strip.style.transform = 'translateZ(' + (hot * Math.min(focal*.088,cw*.126)) + 'px)';
-        card.c.classList.toggle('pw-hot', near === i);
-        if (!card.cover.getAttribute('src')) {
-          card.cover.fetchPriority=Math.abs(d)<.5?'high':'low';
-          card.cover.src = url(i);
+      if(centre===nearest&&highlight===near)return;
+      centre=nearest;highlight=near;show(near);
+      cards.forEach((card,i)=>{
+        const d=wrap(i-centre+N/2)-N/2;
+        const visible=Math.abs(d)<=size.window;
+        if(visible!==card.was){card.c.hidden=!visible;card.was=visible}
+        if(!visible)return;
+        card.c.classList.toggle('pw-hot',near===i);
+        card.c.classList.toggle('pw-far',Math.abs(d)>1);
+        if(!card.cover.getAttribute('src')&&Math.abs(d)<3){
+          card.cover.fetchPriority=!d?'high':'low';
+          card.cover.src=url(i)
         }
       });
     }
     function measure(){
-      const {cw, stride, radius, focal} = dimensions();
+      size=dimensions();
+      const {w,cw,stride,radius,focal}=size;
+      size.window=Math.min(8,Math.ceil(w/Math.max(1,stride*2))+1);
+      centre=-1;
+      track.style.setProperty('--pw-zoom',Math.min(focal*.088,cw*.126)+'px');
       track.style.setProperty('--pw-card', cw + 'px');
       track.style.setProperty('--pw-pitch', (stride+.6) + 'px');
       track.style.perspective=focal+'px';
@@ -313,7 +407,7 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
     resize.observe(track);
     track.onpointerdown = e => {
       if (!e.isPrimary || e.button !== 0) return;
-      drag = {x:e.clientX, id:e.pointerId}; moved = 0;
+      hush();base.classList.add('browsing');drag = {x:e.clientX, id:e.pointerId, at:performance.now()}; moved = 0;
       goal = null; velocity = 0; hover = -1; dirty = true;
     };
     track.onpointermove = e => {
@@ -321,23 +415,33 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
       const dx = e.clientX - drag.x;
       drag.x = e.clientX; moved += Math.abs(dx);
       if (moved > 5 && !track.hasPointerCapture(e.pointerId)) track.setPointerCapture(e.pointerId);
-      pos -= dx / dimensions().stride;
+      const now=performance.now(),step=-dx/size.stride;
+      if(!reduced)velocity=clamp(.6*velocity+.4*step*1000/Math.max(8,now-drag.at),-9,9);
+      drag.at=now;pos+=step;
       dirty = true;
     };
     track.onlostpointercapture = track.onpointercancel = track.onpointerup = e => {
       if (!drag || drag.id !== e.pointerId) return;
-      drag = null;
-      if (moved > 5) seek(Math.round(pos));
+      const coast=!reduced&&performance.now()-drag.at<85&&Math.abs(velocity)>.5;
+      drag = null;nextHover=performance.now()+650;
+      if (moved > 5 && !coast) seek(Math.round(pos));
     };
     base.addEventListener('wheel', e => {
       e.preventDefault();
       if (active()) return;
+      if(!base.classList.contains('browsing'))base.classList.add('browsing');
+      if(arrival || base.classList.contains('talking')){hush();arrival=0}
       goal = null; hover = -1;nextHover=performance.now()+700;
       cruiseAt = performance.now() + 1100;
-      const d = (e.deltaX + e.deltaY) * (e.deltaMode ? 20 : 1);
+      const d = (Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY) * (e.deltaMode ? 20 : 1);
       if (reduced) {
         pos += clamp(d / 100, -1, 1); dirty = true;
-      } else velocity = clamp(velocity + .047*d, -10, 10);
+      } else {
+        // Give small trackpad gestures an immediate response, then coast.
+        if(velocity*d<0)velocity*=.25;
+        pos+=clamp(d*.00175,-.36,.36);
+        velocity=clamp(velocity+.038*d,-8,8);dirty=true;
+      }
     }, {passive:false});
     const key = e => {
       if (active() || e.altKey || e.metaKey || e.ctrlKey) return;
@@ -352,48 +456,52 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
     api.guest(9, 94, 'back');
     cards.forEach(card => card.c.hidden = true);
     draw(performance.now());
-    return () => { clean(); cancelAnimationFrame(frame); resize.disconnect(); window.removeEventListener('keydown', key); };
+    return () => { clearTimeout(arrival);clearTimeout(speechTimer);clean();cancelAnimationFrame(frame); resize.disconnect(); window.removeEventListener('keydown', key); };
+  }
+
+  // The code is the same whether the guest scans it in the room or from the
+  // game's frame. The felt edition doesn't have its own public URL yet.
+  function qr(parent, url, label) {
+    const code = window.qrcode(0, 'M');
+    code.addData(url); code.make();
+    return picture(parent, 'pw-code', code.createDataURL(8, 32), label);
   }
 
   function qrButton(parent, t, url) {
     const wrap = el(parent, 'pw-scan');
-    const qr = el(wrap, 'pw-qr');
-    qr.hidden = true;
+    const panel = el(wrap, 'pw-qr');
+    panel.hidden = true;
     const btn = button(wrap, '', t('手机扫码玩','Scan to play'), () => {
-      if (!qr.childElementCount) {
-        const code = window.qrcode(0, 'M');
-        code.addData(url); code.make();
-        picture(qr, '', code.createDataURL(7, 28), t('游戏二维码','Game QR code'));
-        const link = el(qr, '', t('新窗口打开 ↗','Open in new tab ↗'), 'a');
+      if (!panel.childElementCount) {
+        qr(panel, url, t('游戏二维码','Game QR code'));
+        const link = el(panel, '', t('新窗口打开 ↗','Open in new tab ↗'), 'a');
         link.href = url; link.target = '_blank'; link.rel = 'noopener noreferrer';
-        qr.onclick = () => btn.click();
       }
-      qr.hidden = !qr.hidden;
-      btn.setAttribute('aria-expanded', String(!qr.hidden));
-      btn.textContent = qr.hidden ? t('手机扫码玩','Scan to play') : t('收起二维码','Hide QR code');
+      panel.hidden = !panel.hidden;
+      btn.setAttribute('aria-expanded', String(!panel.hidden));
+      btn.textContent = panel.hidden ? t('手机扫码玩','Scan to play') : t('收起二维码','Hide QR code');
     });
     btn.setAttribute('aria-expanded','false');
   }
 
+  // Keep a real game frame under the illustrated title screen. The title art
+  // never intercepts taps, even while the game is downloading.
   function game(m, api, race) {
     const { t } = api;
     const url = gameURLs[Number(race)];
     const screen = el(m.node, 'pw-viewport');
     const top = el(m.node, 'pw-gbar');
-    // The game ships with a centre-cropped splash on tall screens. Use
-    // the real starting grid until focus enters the frame. Pointer events
-    // pass straight through so the original game receives the first tap.
-    const startingGrid = race ? el(screen, 'pw-grid') : null;
+    const startingGrid = el(screen, 'pw-grid');
     const status = el(screen, 'pw-loading', t('正在载入…','Loading…'));
     status.setAttribute('role', 'status');
     const more = el(top, 'pw-more', '', 'details');
     el(more, '', t('选项','Options'), 'summary');
     const options = el(more, 'pw-options');
-    qrButton(options, t, url);
+    if (!race) qrButton(options, t, url);
     const external = el(options, '', t('新窗口打开 ↗','Open in new tab ↗'), 'a');
     external.target = '_blank'; external.rel = 'noopener noreferrer'; external.href = url;
     button(options, '', t('重新加载','Reload game'), () => { more.open = false; load(); });
-    let hideTips, slow, frame;
+    let hideTips, slow, frame, started = false;
     const tips = el(m.node, 'pw-tips');
     tips.hidden = true;
     function help() {
@@ -405,10 +513,31 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
     if (race) {
       button(options, '', t('操作提示','Controls'), help);
       const coarse = matchMedia('(pointer:coarse)').matches;
-      const hands = el(tips, 'pw-hands');
-      hands.innerHTML = '<svg viewBox="0 0 136 87" fill="#ffd0a2" stroke="#10273b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><defs><g id="pw-palm"><path d="M9 76Q16 52 17 40L28 15Q31 7 37 14L41 25L47 56 39 69 34 82" /><path d="M6 84L10 69 41 79 38 87" fill="#fe7961" /></g></defs><use href="#pw-palm"/><use href="#pw-palm" transform="translate(136 0) scale(-1 1)"/><path d="M28 28Q30 7 47 9L91 9Q107 8 109 30L114 55Q113 68 102 61L86 46H50L34 61Q21 69 22 53Z" fill="#164369" stroke="#f9cf86"/><path d="M37 26H51M44 19V33" stroke="#fff1cc" stroke-width="4"/><circle cx="92" cy="21" r="3.5" fill="#ff806d"/><circle cx="101" cy="29" r="3.5" fill="#ffe4af"/><path d="M16 51Q18 37 39 29Q45 28 42 35L31 49M120 51Q118 37 97 29Q91 28 94 35L105 49" /></svg>';
       el(tips, '', coarse ? t('按画面提示选择操作方式','Choose your controls on screen') : t('方向键 / WASD 驾驶　·　空格漂移','Arrow keys / WASD to drive　·　Space to drift'));
+      picture(m.node, 'pw-pair', 'assets/sofa-back.svg');
+      const stub = el(m.node, 'pw-stub');
+      el(stub, '', t('想在手机上玩？扫这里。','Play on your phone? Scan here.'), 'span');
+      const enlarge = button(stub, 'pw-code-button', '', () => {
+        const large = stub.classList.toggle('pw-enlarged');
+        enlarge.setAttribute('aria-expanded', String(large));
+      });
+      // Dismiss the expanded code before treating Escape as leaving the game.
+      stub.onkeydown = event => {
+        if (event.key !== 'Escape' || !stub.classList.contains('pw-enlarged')) return;
+        event.preventDefault();
+        event.stopPropagation();
+        enlarge.click();
+      };
+      stub.onclick = event => {
+        if (event.target === stub && stub.classList.contains('pw-enlarged')) enlarge.click();
+      };
+      enlarge.setAttribute('aria-expanded', 'false');
+      qr(enlarge, url, t('落日飞车二维码','Sunset Rally QR code'));
+      // Leave room for a future mini-program code without fabricating one.
+      el(stub, 'pw-code-space').setAttribute('aria-hidden','true');
+      external.onclick = () => api.remember('race');
     }
+
     function clear() {
       clearTimeout(slow); clearTimeout(hideTips);
       tips.hidden = true;
@@ -416,40 +545,39 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
     }
     function load() {
       clear();
-      status.hidden = false;
+      started = false;
+      status.hidden = startingGrid.hidden = false;
       status.textContent = t('正在载入…','Loading…');
-      if (startingGrid) startingGrid.hidden = false;
       if (!navigator.onLine) {status.textContent = t('请联网后再试','Connect to the internet and try again'); return;}
       slow = setTimeout(() => status.textContent = t('仍在加载，可从「选项」打开游戏。','Still loading. Open the game from Options.'), 9500);
       frame = el(screen, 'pw-gameframe', '', 'iframe');
       frame.referrerPolicy = 'no-referrer';
       frame.title = race ? t('落日飞车','Sunset Rally') : t('苏七镇奇缘','Suqi Town');
       frame.setAttribute('sandbox', 'allow-scripts allow-same-origin');
-      frame.tabIndex = race ? 0 : -1;
       frame.onload = () => {
-        clearTimeout(slow); status.hidden = true;
-        if (race) {
-          help();
-          if (document.activeElement !== frame) {
-            startingGrid.hidden = false;
-            status.hidden = false;
-            status.textContent = t('点击画面，驶入赛场','Tap the screen to drive');
-          }
+        clearTimeout(slow);
+        if (started || !race) {
+          startingGrid.hidden = status.hidden = true;
+        } else {
+          status.textContent = t('点击画面，驶入赛场','Tap the screen to drive');
         }
       };
       frame.onerror = () => {
-        clearTimeout(slow); status.textContent = t('暂时无法连接，请从「选项」重试。','Connection failed. Retry from Options.');
+        clearTimeout(slow);
+        status.hidden = false;
+        status.textContent = t('暂时无法连接，请从「选项」重试。','Connection failed. Retry from Options.');
       };
       frame.src = url;
     }
     const onfocus = () => requestAnimationFrame(() => {
-      if (frame && startingGrid && document.activeElement === frame) {
-        startingGrid.hidden = true;
-        status.hidden = true;
-        tips.hidden = true;
+      if (frame && document.activeElement === frame) {
+        if (race && !started) api.remember('race');
+        started = true;
+        startingGrid.hidden = status.hidden = tips.hidden = true;
+        more.open = false;
       }
     });
-    if (race) window.addEventListener('blur', onfocus);
+    window.addEventListener('blur', onfocus);
     load(); m.expand(screen);
     m.dispose = () => { clear(); window.removeEventListener('blur', onfocus); };
   }
@@ -457,10 +585,10 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
   function town(host, api) {
     const { t, reduced, guest } = api;
     const {base, layer, clean, active} = room(host, api, 'town');
+    api.remember('town');
     const world = el(base,'pw-town-paint');
     const intro = el(base,'pw-intro');
-    el(intro, '', t('苏七镇奇缘','Suqi Town'), 'h2');
-    el(intro, '', t('我和爱人相识、相爱的故事，做成了一座能走进去的小镇。','The story of how my partner and I met and fell in love, told through a town you can walk into.'), 'p');
+    el(intro, '', t('人们常说，人与人相遇的缘分，是万分之一的偶然。所以我们歌颂爱情。','They say the chance of two people meeting is one in ten thousand. That’s why we celebrate love.'), 'p');
     let currentDoor;
     const walk = (door) => {
       currentDoor = door;
@@ -470,10 +598,10 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
     };
     let entering = false, arrival;
     const versions = [
-      [t('2D 版','2D edition'), t('最初的版本 · 2026.5–12','Original · May–Dec 2026')],
-      [t('毛毡版','Felt edition'), t('新版本 · 制作中','New · In progress')]
+      [t('2D 版','2D edition'), t('8 个月','8 months'), t('2026 年 5 月到 12 月，我一个人，把我们的故事还原成了一个游戏。','From May to December 2026, I turned our story into a game, all on my own.')],
+      [t('毛毡版','Felt edition'), t('3 周','3 weeks'), t('又用了 3 周，它变成了一个可以走动的世界。','Three more weeks, and it became a world you can walk through.')]
     ];
-    versions.forEach(([name, sub], i) => {
+    versions.forEach(([name, duration, story], i) => {
       const door = button(world, 'pw-door pw-door-' + i, '', () => {
         if (entering || active()) return;
         entering = true; walk(door);
@@ -483,16 +611,17 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
           const wrap = el(m.node,'pw-twirl');
           const slides = button(wrap,'pw-gallery','',null);
           const side = el(wrap, 'pw-story');
-          el(side,'pw-number', t('苏七镇奇缘','Suqi Town'));
+          el(side, 'pw-number', duration);
           el(side,'',name,'h2');
-          el(side,'',i
-            ? t('还是同一个故事。沿着 2D 版的工作流程改造，三天做完了毛毡版。现在还在收尾。','The same story, remade in felt. Adapting my 2D workflow let me make this version in three days. I’m working on the finishing touches.')
-            : t('我把和爱人相识、相爱的故事做成了苏七镇。这是小镇最初的样子。2026 年 5 月到 12 月，我一个人从零开始做。','I built Suqi Town to tell the story of how my partner and I fell in love. This is its earliest form. From May to December 2026, I built it on my own, from scratch.'),'p');
+          el(side,'',story,'p');
           if (i) {
             slides.disabled = true;
             slides.classList.add('pw-felt');
             named(slides,t('毛毡镇口','The felt gate'));
-            el(side,'pw-number',t('制作中','In progress'));
+            el(side, '', t('手机扫码，走进我的回忆。','Scan on your phone to step into my memories.'),'p');
+            const preview = el(side,'pw-preview');
+            qr(preview, gameURLs[0], t('苏七镇 2D 版二维码','Suqi Town 2D QR code'));
+            el(preview,'',t('2D 版','2D edition'),'span');
           } else {
             const frames = ['opening','harbour','letter'].map((suffix,n) =>
               picture(slides, '', 'assets/suqi-' + suffix + '.webp', t('小镇画面 ','Town still ') + (n+1)));
@@ -527,9 +656,10 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
       door.onpointerenter = () => { if (!entering && !active()) walk(door); };
       door.onfocus = door.onpointerenter;
       const label = el(door,'pw-plaque');
-      el(label,'',name,'strong'); el(label,'',sub,'small');
+      el(label,'',duration,'strong'); el(label,'',name,'small');
+      el(label,'pw-door-story',story,'span');
     });
-    const locate = () => currentDoor ? walk(currentDoor) : guest(41, world.getBoundingClientRect().bottom / innerHeight * 100 - world.clientHeight / innerHeight * 10, 'stand', Math.max(44,world.clientHeight*.135));
+    const locate = () => currentDoor ? walk(currentDoor) : guest(41, (world.getBoundingClientRect().bottom - world.clientHeight*.10) / innerHeight * 100, 'stand', Math.max(44,world.clientHeight*.135));
     const resize = new ResizeObserver(locate);
     resize.observe(base);
     locate();
@@ -540,81 +670,134 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
     const { t, reduced, guest } = api;
     const {base, layer, clean, active} = room(host, api, 'race');
     const world = el(base, 'pw-race-paint');
-    const info = el(base, 'pw-intro');
-    const dialogue = el(info, '', t('落日飞车','Sunset Rally'), 'h2');
-    const intro = el(info, '', t('阿鱼在等你。沙发上还有一个空位。','Ayu is waiting for you. There’s a seat on the sofa.'), 'p');
+    const lines = [
+      t('Hi，你来啦！','Hi, you’re here!'),
+      t('这是我做的另一款小游戏，电脑和手机都能玩哦～','Here’s another game I made. You can play it on your computer or phone.'),
+      t('快来一起变好玩！','Come play with me!')
+    ];
+    const dialogue = el(base,'pw-greeting');
+    dialogue.setAttribute('aria-live', 'polite');
     const tv = button(world, 'pw-tv', '', sit);
     named(tv, t('坐下玩落日飞车','Sit down to play Sunset Rally'));
-    ['start','title','garage'].map((suffix, i) => {
+    ['start','title','garage'].forEach((suffix, i) => {
       const img = picture(tv, '', 'assets/rally-' + suffix + '.webp');
       img.style.animationDelay = (i * 4 - .9) + 's';
-      return img;
     });
+    const hostSeat = button(world,'pw-host-seat','',greet);
+    named(hostSeat,t('阿鱼','Ayu'));
     const ayu = api.figure('sit');
     ayu.classList.add('pw-ayu');
-    world.append(ayu);
+    hostSeat.append(ayu);
+    picture(hostSeat,'pw-profile','assets/ayu-profile.svg');
     const seat = button(world, 'pw-seat', '', sit);
     named(seat, t('坐在阿鱼旁边','Take the seat next to Ayu'));
     const seatedMark = el(world, 'pw-mark');
-    const start = button(base, 'pw-sit pw-go', t('走过去坐下　→','Take a seat　→'), sit);
-    el(base,'pw-credit', t('游戏改编自 Dustline Rally。','Game adapted from Dustline Rally.'));
-    let seated = false, walking, ready;
+    button(base, 'pw-sit pw-go', t('走过去坐下　→','Take a seat　→'), sit);
+    let seated = false, walking, ready, speaking;
     function toSeat(pose) {
       const rect = (pose === 'sit' ? seatedMark : seat).getBoundingClientRect();
       guest(100 * (rect.left + rect.width / 2) / innerWidth, rect.bottom / innerHeight * 100, pose, world.clientHeight * .182);
     }
-    const idleTitle = dialogue.textContent, idleText = intro.textContent;
+    function speak(n) {
+      dialogue.textContent = lines[n];
+      if (!reduced) dialogue.animate([{opacity:.2,translate:'0 6px'},{opacity:1,translate:'0 0'}],{duration:280});
+      if (n < 2) speaking = setTimeout(() => speak(n+1), n===0 ? 2300 : 4350);
+    }
+    function greet() {
+      if (seated || active()) return;
+      clearTimeout(speaking);
+      base.classList.add('pw-turned');
+      speak(0);
+    }
     function up() {
       seated = false;
       base.classList.remove('pw-seated');
-      guest(9, (world.getBoundingClientRect().bottom - world.clientHeight*.108) / innerHeight * 100, 'stand', world.clientHeight*.178);
-      dialogue.textContent = idleTitle; intro.textContent = idleText;
+      locate();
+      speak(2);
+    }
+    function locate() {
+      if (seated) toSeat('sit');
+      else guest(9, (world.getBoundingClientRect().bottom - world.clientHeight*.108) / innerHeight * 100, 'stand', world.clientHeight*.178);
     }
     function sit() {
       if (seated || active()) return;
+      clearTimeout(speaking);
       seated = true;
       base.classList.add('pw-seated');
+      base.classList.remove('pw-turned');
       toSeat('stand');
       walking = setTimeout(() => {
         toSeat('sit');
-        dialogue.textContent = t('「来，这把你开。」','“Your turn to drive.”');
-        intro.textContent = t('阿鱼把手柄递了过来。','Ayu hands you a controller.');
+        dialogue.textContent = t('来，这把你开。','Your turn to drive.');
         ready = setTimeout(() => {
-          const session = layer('game pw-rally', tv, idleTitle, t('←　回沙发','←　Sofa'), up);
+          const session = layer('game pw-rally', tv, t('落日飞车','Sunset Rally'), t('←　回沙发','←　Sofa'), up);
           game(session, api, true);
-        }, reduced ? 640 : 1120);
+        }, reduced ? 620 : 1050);
       }, reduced ? 0 : 620);
     }
-    const memories = [
-      [t('良鱼','Liangyu'), t('良鱼 · 100 级血精灵冰霜法师','Liangyu · Level 100 Blood Elf Frost Mage'),
-        t('服务器：天空之墙\n头衔：破碎世界的守护者\n用了十多年的名字，「阿鱼」的鱼就是从这里来的。它还有一只宠物，叫「彗星来的那一夜」。','Realm — Skywall\nTitle — Defender of a Shattered World\nI’ve used this name for over a decade. The “yu” in Ayu comes from here. The character even has a pet called “The Night the Comet Came.”')],
-      ['Sumida', t('Sumida · 100 级亡灵战士','Sumida · Level 100 Undead Warrior'),
-        t('服务器：天空之墙\n公会：风阔雪厚一壶浪荡天涯难入喉（会长）\n第一个角色是一个绿皮兽人战士，名字就叫 Sumida，后来换成了亡灵。','Realm — Skywall\nGuild leader of 风阔雪厚一壶浪荡天涯难入喉\nMy very first character, Sumida, was a green-skinned Orc Warrior. I later switched to Undead.')],
-      [t('备忘录','Memo'), t('2016 年 6 月 10 日 · 阿鱼的备忘录','10 June 2016 · A note by Ayu'),
-        t('「魔兽没老，只是我们都还有更重要的事情，必须先下线了。」','“Warcraft hasn’t grown old. We all just have more important things to do, so we have to log off for now.”')]
+    const fronts = [
+      t('「良鱼在渊，小鱼在渚。」取自《诗经 · 小雅 · 鹤鸣》：真正的大鱼平时潜在深处，要游下去才看得见。','“The great fish lie in the deep, the small ones in the shallows.” In the Book of Songs, the biggest fish stay down deep. You have to dive to find them.'),
+      t('这个名字我在魔兽世界里用了十四年，它陪我过完了整个青春。','That was my name in World of Warcraft for fourteen years. It saw me through my youth.'),
+      t('阿鱼的鱼，就是良鱼的鱼。','The “yu” in Ayu comes from Liangyu.')
     ];
+    const notes = [
+      t('「对于每一个魔兽玩家而言，不论是我认识最厉害的，还是很菜鸡的我，这都是一个完整的世界，是另一个家园。」','“For every Warcraft player, from the best I knew to a novice like me, this was an entire world, another home.”'),
+      t('「魔兽没老，只是我们都还有更重要的事情，必须先下线了。」','“Warcraft hasn’t grown old. We all just have more important things to do, so we have to log off for now.”')
+    ];
+    const names = [t('良鱼','Liangyu'), 'Sumida', t('备忘录','Memo')];
     const shelf = el(world, 'pw-mementos');
     const index = el(base, 'pw-mementos-index');
-    memories.forEach(([name, title, words], i) => {
-      const card = button(shelf, '', '', () => {
-        if (seated || active()) return;
-        const m = layer('memory', card, title, t('←　回到游戏房','←　Back to game room'), null, true);
-        const page = el(m.node, 'pw-page');
-        el(page, 'pw-number', t('魔兽世界　/　阿鱼的角色卡','World of Warcraft　/　Ayu’s keepsakes'));
-        el(page, '', title, 'h2');
-        el(page, '', words, 'p');
-        button(page, 'pw-go', t('放回架子','Put back'), m.close);
-        m.expand(page);
+    function openCard(i, anchor) {
+      if (seated || active()) return;
+      clearTimeout(speaking);
+      const m = layer('memory', anchor, names[i], t('←　回到游戏房','←　Back to game room'), greet, true);
+      const page = el(m.node, 'pw-page');
+      const text = el(page, 'pw-leaf');
+      text.setAttribute('aria-live','polite');
+      let flipped = i === 2;
+      function showPage() {
+        text.replaceChildren();
+        page.classList.toggle('pw-note', flipped);
+        if (i===1) {
+          el(text, 'pw-number', t('魔兽世界　/　阿鱼的角色卡','World of Warcraft　/　Ayu’s keepsakes'));
+          el(text, '', t('Sumida · 100 级亡灵战士','Sumida · Level 100 Undead Warrior'), 'h2');
+          el(text, '', t('服务器：天空之墙\n公会：风阔雪厚一壶浪荡天涯难入喉（会长）\n第一个角色是一个绿皮兽人战士，名字就叫 Sumida，后来换成了亡灵。','Realm — Skywall\nGuild leader of 风阔雪厚一壶浪荡天涯难入喉\nMy very first character, Sumida, was a green-skinned Orc Warrior. I later switched to Undead.'), 'p');
+        } else if (flipped) {
+          el(text, 'pw-number', t('2016 年 6 月 10 日 · 阿鱼的备忘录','10 June 2016 · A note by Ayu'));
+          notes.forEach(line=>el(text, '', line, 'p'));
+        } else {
+          el(text, 'pw-number', t('魔兽世界　/　阿鱼的角色卡','World of Warcraft　/　Ayu’s keepsakes'));
+          el(text, '', names[0], 'h2');
+          fronts.forEach(line=>el(text, '', line, 'p'));
+        }
+      }
+      showPage();
+      const ends = el(page,'pw-page-ends');
+      if (i!==1) button(ends, 'pw-flip pw-go', t('翻面　↻','Turn over　↻'), () => {
+        flipped = !flipped;
+        showPage();
+        if (!reduced) page.animate([{transform:'perspective(900px) rotateY(-78deg)'},{transform:'perspective(900px) rotateY(0deg)'}],{duration:320,easing:'ease-out'});
       });
-      named(card, title);
-      button(index, '', i === 2 ? t('2016 备忘录','2016 memo') : name, () => card.click());
+      button(ends,'pw-go',t('放回架子','Put back'),m.close);
+      m.expand(page);
+    }
+    names.forEach((name, i) => {
+      const card = button(shelf, '', '', e => openCard(i,e.currentTarget));
+      named(card, name);
+      button(index, '', i === 2 ? t('2016 备忘录','2016 memo') : name, e => openCard(i,e.currentTarget));
       el(card,'', ['◇','✧','2016'][i], 'span');
       el(card,'',name, 'small');
     });
-    up();
-    const resize = new ResizeObserver(() => { if (!seated) up(); else toSeat('sit'); });
+    locate();
+    if (reduced) greet();
+    else speaking=setTimeout(greet,960);
+    const resize = new ResizeObserver(locate);
     resize.observe(base);
-    return () => { resize.disconnect(); clearTimeout(walking); clearTimeout(ready); clean(); };
+    return () => {
+      resize.disconnect();
+      clearTimeout(walking);clearTimeout(ready);clearTimeout(speaking);
+      clean();
+    };
   }
   const rooms = window.AyuRooms ||= {};
   rooms[1] = cinema;

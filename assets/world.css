@@ -21,20 +21,11 @@ html:has(dialog[open]){overflow:hidden}
 #top h1{width:min(34vw,57vh)}
 #top .verse{margin:.9vh 0 0 .2vw;font-family:var(--s);font-weight:500}
 .verse #motto{font-size:clamp(18px,min(1.8vw,3.2vh),34px);letter-spacing:.22em;line-height:1.45;margin:0}
-#poem{font:500 clamp(12px,min(1.04vw,1.92vh),18px) var(--s);letter-spacing:.1em;opacity:.82;min-height:32px}
-#poem::after{content:' ↗';font:1em var(--sans)}
-#poem:hover{opacity:1;text-decoration:underline;text-underline-offset:6px}
-#origin{border:none;box-shadow:0 10px 70px #00173945;max-width:min(88vw,480px);padding:clamp(22px,4vw,44px);background:#fff1d6;color:#0a2754}
-#origin::backdrop{background:#03122dc4}
-#origin h2{font:500 1.44em var(--script)}
-#origin p{line-height:1.95;margin-top:1em}
-#origin button{margin-top:1.4em;color:#943923;border-bottom:1px solid}
 #plank{position:absolute;width:clamp(111px,10vw,185px);bottom:calc(100% - var(--road) - .5vh);left:17.6%;transform:translate(-50%) rotate(-4deg);transform-origin:50% 100%;opacity:var(--words);transition:rotate .42s;color:#fff1ce}
 #plank img{width:100%;filter:drop-shadow(0 2px 3px #091f4780)}
 #plank span{position:absolute;left:43%;top:40%;transform:translate(-50%,-50%);font:600 clamp(15px,1.35vw,24px) var(--script);white-space:nowrap}
 #plank small{display:none}
 #plank:hover,#plank:focus-visible{rotate:7deg}
-.shore-note{position:absolute;bottom:4.1%;left:var(--safe-x);right:var(--safe-x);display:flex;align-items:center;justify-content:space-between;letter-spacing:.04em;color:#fff1db;font:italic clamp(14px,1.07vw,20px) Georgia,serif;opacity:var(--words);text-shadow:0 1px 4px #00173c}
 [data-ver]{font:12px Georgia,serif;letter-spacing:.16em;opacity:.82}
 #stage #tools .flask{left:29%}
 #stage #house .flask{width:65.333%;height:70%;left:17.333%;bottom:32%}
@@ -56,7 +47,6 @@ html:has(dialog[open]){overflow:hidden}
 #goodbye button{pointer-events:auto;font:500 clamp(16px,1.5vw,26px) var(--script);padding:10px 8px;border-bottom:1px solid #fff4df88}
 #goodbye small{position:absolute;bottom:3%;right:var(--safe-x)}
 :lang(en) .verse #motto{font:italic clamp(18px,1.65vw,34px)/1.24 Georgia,serif;max-width:23em;letter-spacing:.01em}
-:lang(en) #poem{letter-spacing:0}
 :lang(en) #stage .exhibit .copy h2{letter-spacing:.01em;font-size:clamp(26px,min(3vw,5vh),58px)}
 :lang(en) #stage .exhibit .copy .action,:lang(en) .mast button,:lang(en) #stage .travel button,:lang(en) #room-title,:lang(en) button.dive,:lang(en) #plank span{letter-spacing:.02em}
 @media(max-aspect-ratio:4/5),(max-width:670px) and (orientation:portrait){
@@ -64,14 +54,11 @@ html:has(dialog[open]){overflow:hidden}
  #top .opening h1{width:min(68vw,41vh)}
  .verse #motto{font-size:clamp(17px,5.1vw,29px);letter-spacing:.1em}
  :lang(en) .verse #motto{max-width:76vw;font-size:clamp(16px,4.5vw,24px)}
- #poem{font-size:clamp(12px,3vw,17px);letter-spacing:.035em}
  #plank{left:14%;width:clamp(83px,25.3vw,128px)}
  #plank span{font-size:clamp(13px,3.8vw,20px)}
  #stage .mast .links,#stage .mast .instruments{gap:3.5vw}
  #stage .mast button,#stage.deep #sound{font-size:clamp(12px,3.45vw,17px)}
  #stage .mast #clock{font-size:12px;gap:4px}
- #stage .shore-note{bottom:max(16px,env(safe-area-inset-bottom));font-size:13px;letter-spacing:0}
- #stage .shore-note small{font-size:11px}
  #drive{bottom:7.4%}
  #stage #room .room-top{padding-inline:4vw}
  #stage .room-top button,#room-title{font-size:clamp(12px,3.7vw,17px);letter-spacing:0}
@@ -85,9 +72,9 @@ html:has(dialog[open]){overflow:hidden}
 @media(max-height:555px) and (orientation:landscape){
  #stage #room .room-top{height:43px} #stage #room .room-top button{font-size:14px}
  #top .opening{top:14%} #top .opening h1{width:43vh}
- #top .verse #motto{font-size:4vh} #poem{font-size:3vh;min-height:18px}
+ #top .verse #motto{font-size:4vh}
  #plank{width:21vh} #plank span{font-size:3vh}
- #stage .mast .links{gap:1.3em} .shore-note{font-size:12px}
+ #stage .mast .links{gap:1.3em}
  #stage .dive{bottom:3px;gap:0}
 }
 #stage.surfacing #outside{display:none!important}
@@ -110,7 +97,6 @@ html:has(dialog[open]){overflow:hidden}
  #stage #drive svg{height:19px}
  #stage #plank{width:25vw}
  #stage #top .opening{top:14%}
- #stage .shore-note{font-size:12px}
  #stage .mast .links,#stage .mast .instruments{gap:2.65vw}
  #stage #discovery{bottom:12%;font-size:13px}
 }

@@ -21,29 +21,36 @@
     'I hope to continue studying in the next few years. How do we help people stay engaged in a psychological intervention? That’s the question I want to research. I’m looking at the UK and the US.'
   );
   const where = t => t('常在香港、悉尼、上海，支持远程。','I spend time in Hong Kong, Sydney and Shanghai, and can work remotely.');
+  const introduction = t=>t(
+    '大学毕业后，我拿着校招的 Special Offer 进了大疆深圳总部，做产品管培生。后来在日本斗鱼做直播，在上海携程做境外出行，一直带着团队，把直播做得更好玩，把出门旅行变得更方便。现在，我回到大学时的专业心理学，在香港做心理健康和咨询方向的创业。初心没变：希望一个人微小的力量，也能让这个世界变好一点点。',
+    'After university, I joined DJI’s Shenzhen headquarters as a product management trainee through a Special Offer on campus. I went on to work on live streaming at Douyu in Japan and international travel at Trip.com in Shanghai, leading teams to make streams more fun and travel easier. Now I’ve come back to my university subject, psychology. I’m starting a business in mental health and counselling in Hong Kong. I still hope that one person, in some small way, can make the world a little better.'
+  );
   function library(t) {
     return [
       [t('经历','Career'),[
-        [t('实习','2017'),t('2017 · 第一份实习','2017 · My first internship'),
-          t('做一款相机软件。做着做着发现，产品这份工作很适合我。后来拿到校招的特别录取，进了大疆。',
-          'I worked on a camera app and discovered that product management suited me well. Later I joined DJI through a special campus recruiting offer.')],
-        [t('赛事直播','Live'),t('2019 · RoboMaster 直播','2019 · RoboMaster live'),
-          t('直播小程序和 H5 是我从 0 到 1 做的。六天里版本号从 0.1 迭到 2.8，从北京跟到深圳。欢呼、站队、打榜、禁言，那时没有 AI，全靠手工调。决赛现场，我看见观众正拿着我做的东西给队伍加油。那天我写下：「这个比赛让我感觉全世界工程师最帅。」',
-          'I built the live-stream mini program and web app from scratch. In six days we went from v0.1 to v2.8, from Beijing to Shenzhen. Cheering, picking sides, rankings and muting were all tuned by hand, before AI. At the finals I saw people using my work to cheer for their teams. That day I wrote, “This competition makes me think engineers are the coolest people in the world.”')],
-        [t('疆小猫','Kitty'),t('2020 · 疆小猫','2020 · Jiang Xiaomao'),
-          t('公司要给内部系统加一个反馈入口。常见问题页没人点，我就照着家里的猫求求画了一只会跟着鼠标转眼睛的小猫，写了人设和故事，让它在同事加班卡住时出来帮忙。我离开以后，它长成了红包、公仔，摆进了展厅。很多人不知道它是谁做的，没关系。先替用户想一步，比塞给他们一个功能有用。',
-          'We needed a way to send feedback. Nobody opened the FAQ, so I drew a kitten after my cat Qiuqiu. Its eyes followed the cursor. I gave it a personality and a story so it could help colleagues stuck at work late. After I left it found its way onto red envelopes, into plush toys and the showroom. Few people know who made it. That’s fine. Anticipating what people need matters more than giving them another feature.'),'photos'],
-        [t('海外直播','Global'),t('日本、中东 · 海外直播','Live streaming · Japan and the Middle East'),
-          t('从大疆出来，接着做直播，这次做给日本和中东的用户。看到了世界更多的可能，也看到了不一样的人。还是做产品经理，担子更重了。',
-          'After DJI I kept working on live streaming, this time for people in Japan and the Middle East. I saw more of the world and met people with different lives. I was still a product manager, with more responsibility.')],
-        [t('车票','Rail'),t('Trip.com · 国际车票','Trip.com · International rail'),
-          t('去 Trip.com 做国际站的车票，也做了很多海外景点的拓展。做着做着，对世界越来越好奇。2023 年夏末，我一个人去冰岛环岛自驾，墙上地图里有这一段。',
-          'At Trip.com I worked on train tickets for the international site and expanded the range of attractions overseas. I grew more curious about the world. In late summer 2023 I drove around Iceland alone. You can find the trip on the wall map.')],
+        [t('实习','2017'),t('2017 · 成都 · 第一份产品实习','2017 · Chengdu · My first product internship'),
+          t('我跟着 mentor，从 0 到 1 做了一款给美国用户用的自拍 App。做着做着发现，这份工作要的是耐心、创造力和共情，而这三样我都喜欢。我喜欢这份工作！',
+            'My mentor and I built a selfie app from scratch for people in the US. I discovered that the job called for patience, creativity and empathy, three things I love. I love this work!')],
+        [t('赛事直播','Live'),t('2019 · 深圳 · RoboMaster 直播','2019 · Shenzhen · RoboMaster live'),
+          t('校招进大疆后，我做过全球商城、官网和内部通讯软件，但最喜欢的还是 RoboMaster。这是一个面向全球工科生的机器人大赛，玩法有点像王者荣耀。我从 0 到 1 做了赛事直播的小程序、H5 和互动玩法，7 天迭代 30 多个版本是常事。很累。可是坐在决赛现场的观众中间，看着身边的人用我做的直播看比赛，那一刻作为产品经理，我很幸福。',
+            'At DJI I worked on the global store, the official site and internal messaging. My favourite was RoboMaster, an international robotics competition for engineering students. It plays a bit like Honor of Kings. I built its live-streaming mini program, mobile site and interactive features from scratch. We often shipped over 30 versions in seven days. It was exhausting. Then I sat in the crowd at the finals and saw people next to me watching the stream I’d made. In that moment I felt so happy to be a product manager.'),
+          t('这个比赛让我感觉全世界工程师最帅。','This competition made me think engineers are the coolest people in the world.')],
+        [t('疆小猫','Kitty'),t('2020 · 深圳 · 疆小猫','2020 · Shenzhen · Jiang Xiaomao'),
+          t('这是我离开大疆前的最后一个项目。内部系统临时要加一个反馈入口，可常见问题页根本没人点。我照着家里的猫求求，画了一只会跟着鼠标转眼睛的小猫，还给它写了人设和故事。我走以后，它长成了红包、公仔，摆进了大疆的展厅。',
+            'This was my last project before I left DJI. We suddenly needed a way for people to send feedback in an internal system. Nobody clicked on the FAQ. So I drew a kitten based on my cat Qiuqiu, made its eyes follow the cursor and gave it a personality and a story. After I left, it appeared on red envelopes and as a figurine in DJI’s showroom.'),
+          t('先替用户想一步，比塞给他们一个功能有用。','Thinking a step ahead for people helps more than handing them another feature.')],
+        [t('海外直播','Global'),t('日本 · 斗鱼海外直播','Japan · Douyu live streaming'),
+          t('从大疆出来，我接着做直播，这次是做给日本和中东的用户。还是产品经理，担子更重了，带着团队把直播做得更好玩。我看到了世界更多的可能，也遇见了很多不一样的人。',
+            'After leaving DJI, I continued working on live streaming, this time for audiences in Japan and the Middle East. I was still a product manager, with more on my shoulders. I led a team to make live streaming more fun. I discovered new possibilities in the world and met people from so many walks of life.')],
+        [t('车票','Rail'),t('上海 · 携程国际出行','Shanghai · International travel at Trip.com'),
+          t('在携程，我做国际站的车票，也做海外景点的拓展，想让出门旅行更方便一点。做着做着，我对世界越来越好奇。2023 年夏末，我一个人开着车，绕冰岛走了一圈。墙上的地图里有这一段。',
+            'At Trip.com I worked on train tickets for international travellers and added attractions abroad to make travel a little easier. I became more and more curious about the world. In late summer 2023, I drove around Iceland on my own. That trip is on the wall map.')],
         [t('音乐','Music'),t('音乐软件','A music app'),
-          t('因为喜欢音乐，去做了音乐软件的产品经理，做了一次 App 改版。',
-          'My love of music led me to work as a product manager on a music app. I took it through a redesign.')],
-        [t('现在','Now'),t('现在 · 心理健康','Now · Mental health'),
-          t('在一家新成立的心理健康公司做产品负责人。项目在和三甲医院合作，和大学联合做普测。','I lead product at a new mental health company. We work with a major hospital and run population-wide screening in partnership with a university. ') + where(t)]
+          t('因为喜欢音乐，我去做了音乐软件的产品经理，主导了一次 App 改版。',
+            'I love music, so I became a product manager for a music app and led a redesign.')],
+        [t('现在','Now'),t('现在 · 香港 · 心理健康','Now · Hong Kong · Mental health'),
+          t('我回到大学时的专业心理学，开始做心理健康和咨询方向的创业，和医院、大学一起合作。我做这一行的原因，就是海面上那句话：Make the world just a little better.',
+            'I’ve returned to psychology, my subject at university, and started a business in mental health and counselling, working with hospitals and universities. The reason I do this is right there at the surface. Make the world just a little better.')]
       ]],
       [t('在读','Reading'),[
         ['心理学','Life','心理学与生活','Psychology and Life'],
@@ -53,14 +60,14 @@
         ['白夜行','Night','白夜行','Journey Under the Midnight Sun'],
         ['红楼梦','Dream','红楼梦','Dream of the Red Chamber'],
         ['窄门','Gate','窄门','Strait Is the Gate']
-      ].map(([cn,en,title,titleEn])=>[t(cn,en),t('《'+title+'》',titleEn),t('阿鱼在读，也推荐。','On Ayu’s reading list and recommended by Ayu.')])],
+      ].map(([cn,en,title,titleEn])=>[t(cn,en),t(title,titleEn)])],
       [t('作品','Work'),[
         [t('短片','Films'),t('阿鱼和小克（短片 40 集）','Ayu & Xiaoke · 40 shorts'),
-          t('零剪辑基础，和 AI 一起做的四季短片。第一季第一集做了三天，到第四季一整季三天做完。在放映厅。','Four seasons of short films made with AI, starting with no editing experience. Three days for the first episode, then three days for all of season four. Visit the cinema to watch.')],
+          t('2 周，40 集。零剪辑基础，和 AI 小克一起拍的。在放映厅。','2 weeks, 40 episodes. I made them with my AI partner Xiaoke, starting with no editing experience. Visit the cinema.')],
         [t('苏七镇','Suqi'),t('苏七镇奇缘','Suqi Town'),
-          t('我和爱人相识、相爱的故事，做成一座能走进去的小镇。在苏七镇。','The story of how my partner and I met and fell in love, made into a town you can walk through. Visit Suqi Town.')],
+          t('8 个月做 2D 版，3 周做毛毡版。在苏七镇。','8 months for 2D, 3 weeks for felt. Visit Suqi Town.')],
         [t('飞车','Rally'),t('落日飞车','Sunset Rally'),
-          t('一个能在电脑和手机上玩的赛车小游戏，改编自 Dustline Rally。在游戏房。','A racing game adapted from Dustline Rally, playable on desktop and mobile. Visit the game room.')],
+          t('7 天做完，电脑和手机都能玩。在游戏房。','Made in 7 days for desktop and mobile. Visit the game room.')],
         [t('心理','Care'),t('高校心理服务系统','Campus mental health services'),
           t('心理健康项目里的产品，和三甲医院、大学合作。只讲思路，不放客户名和数据。','A mental health product built with a major hospital and a university. I can share the thinking behind it. Client names and data are private.')],
         [t('正念','Mind'),t('正念训练 App','Mindfulness training app'),
@@ -113,7 +120,7 @@
     const frame=div(world,'frame');
     const art=div(frame,'art');
     const floor=div(world,'floor');
-    const hint=div(world,'hint');
+    const hint=kind==='study'?btn(world,'hint'):div(world,'hint');
     const dialog=el(world,'dialog','dialog');
     const action=btn(dialog,'close',t('合上　×','Close　×'),()=>dismiss());
     const paper=div(dialog,'paper');
@@ -138,7 +145,14 @@
       selected?.classList.remove('is-on');
       selected=target;
       selected?.classList.add('is-on');
-      if (selected) walk(selected.getBoundingClientRect());
+      world.classList.toggle('cab-focused',!!selected);
+      if(selected){
+        const rect=selected.getBoundingClientRect();
+        world.style.setProperty('--point-x',(rect.x+rect.width/2)+'px');
+        world.style.setProperty('--point-y',(rect.y+rect.height/2)+'px');
+        world.style.setProperty('--radius',Math.max(82,Math.max(rect.width,rect.height)*.74)+'px');
+        walk(rect);
+      }
       hint.textContent=target?.dataset.hint||homeText;
     }
     function use(node,label,desc,activate) {
@@ -146,6 +160,7 @@
       node.dataset.hint=desc||label;
       node.onpointerenter=e=>{if(e.pointerType==='mouse'&&!dialog.open)select(node)};
       node.onfocus=()=>{if(!dialog.open)select(node)};
+      node.onblur=()=>{if(!dialog.open&&selected===node)select(null)};
       node.onpointerleave=()=>{if (!dialog.open)select(null)};
       node.onclick=e=>{select(node);activate(node,e)};
       return node;
@@ -190,7 +205,7 @@
       host.dismiss=null;
       world.remove();
     }
-    return {world,frame,art,walk,open,use,done,signal:signal.signal,dialog,select,
+    return {world,frame,art,walk,open,use,done,signal:signal.signal,dialog,select,dismiss,hint,
       say(text){homeText=text;hint.textContent=text}};
   }
 
@@ -248,8 +263,150 @@
     el(p,'h2','heading',title);
     el(p,'p','body',body);
   }
-  function volume(ctx,t,anchor,group,entries,index) {
-    const p=ctx.open(anchor,'book',group);
+  // Illustrated keepsakes occupy photo mounts until the originals arrive.
+  // The kitten has a real photograph, used without replacing its subject.
+  const keepsakes=[
+    // A camera at sunset, Chengdu.
+    `<circle cx="231" cy="69" r="45" fill="#ffa36c"/>
+    <path d="M-4 118L63 62 92 87 137 59 190 88 265 64 330 94V227H-4" fill="#3c8290"/>
+    <path d="M0 137L48 104 100 97 174 135 250 107 320 90V240H0" fill="#174e75"/>
+    <path d="M0 156Q79 136 167 157T320 151V240H0" fill="#143356"/>
+    <path d="M40 40q11 -5 17 0q4 -6 14 -9M116 25q7 -3 11 1q4 -5 12 -6" fill="none"/>
+    <g transform="translate(86 77) rotate(-5 70 60)" stroke="#0d2849" stroke-width="4">
+      <path d="M10 24Q-37 26 -29 76C-22 137 -2 117 44 127" fill="none" stroke="#ce6854" stroke-width="7"/>
+      <path d="M0 22H42L52 4 98 5 109 23 145 21 147 114 -2 112Z" fill="#ffdaa1"/>
+      <path d="M1 47H143V100L0 99Z" fill="#dd694a"/>
+      <path d="M7 22V12H29V22M114 31H130V40H113Z" fill="#b8d9cc"/>
+      <circle cx="74" cy="66" r="37" fill="#f5deaf"/><circle cx="74" cy="66" r="28" fill="#28647d"/>
+      <circle cx="74" cy="66" r="18" fill="#091f3d"/><circle cx="63" cy="55" r="8" fill="#ffebba" stroke="none"/>
+    </g>`,
+    // Under the arena lights.
+    `<path d="M0 84Q160 131 320 82V240H0" fill="#183c68"/>
+    <g fill="#ffe887" opacity=".34"><path d="M25 31L185 190 74 199Z"/><path d="M297 27L122 191 236 204Z"/></g>
+    <path d="M-25 78Q157 150 345 69M-25 104Q151 173 345 93" stroke="#ffde8e" stroke-dasharray="3 7 5 4" stroke-width="3" fill="none"/>
+    <path d="M0 183L320 153V240H0Z" fill="#114967"/>
+    <path d="M-13 219L280 170M160 230L320 179" stroke="#68afaa" stroke-width="2"/>
+    <g transform="rotate(-9 153 133)" stroke="#081e3d" stroke-width="4">
+      <path d="M86 118L193 123 246 99 214 147 95 160Z" fill="#efa253"/>
+      <path d="M85 122L106 161 206 171 207 131Z" fill="#e85347"/>
+      <path d="M121 121L128 83 178 78 182 123Z" fill="#3f858b"/>
+      <path d="M120 59L184 60 197 100 120 94Z" fill="#fc8758"/>
+      <path d="M174 71L239 49 242 62 178 84ZM135 56V34" fill="#ffd293"/>
+      <circle cx="136" cy="32" r="7" fill="#f76b54"/>
+      <circle cx="114" cy="166" r="23" fill="#265777"/><circle cx="114" cy="166" r="11" fill="#f2d094"/>
+      <circle cx="193" cy="175" r="23" fill="#265777"/><circle cx="193" cy="175" r="11" fill="#f2d094"/>
+    </g><path d="M140 75L161 76" stroke="#fff7b9" stroke-width="7"/>`,
+    null,
+    // A broadcasting tower, Japan.
+    `<circle cx="214" cy="104" r="66" fill="#f77352"/>
+    <path d="M0 169L0 95H22V124H36V105H56V133H102V102H119V166H145V137H168V166H214V122H224V104H247V88H271V133H295V109H320V231H0Z" fill="#2a6481"/>
+    <path d="M0 221V128H38V165H66V115H90V199H132V146H152V197H199V164H257V142H275V166H320V227Z" fill="#102950"/>
+    <path d="M0 148H35M147 167H121M47 183H96M249 198H310M198 178H252M296 125H307" stroke="#fab66a" stroke-dasharray="3 6 4 8" stroke-width="9"/>
+    <path d="M200 21L171 150 129 210 165 210Q202 122 236 210H267L219 150Z" fill="#e85741" stroke="#a84040" stroke-width="2"/>
+    <path d="M198 33V11M190 74H211M183 94L209 119H179L211 95M175 126L224 150H169L216 127M157 169H177M216 169H237" stroke="#fff2c7" stroke-width="4" fill="none"/>
+    <path d="M164 117H228L224 129H170ZM30 215H320V240H0Z" fill="#0a2245"/>
+    <path d="M174 121H222" stroke="#ffefb5" stroke-width="3.5" stroke-dasharray="3 4"/>
+    <path d="M175 48Q162 34 175 20M222 48Q237 33 220 20M163 58Q141 35 162 11M235 57Q256 32 233 9" stroke="#ffebc9" stroke-width="2" fill="none"/>`,
+    // Road through Iceland.
+    `<circle cx="213" cy="75" r="36" fill="#fff0a5"/>
+    <path d="M0 133L58 35 126 96 147 69 201 123 257 80 294 40 320 67V240H0" fill="#307590"/>
+    <path d="M34 78L58 35 102 76 72 64 69 71 55 52ZM257 80L294 40 320 67 299 56 287 64 291 54Z" fill="#e4e6c6"/>
+    <path d="M0 110L46 105 118 128 170 132 277 98 320 72V236H0" fill="#276782"/>
+    <path d="M0 124Q62 143 166 137T320 110V231H0Z" fill="#66a598"/>
+    <path d="M0 164L42 151 198 147 125 169 143 187 320 136V240H0" fill="#276878"/>
+    <path d="M87 236C326 166 62 158 170 132C89 151 298 178 276 230Z" fill="#102953"/>
+    <path d="M183 225L208 213M220 205L227 200M224 186L217 183M200 175L195 173M181 166L175 163M161 150L164 153" stroke="#ffecab" stroke-width="3"/>
+    <g transform="translate(184 165) rotate(10)"><path d="M-18 -4L-8 -16H9L19 -4 18 11H-19Z" fill="#ff724d" stroke="#10284b" stroke-width="3"/>
+    <path d="M-13 -5L-7 -12H7L12 -5Z" fill="#24436b"/><path d="M-16 4H-9M9 4H16" stroke="#ffe7a3" stroke-width="4"/></g>`,
+    // A record by the window.
+    `<path d="M15 0H123V189H15" fill="#ffb476"/><path d="M16 0L51 0 38 88 14 179ZM98 0L120 114 126 0" fill="#fd7250"/>
+    <circle cx="161" cy="120" r="91" fill="#0c2645"/>
+    <circle cx="161" cy="120" r="82" fill="none" stroke="#2e5879" stroke-width="2"/>
+    <circle cx="161" cy="120" r="74" fill="none" stroke="#3c7186" stroke-width="2"/>
+    <circle cx="161" cy="120" r="70" fill="none" stroke="#3c7186" stroke-width="2"/>
+    <circle cx="161" cy="120" r="55" fill="none" stroke="#3c7186" stroke-width="3"/>
+    <circle cx="161" cy="120" r="36" fill="#f16b4e"/>
+    <circle cx="161" cy="120" r="6" fill="#fff3bf"/>
+    <path d="M274 48L262 126 222 160" fill="none" stroke="#ffe4ac" stroke-width="8"/>
+    <circle cx="274" cy="48" r="16" fill="#79bdb2"/><path d="M231 143L240 156 215 175 205 163Z" fill="#ffbf6d"/>
+    <path d="M162 118L78 92 102 55ZM194 149L212 192 198 201Z" fill="#ddd8a1" opacity=".22"/>`,
+    // Two seats overlooking the harbour.
+    `<path d="M0 60Q66 43 106 89L164 61L253 88L320 64V167H0" fill="#37708a"/>
+    <circle cx="243" cy="59" r="33" fill="#ffda90"/>
+    <path d="M0 134V94H34V66H48V114H74V74H96V128H110V113H121V49L130 35 141 49V114H170V93H191V129H214V103H231V120H248V98H286V81H300V132Z" fill="#17416c"/>
+    <path d="M1 113H120M148 121H285M69 101H91M121 73H142M244 111H291" stroke="#ffe099" stroke-dasharray="3 6 4 6" stroke-width="4"/>
+    <path d="M0 130H320V217H0" fill="#4494a9"/>
+    <path d="M4 153L120 142M93 161H141M213 145H296M222 152H269M218 163H261M83 170H164M13 165H29" stroke="#f7d798" stroke-width="2"/>
+    <path d="M0 186Q158 164 320 193V230H0" fill="#113055"/>
+    <path d="M62 133H141V170H62ZM174 133H253V170H174ZM55 178L143 176V183H55ZM170 176L258 178V183H170Z" fill="#ef8050" stroke="#122954" stroke-width="3"/>
+    <path d="M68 167V199M136 167V199M182 167V201M249 167V199" stroke="#d45947" stroke-width="5"/>`
+  ];
+  function picture(parent,t,index) {
+    const mount=div(parent,'mount');
+    if(index===2){
+      const photo=el(mount,'img','figurine');
+      photo.src='assets/minicat_photo_ayu.jpg';
+      photo.alt=t('阿鱼拍的疆小猫公仔','Jiang Xiaomao figurine, photographed by Ayu');
+      photo.draggable=false;
+      return;
+    }
+    const dark=index===1||index===5;
+    mount.setAttribute('role','img');
+    mount.setAttribute('aria-label',t('手绘插图','Illustration'));
+    mount.innerHTML=`<svg viewBox="0 0 320 224" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">
+      <defs>
+        <linearGradient id="cab-dusk" x1="0" x2="0" y1="0" y2="1">
+          <stop stop-color="${dark?'#082045':'#629fa9'}"/><stop offset=".6" stop-color="${dark?'#465676':'#ffcf8c'}"/><stop offset="1" stop-color="#ee7c58"/>
+        </linearGradient>
+      </defs>
+      <path d="M0 0H320V224H0Z" fill="url(#cab-dusk)"/>
+      <path d="M-12 49L69 46 11 53ZM244 95L281 91 328 90 282 96ZM228 55L321 49 310 58Z" fill="#fff1c8" opacity=".4"/>
+      <path d="M43 16v6M40 19h6M277 60v8M273 64h8M165 35v5M163 37h4" stroke="#ffe6ae" stroke-width="1.6"/>
+      ${keepsakes[index]}
+    </svg>`;
+  }
+  function memory(content,t,row,index) {
+    const [,title,text,back]=row;
+    const album=div(content,'album');
+    const mount=back?btn(album,'postcard'):div(album,'postcard');
+    const front=div(mount,'post-front');
+    picture(front,t,index);
+    if(back){
+      el(front,'span','post-tab',t('封底  ↻','Flip  ↻'));
+      const reverse=div(mount,'post-back',back);
+      mount.setAttribute('aria-pressed','false');
+      reverse.setAttribute('aria-hidden','true');
+      mount.onclick=()=>{
+        const flipped=mount.classList.toggle('flipped');
+        mount.setAttribute('aria-pressed',String(flipped));
+        reverse.setAttribute('aria-hidden',String(!flipped));
+        front.setAttribute('aria-hidden',String(flipped));
+      };
+    }
+    const lines=div(content,'memoir');
+    el(lines,'h2','heading',title);
+    el(lines,'p','body',text);
+  }
+  function reading(ctx,t,anchor,group,entries,index) {
+    const p=ctx.open(anchor,'reading',group);
+    const labels=[
+      t('这几本，是我重新回到心理学时读的。','I read these when I came back to psychology.'),
+      t('这几本，和工作没关系，是我。','These have nothing to do with work. They’re me.')
+    ];
+    [entries.slice(0,3),entries.slice(3)].forEach((books,i)=>{
+      el(p,'h3','reading-label',labels[i]);
+      const tier=div(p,'reading-tier');
+      books.forEach(([,title],j)=>{
+        const n=j+(i?3:0);
+        const book=div(tier,'reading-book',title);
+        book.style.setProperty('--cover',colours[(n+5)%colours.length]);
+        if(index===n)book.classList.add('current');
+      });
+    });
+    el(p,'p','reading-foot',t('我在读，也推荐。','I’m reading these. I recommend them, too.'));
+  }
+  function volume(ctx,t,anchor,group,entries,index,album=false) {
+    const p=ctx.open(anchor,album?'memory':'book',group);
     const content=div(p,'excerpt');
     const controls=div(p,'controls');
     const prev=btn(controls,'page',t('← 上一本','← Previous'),()=>show(index-1));
@@ -258,19 +415,10 @@
     content.setAttribute('aria-live','polite');
     function show(i) {
       index=(i+entries.length)%entries.length;
-      const [,title,text,extra]=entries[index];
+      const [,title,text]=entries[index];
       content.replaceChildren();
-      sheet(content,group,title,text);
-      if (extra==='photos') {
-        const photos=div(content,'photos');
-        for(const prefix of ['photo','boxes']) {
-          const im=el(div(photos,'print'),'img','');
-          im.draggable=false;
-          im.alt=t('阿鱼拍的疆小猫公仔','Jiang Xiaomao toys, photographed by Ayu');
-          im.src='assets/minicat_'+prefix+'_ayu.jpg';
-        }
-        el(content,'small','credit',t('照片 · 阿鱼自己拍的公仔','Photographs by Ayu'));
-      }
+      if(album)memory(content,t,entries[index],index);
+      else sheet(content,group,title,text);
       count.textContent=(index+1)+' / '+entries.length;
       ctx.dialog.scrollTop=0;
       if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -318,6 +466,16 @@
     const desk=div(ctx.art,'desk');
     const bookList=library(t);
     const zones=[];
+    const winter=t('2017 年冬天，我做了第一份产品经理实习。到今天，正好十年。',
+                   'In the winter of 2017 I started my first product management internship. It’s been exactly ten years.');
+    ctx.hint.setAttribute('aria-haspopup','dialog');
+    ctx.hint.setAttribute('aria-label',winter);
+    ctx.hint.onclick=()=>{
+      api.remember('study');
+      const p=ctx.open(ctx.hint,'letter',winter);
+      el(p,'h2','heading winter',winter);
+      el(p,'p','body',introduction(t));
+    };
     bookList.forEach(([name,list],r)=>{
       const shelf=div(books,'shelf');
       shelf.setAttribute('role','group');
@@ -326,7 +484,11 @@
       list.forEach(([short,title],i)=>{
         const b=btn(shelf,'book');
         spine(b,short,[0,5,10][r]+i);
-        ctx.use(b,name+' · '+title,'「 '+name+' 」　'+title,()=>volume(ctx,t,b,name,list,i));
+        ctx.use(b,name+' · '+title,'「 '+name+' 」　'+title,()=>{
+          api.remember('study');
+          if(r===1)reading(ctx,t,b,name,list,i);
+          else volume(ctx,t,b,name,list,i,r===0);
+        });
         zones.push(b);
       });
     });
@@ -357,9 +519,13 @@
       books.inert=atDesk;
       desk.inert=single&&!atDesk;
       pan.textContent=atDesk?t('←  回书架','←  Bookshelf'):t('去书桌与地图  →','Desk & map  →');
+      ctx.hint.disabled=atDesk;
+      ctx.hint.classList.toggle('by-desk',atDesk);
+      ctx.hint.removeAttribute('aria-label');
+      if(!atDesk)ctx.hint.setAttribute('aria-label',winter);
       ctx.say(atDesk?
         t('翻一翻桌上的纸，看看墙上的地图。','Look through the papers and the map on the wall.'):
-        t('每一层都能读。抽一本，翻开看看。','Take a book from any shelf and open it.'));
+        winter);
       ctx.walk(atDesk?68:15);
     }
     turn(false);
@@ -578,27 +744,31 @@
     const {t,en}=api,ctx=interior(host,api,'workshop');
     const tools=div(ctx.art,'tools');
     const titles=[t('布局调节器','Layout tuner'),t('纯色封面生成器','Solid cover maker'),t('股票工具（游客版）','Stocks · Guest')];
-    const caution=t('不构成投资建议','Not investment advice');
+    const caution=t('我每天在用的股票工具。游客版不用登录。不构成投资建议。','The stock tool I use every day. Guest access requires no sign-in. This is not investment advice.');
     titles.forEach((title,i)=>{
       const b=btn(tools,'tool');
       const form=div(b,'instrument');
       form.innerHTML=instrument(i);
       el(b,'span','tag',title);
-      if(i===2)el(b,'small','disclaimer',caution);
-      ctx.use(b,title,i===2?title+' · '+caution:title,()=>{
+      ctx.use(b,title,i===2?caution:title,()=>{
         const p=ctx.open(b,i===2?'letter':'tool',title);
-        if(i<2){runTool(div(p,'editor'),i,!!en);return}
-        sheet(p,t('工具间','Workshop'),title,t('阿鱼每天在用的股票工具：每日建议、盘前盘后、AI 分析、选股池模拟。游客版不用登录就能看。','Ayu’s daily stock tool includes daily suggestions, pre- and post-market updates, AI analysis and a simulated watchlist. Guest access needs no account.'));
-        el(p,'p','warning',caution);
+        if(i<2){
+          api.remember('tool');
+          runTool(div(p,'editor'),i,!!en);
+          return;
+        }
+        sheet(p,t('工具间','Workshop'),title,caution);
         const link=el(p,'a','external',t('打开游客版 ↗','Open as guest ↗'));
         link.href='https://ayu-big-money-gogogo.insanebardayu.workers.dev/#today';
         link.target='_blank';link.rel='noopener noreferrer';
+        link.onclick=()=>api.remember('tool');
       });
     });
     const stacks=scraps(t),picks=[0,0];
     [t('草稿','Drafts'),t('废稿','Scraps')].forEach((label,i)=>{
       const part=i?t('废稿里的一句','From the bin'):t('草稿里的一句','From a draft');
-      hotspot(ctx,ctx.art,i?'waste':'draft',label,part,b=>{
+      const hover=i?t('过去已经作废，朝前看','The past is past. Look ahead.'):part;
+      hotspot(ctx,ctx.art,i?'waste':'draft',label,hover,b=>{
         const paper=ctx.open(b,'scrap',part);
         el(paper,'small','type',part);
         const words=el(paper,'p','fragment');
@@ -622,7 +792,26 @@
       ['',rules+t(' · 怎么交活',' · Delivery'),t('「先出效果图，再出布局图。布局图是可以根据效果图改变的。」\n「拆完必须自己拼回去，和效果图对一遍才算交。」\n「这章完成」，我说了才算完成。','“Mockup first, layout second. The layout can change to match the mockup.”\n“After you take it apart, put it back together and check it against the mockup before handing it over.”\n“A chapter is done when I say it’s done.”')]
     ];
     hotspot(ctx,ctx.art,'notes',group,current+' · '+rules,b=>volume(ctx,t,b,group,notes,0));
-    ctx.say(t('墙上的工具能直接用。翻翻草稿，看看它们怎么改出来的。','Try a tool, or pick up a scrap to see what changed.'));
+    const wish=t('许个愿：你想要什么小工具？留个联系方式，做出来我第一个告诉你。',
+      'Make a wish. What little tool would you like? Leave your contact details and you’ll be the first to know when it’s ready.');
+    const sticky=hotspot(ctx,ctx.art,'wish',t('许个愿','Make a wish'),wish,b=>{
+      const page=ctx.open(b,'wish',wish);
+      el(page,'p','fragment',wish);
+      btn(page,'page',t('写信  ↗','Write a letter  ↗'),()=>{
+        ctx.dismiss();
+        window.ayuLetter(api,1,'','',t('我想要的小工具：','My tool wish: '));
+      });
+    });
+    const sketch=el(sticky,'span','wish-paper');
+    sketch.innerHTML=`<svg viewBox="0 0 100 85" aria-hidden="true">
+      <path d="M6 6L94 3L96 63 81 79 5 81Z" fill="#ffdc94" stroke="#8b502c" stroke-width="1.6"/>
+      <path d="M81 79L79 62L96 63Z" fill="#d6874f"/>
+      <path d="M14 18L84 15M12 31L86 29M12 44L87 43M11 57L84 55M11 70L74 68" stroke="#b76245" opacity=".3"/>
+      <path d="M52 19L57 34 75 35 61 45 65 62 51 53 36 62 40 45 27 35 44 34Z" fill="#f69f57" stroke="#9f4238" stroke-linejoin="round" stroke-width="2.5"/>
+      <path d="M21 22L27 27M72 23L76 18M24 54L17 57M74 54L80 58" stroke="#b3402a" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="51" cy="7" r="6" fill="#b9322e"/><circle cx="49" cy="5" r="2.5" fill="#ffc490"/>
+    </svg>`;
+    ctx.say(t('顺手做的小工具，如有需要，随意取用呀。','Little tools I made along the way. Take whatever you need.'));
     return ctx.done;
   };
 })();

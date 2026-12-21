@@ -1,0 +1,95 @@
+/* The usher is a separate actor. The seats never have to follow the reel. */
+.pw-cinema .pw-intro{width:min(73vw,1020px);height:10vh;display:grid;place-items:center;margin:7vh 0 5vh}
+.pw-cinema .pw-intro .pw-inscription{font:500 clamp(18px,min(2vw,3.45vh),36px)/1.54 var(--pw-hand);letter-spacing:.075em;color:#ffedc5;text-shadow:0 2px 6px #031330,0 0 15px #031330;margin:0;text-wrap:balance}
+.pw-cinema .pw-track{isolation:auto}
+.pw-cinema .pw-caption{width:51%}
+.pw-cinema .pw-cell{transition:transform .24s ease-in-out,box-shadow .24s}
+.pw-cinema .pw-cell::after{opacity:.3;transition:opacity .22s}
+.pw-cinema .pw-far .pw-cell::after{opacity:.56}
+.pw-cinema .pw-hot .pw-cell::after{opacity:0}
+.pw-cinema .pw-hot .pw-cell{transform:translateZ(var(--pw-zoom))}
+.pw-cinema .pw-syn{color:#fff2d8;font-size:clamp(13px,min(1.17vw,1.86vh),21px);opacity:0;transition:opacity .25s}
+.pw-cinema :is(.pw-caption:hover,.pw-caption:focus-within) .pw-syn,.pw-cinema:has(.pw-hot:hover) .pw-syn{opacity:1}
+.pw-cinema .pw-usher{position:absolute;bottom:4%;right:6%;width:clamp(68px,min(9.3vw,14vh),174px);z-index:2;transform-origin:bottom center}
+.pw-usher svg{display:block;width:100%;overflow:visible}
+.usher-face,.usher-claw{transform-box:fill-box;transform-origin:center}
+.usher-face{transform:translateX(3px);transition:transform .6s cubic-bezier(.4,0,.2,1)}
+.talking .usher-face,.pw-usher:is(:hover,:focus-visible) .usher-face{transform:translateX(-6px) rotate(-6deg)}
+.talking .usher-claw,.pw-usher:hover .usher-claw{transform-origin:80% 96%;animation:wave-claw .6s ease-in-out 4}
+@keyframes wave-claw{0%,100%{transform:rotate(0)}50%{transform:rotate(-22deg)}}
+.pw-cinema .pw-speech{
+  position:absolute;z-index:2;width:min(21vw,365px);right:3.2%;bottom:calc(5% + clamp(62px,min(8vw,12.4vh),151px));
+  text-align:left;pointer-events:none;opacity:0;transform:translateY(.5em);transition:transform .28s,opacity .22s;
+  font:500 clamp(14px,min(1.14vw,1.96vh),22px)/1.57 var(--pw-hand);color:#ffe4b8;
+  padding:.75em 1.1em .84em;background:#071227ec;border:1px solid #ffcc7c96;
+  border-radius:27px 20px 23px 18px / 18px 25px 20px 26px;box-shadow:0 3px 22px #051027bb;
+}
+.pw-cinema .pw-speech::after{content:'';position:absolute;top:100%;right:26%;border-top:9px solid #f0ba73;border-left:6px solid transparent;border-right:5px solid transparent}
+.pw-cinema.talking .pw-speech{opacity:1;transform:none}
+.pw-bill{background:linear-gradient(90deg,#010920c9,#030f27ed 30%,#030f27ed 70%,#010920c9)}
+.pw-bill .pw-programme{padding:1em 2em 1.3em;background:#031127ed;border:1px solid #ffdc8f61;box-shadow:0 0 70px #020b1e;isolation:isolate}
+.pw-programme .pw-episodes button:hover{background:#ffce8a0c}
+/* A projected image inside the painted auditorium. The screen fits the
+   source ratio. Start with poster proportions until metadata arrives. */
+.pw-screening{
+  --available-w:89vw;--available-h:76vh;
+  display:grid;grid-template-rows:minmax(52px,9%) minmax(0,1fr) minmax(66px,14%);
+  justify-items:center;overflow:hidden;
+  background:linear-gradient(180deg,#061027b8,#00091be3 29%,#02091df2 66%,#01061569),url(tunnel.webp) center/cover;
+}
+.pw-screening::before{content:'';position:absolute;inset:0;pointer-events:none;
+  clip-path:polygon(48% 0,52% 0,100% 100%,0% 100%);background:linear-gradient(#ffda874a,#ffdfa515 32%,transparent 90%)}
+.pw-screening .pw-leave{background:transparent;top:max(1vh,env(safe-area-inset-top))}
+.pw-screen-title{grid-row:1;align-self:center;color:#ffdfad;font:500 clamp(14px,1.5vw,23px)/1.2 var(--script);letter-spacing:.1em;max-width:58vw;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.pw-screen{--ratio:.75;align-self:center;grid-row:2;position:relative;aspect-ratio:var(--ratio);width:min(var(--available-w),calc(var(--available-h)*var(--ratio)));
+  background:#061225;border:1px solid #f4cd87;box-shadow:0 0 0 5px #071126,0 0 0 6px #d79a5780,0 0 26px #ffa84942,0 0 95px #faad5725,0 15px 24px #010419a8}
+.pw-screening .pw-video{display:block;width:100%;height:100%;background:#061225;cursor:pointer;object-fit:contain}
+.pw-screen.paused:not(:has(.pw-buffer:not([hidden])))::after{
+  content:'▶';position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:60px;line-height:60px;
+  text-align:center;border-radius:50%;background:#091630d4;color:#fff2c5;pointer-events:none;font-size:26px;border:1px solid #ffe7b4aa
+}
+.pw-screen .pw-buffer{min-width:min(88%,220px);border-radius:4px}
+.pw-deck{grid-row:3;align-self:center;display:flex;align-items:center;gap:.75em;z-index:2;width:min(70vw,840px);color:#ffe8c0;
+  font:500 14px/1.3 Georgia,serif;font-variant-numeric:tabular-nums;text-shadow:0 1px 5px #020c21;padding-bottom:env(safe-area-inset-bottom)}
+.pw-deck button{width:44px;min-height:44px;flex:none;font:500 19px var(--sans);text-shadow:0 0 9px #030a1d}
+.pw-deck button:focus-visible,.pw-deck input:focus-visible{outline:1px solid #ffdf9a;outline-offset:1px}
+.pw-deck svg{width:24px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+.pw-deck .pw-grow{font-size:27px}
+.pw-seek{appearance:none;min-width:0;flex:1;height:40px;cursor:pointer;border:none;background:linear-gradient(90deg,#ffcb7b var(--played,0%),#fff4d658 var(--played,0%)) center / 100% 3px no-repeat}
+.pw-seek::-webkit-slider-thumb{appearance:none;width:12px;height:12px;border-radius:50%;background:#ffdb84;box-shadow:0 0 11px #ff9e42}
+.pw-seek::-moz-range-thumb{width:12px;height:12px;background:#ffdb84;border-radius:50%}
+.pw-screening.wide{--available-w:98vw;--available-h:85vh;grid-template-rows:4% 85% 11%}
+.pw-screening.wide .pw-screen-title{visibility:hidden}
+.pw-screening.wide .pw-leave{background:#010b238c}
+@media(max-aspect-ratio:1/1),(max-height:620px){
+ .pw-cinema .pw-intro{margin:calc(58px + env(safe-area-inset-top)) 0 3.5vh;width:85vw;height:13vh}
+ .pw-cinema .pw-intro .pw-inscription{font-size:clamp(15px,min(4.45vw,2.38vh),27px);line-height:1.53}
+ .pw-cinema .pw-caption{width:89%}
+ .pw-cinema .pw-usher{right:2%;bottom:4%;width:clamp(50px,min(16vw,9vh),86px)}
+ .pw-cinema .pw-speech{position:absolute;top:calc(58px + env(safe-area-inset-top) + 6.5vh);right:6%;width:88%;bottom:auto;text-align:center;text-wrap:balance;transform:translateY(-46%);font:500 clamp(13px,min(3.8vw,2.1vh),22px)/1.56 var(--pw-hand);padding:.42em .5em}
+ .pw-cinema .pw-speech::after{top:auto;bottom:-6px;right:12%;border-width:6px 5px 0}
+ .pw-cinema.talking .pw-speech{transform:translateY(-50%)}
+ .pw-cinema.talking .pw-inscription{opacity:0}
+ .pw-cinema .pw-track{margin-bottom:2vh}
+ .pw-cinema .pw-syn{max-width:75%;margin-inline:auto}
+ .pw-screening{--available-w:94vw;--available-h:75vh;grid-template-rows:minmax(55px,10%) minmax(0,1fr) minmax(60px,13%)}
+ .pw-screening .pw-leave{left:0;padding:.45em .65em}
+ .pw-screen-title{justify-self:end;margin-right:4vw;max-width:54vw;font-size:13px}
+ .pw-deck{width:96vw;gap:.24em;font-size:12px}
+ .pw-bill .pw-programme{padding:.75em .85em}
+}
+@media(hover:none){.pw-cinema.browsing:not(.talking) .pw-syn{opacity:1}}
+@media(max-width:360px){.pw-cinema .pw-controls{gap:0}.pw-deck button{width:38px}}
+@media(orientation:landscape) and (max-height:620px){
+ .pw-cinema .pw-intro{margin:1vh 0 3vh;height:20vh;width:49vw}
+ .pw-cinema .pw-intro .pw-inscription{font-size:min(2.55vw,4.1vh)}
+ .pw-cinema .pw-usher{bottom:2%;right:auto;left:17%;width:12vh}
+ .pw-cinema .pw-speech{top:11%;bottom:auto;right:25%;width:50%;font-size:min(2vw,3.45vh);line-height:1.32}
+ .pw-cinema .pw-speech::after{right:auto;left:4%}
+ .pw-cinema .pw-caption{width:53%}
+ .pw-screening{--available-h:71vh;grid-template-rows:12% 73% 15%}
+ .pw-screening.wide{--available-h:83vh;grid-template-rows:3% 83% 14%}
+ .pw-screen-title{justify-self:center}
+ .pw-screening .pw-leave{top:0}
+}
+@media(prefers-reduced-motion:reduce){.pw-usher *,.pw-cinema .pw-cell,.pw-cinema .pw-speech{animation:none!important;transition:none!important}}

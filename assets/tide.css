@@ -1,0 +1,117 @@
+/* First view. Leave the horizon clear. The menu unfolds from the two waves. */
+#top h1 span,:lang(en) #top h1 img,.deep #hatch{display:none}
+html[lang=en] #top h1 span{display:block;font:italic 700 min(6.1vw,10vh)/.89 Georgia,serif;letter-spacing:-.045em;transform:rotate(-3deg)}
+#top .opening .verse #motto{margin:1.7vh 0 0;font:500 clamp(17px,min(1.48vw,2.65vh),32px)/1.64 var(--script);letter-spacing:.055em;text-wrap:balance}
+html[lang=en] #top .opening .verse #motto{font:italic clamp(18px,1.6vw,32px)/1.5 Georgia,serif;letter-spacing:.015em;margin-top:3vh}
+#hatch{position:absolute;right:0;top:0;justify-content:center;width:46px;min-height:44px;opacity:.85}
+#hatch svg{stroke-linecap:round;stroke-width:2}
+#stage:not(.deep) .mast{padding-right:60px;pointer-events:none}
+#stage:not(.deep) .mast:not(.unfold) :is(.links,.instruments){visibility:hidden;opacity:0}
+#stage:not(.deep) .mast.unfold #hatch{transform:rotate(90deg)}
+#stage:not(.deep) .mast.unfold{pointer-events:auto}
+#stage:not(.deep) .mast :is(.links,.instruments){transition:opacity .26s}
+/* A small line of light, with open water on both sides. */
+#stage #drive{
+  z-index:3;bottom:max(3.35%,calc(env(safe-area-inset-bottom) + 10px));gap:.45em;
+  color:#fff9e6;font:600 clamp(17px,min(1.48vw,2.62vh),28px)/1.36 var(--script);
+  letter-spacing:.18em;padding:.4em .86em .2em .98em;text-shadow:0 2px 5px #041b50;
+}
+#stage #drive:before,#stage #drive:after{
+  top:1.05em;width:2.65em;background:linear-gradient(90deg,transparent,#fff7e4ba);
+  transition:width .55s ease
+}
+#stage #drive:is(:hover,:focus-visible):before,#stage #drive:is(:hover,:focus-visible):after{width:3.65em}
+#stage #drive svg{width:1.16em;height:1.64em;stroke-width:1.48;stroke-linecap:round}
+#stage #drive:active{translate:0 3px}
+#descent{position:absolute;left:50%;bottom:10%;width:90%;text-align:center;transform:translateX(-50%);font:500 clamp(16px,1.55vw,26px)/1.65 var(--script);color:#ffeac0;text-shadow:0 2px 8px #021634;letter-spacing:.12em;opacity:0;pointer-events:none}
+#plank small{display:block;position:absolute;top:-2.8em;left:50%;padding:.46em .88em;border-radius:64% 50% 55% 46%;background:#ffeecc;color:#122345;box-shadow:0 2px 10px #01204a4d;font-size:.91em;opacity:0;transform:translate(-50%,6px);transition:opacity .28s,transform .28s}
+#plank:is(:hover,:focus-visible) small{opacity:1;transform:translate(-50%,0)}
+/* The number is part of the story. Let it arrive just before the rest. */
+#stage .exhibit .copy{width:min(34vw,65vh);max-width:none}
+#stage .exhibit .copy h2{font-size:clamp(29px,min(3.1vw,5.2vh),68px)}
+#stage .exhibit .copy p{
+  clip-path:none;position:static;overflow:visible;white-space:normal;display:block;width:100%;height:auto;
+  color:#fff2d8;margin:.45em 0 .4em;max-width:none;text-wrap:pretty;
+  font:500 clamp(16px,min(1.46vw,2.44vh),29px)/1.59 var(--script);letter-spacing:.055em
+}
+#stage .copy p strong{display:block;width:100%;color:#ffda88;font:600 clamp(27px,min(2.7vw,4.72vh),52px)/1.22 var(--script);letter-spacing:.055em;margin-bottom:.22em}
+#stage .copy p span,#stage .exhibit .copy .action{opacity:0;transition:opacity .3s,translate .38s;translate:0 5px}
+#stage .exhibit.near .copy p span,#stage .exhibit.near .copy .action,#stage .exhibit:focus-within .copy .action{opacity:1;translate:none}
+#stage .exhibit .copy .action{display:inline-flex;font-size:clamp(15px,min(1.33vw,2.2vh),24px);align-items:center}
+#stage .exhibit .copy .action:before{display:none}
+html[lang=en] #stage .exhibit .copy p{font-family:Georgia,serif;letter-spacing:.008em}
+html[lang=en] #stage .copy p strong{font-family:Georgia,serif;letter-spacing:.015em}
+#stage .exhibit .copy p span{display:block}
+#stage .exhibit .copy h2 button{min-height:40px}
+#stage .exhibit.present :is(.copy,.landmark){will-change:transform}
+#stage .exhibit.present .flask{transition:scale .35s}
+#stage .exhibit.present .flask:active{scale:.97}
+@media(hover:hover){
+ #stage .exhibit .landmark:has(.flask:hover)+.copy p span{opacity:1;translate:none}
+}
+#goodbye .last-words{top:13%;left:8%;max-width:50vw}
+#goodbye .last-words h2{font-size:min(3.75vw,7vh)}
+#goodbye nav{gap:clamp(12px,3.1vw,86px);bottom:max(10%,62px);align-items:center}
+#goodbye nav button{font-size:clamp(16px,min(1.42vw,2.7vh),27px);min-height:44px;line-height:1.32;letter-spacing:.04em;transition:color .3s,translate .3s}
+#goodbye nav button:after{content:' ↗';font-family:var(--sans);color:#ffd382}
+#goodbye nav button:is(:hover,:focus-visible){translate:0 -3px;color:#ffdb89}
+#goodbye #again{position:absolute;bottom:max(1.8%,env(safe-area-inset-bottom));font:500 clamp(14px,1.1vw,20px) var(--script);border:none;opacity:.86;min-height:40px}
+#again:after{content:' ↻';font-family:var(--sans)}
+@media (max-aspect-ratio:4/5), (max-width:670px) and (orientation:portrait){
+ #stage #top .opening{top:14%;left:7.5%;max-width:85vw;width:85vw}
+ #stage #top .opening .verse #motto{font-size:clamp(14px,4.36vw,25px);max-width:85vw;line-height:1.7;letter-spacing:.025em;text-wrap:wrap}
+ html[lang=en] #top h1 span{font-size:min(14.4vw,8vh)}
+ #stage #top h1{width:min(69vw,41vh)}
+ #stage #drive{bottom:max(5%,calc(env(safe-area-inset-bottom) + 16px));font-size:17px}
+ #stage:not(.deep) .mast{flex-wrap:wrap;justify-content:flex-end;gap:3vw;left:12px;right:12px;padding-right:41px}
+ #stage:not(.deep) .mast .links,#stage:not(.deep) .mast .instruments{gap:2.8vw}
+ #stage:not(.deep) .mast button{font-size:clamp(11px,3.27vw,15px)}
+ #stage #hatch{width:38px}
+ #stage .exhibit .copy{width:min(86vw,510px)}
+ #stage .exhibit .copy h2{font-size:min(6.65vw,3.88vh);line-height:1.16}
+ #stage .exhibit .copy h2 button{min-height:0}
+ #stage .exhibit .copy p{font-size:clamp(13px,min(3.92vw,1.95vh),20px);line-height:1.45;margin:.46em auto .22em;letter-spacing:.03em;text-wrap:balance}
+ #stage .exhibit .copy p strong{font-size:clamp(20px,min(6.5vw,3.42vh),35px);margin-bottom:.15em}
+ #stage .exhibit .copy .action{font-size:min(3.92vw,2vh);min-height:32px}
+ #stage .exhibit .copy h2:lang(en){font-size:min(6.55vw,3.45vh)}
+ #stage #discovery{bottom:10.5%;font-size:13px}
+ #goodbye{background:linear-gradient(transparent 51%,#021632ce)}
+ #goodbye .last-words{max-width:86vw;top:15%}
+ #goodbye .last-words h2{font-size:min(7.1vw,5vh);text-wrap:balance}
+ #goodbye nav{display:grid;justify-items:center;bottom:max(7%,54px);gap:1px}
+ #goodbye nav button{padding:3px 4px;min-height:43px;font-size:clamp(14px,4vw,21px)}
+ #goodbye #again{bottom:max(4px,env(safe-area-inset-bottom))}
+ #goodbye small{right:16px;bottom:18px}
+}
+@media(max-width:359px) and (orientation:portrait),(max-height:670px) and (orientation:portrait){
+ #stage .exhibit .copy{width:90vw}
+ #stage .exhibit .copy p{font-size:12.5px;line-height:1.32;margin:.3em auto 0}
+ #stage .exhibit .copy .action{min-height:27px}
+ #stage .exhibit .copy h2{font-size:20px}
+ #stage .exhibit .copy p strong{font-size:18px}
+ #stage #top .opening .verse #motto{font-size:4vw}
+}
+@media(max-height:530px) and (orientation:landscape){
+ #stage #drive{bottom:2.8%;font-size:14px;min-height:34px;gap:.21em}
+ #stage .exhibit .copy{width:38vw}
+ #stage .exhibit .copy h2{font-size:5.3vh}
+ #stage .exhibit .copy p{font-size:clamp(12px,3.24vh,16px);line-height:1.35}
+ #stage .exhibit .copy p strong{font-size:5.3vh}
+ #stage .exhibit .copy .action{font-size:12px;min-height:24px}
+ #goodbye nav{bottom:13%;gap:1.5vw}
+ #goodbye nav button{font-size:2vw;min-height:36px}
+ #goodbye #again{bottom:1px;font-size:12px}
+}
+#motto span{white-space:nowrap}
+#stage .exhibit .copy p span{text-wrap:balance}
+@media(max-aspect-ratio:4/5){#motto span{display:block}}
+
+@media(max-aspect-ratio:4/5){
+ .night{--sky-y:8.6%;--sky-x:74%}
+ .night .sky-art{width:min(49vw,31vh)}
+ .day{--sky-x:75%;--sky-y:8%}
+ .day .sky-art{width:min(48vw,34vh)}
+}
+@media(orientation:landscape) and (max-height:510px){
+ #stage #drive svg{height:1.25em}
+}

@@ -49,35 +49,40 @@
     return d;
   }
 
-  window.ayuCard = function card(api) {
+  window.ayuCard = function card(api, focusResearch=false) {
     const { t } = api;
     const details = [
-      [t('做过', 'Work'),
-        t('大疆（RoboMaster 直播、疆小猫）、日本和中东的海外直播、Trip.com 国际车票、音乐软件。现在在一家新成立的心理健康公司做产品负责人，项目在和三甲医院合作，和大学联合做普测。',
-          'I worked on RoboMaster live streams and Jiang Xiaomao at DJI, live streaming in Japan and the Middle East, international rail tickets at Trip.com, and music software. I now lead product at a mental health startup. We work with a top-tier hospital and run screenings with a university.')],
-      [t('作品', 'Projects'),
-        t('阿鱼和小克（40 集 AI 短片）、苏七镇奇缘（游戏）、落日飞车（网页赛车）。',
-          'Ayu & Xiaoke (40 AI shorts), Suqi Town (a game) and Sunset Rally (browser racing).')],
-      [t('在找', 'Looking for'),
-        t('我在找认真做研究的心理健康团队。研究证明什么有效，我负责让人愿意用、愿意回来。我想找的是能一起定方向、一起负责的位置，不是一次外包。',
-          'I want to join a mental health team that takes research seriously. Once the evidence shows what works, my job is to make it something people want to use and return to. I want to share the decisions and responsibility beyond a single contract.')],
+      [t('做过','Work'),
+        t('大疆、斗鱼海外直播、携程、音乐软件。现在在香港做心理健康创业。',
+          'DJI, Douyu’s international live streams, Trip.com and music software. Now building a mental health startup in Hong Kong.')],
+      [t('作品','Projects'),
+        t('<b>2 周 40 集</b>的 AI 短片、<b>8 个月</b>的苏七镇、<b>7 天</b>的落日飞车，还有你现在看的这个站。',
+          '<b>40 AI shorts in 2 weeks</b>, Suqi Town in <b>8 months</b>, Sunset Rally in <b>7 days</b> and this site.')],
+      [t('在找','Looking for'),
+        t('认真做研究的心理健康团队。一个能一起定方向、一起负责的位置。',
+          'A research-driven mental health team where I can help set the direction and share responsibility.')],
+      [t('在哪', 'Based in'), t('常在香港、悉尼、上海，支持远程。', 'Hong Kong, Sydney and Shanghai. Open to remote work.')],
       [t('深造', 'Research'),
         t('未来几年，我希望继续深造，把「怎么让人愿意留在一段心理干预里」当成研究问题来做。目标在英国和美国。',
           'I plan to study what keeps people engaged in a psychological intervention. I’m looking at the UK and the US.')],
       [t('学术', 'Academics'),
         t('专业第一 · 985 重点 · GPA 3.8 · 现任职学校 QS 33。涉及隐私，想了解可以私聊。',
           'Top of my major at a Project 985 university. GPA 3.8. My current institution ranks 33rd in QS. Please ask me privately for details.')],
-      [t('在哪', 'Based in'), t('常在香港、悉尼、上海，支持远程。', 'Hong Kong, Sydney and Shanghai. Open to remote work.')],
       [t('联系', 'Contact'), `<div class="hr-contacts">${contacts(t)}</div>`]
     ];
-    const d = openSheet(api, 'card', t('阿鱼', 'Ayu'), `
-      <p class="hr-role">${t('产品经理，2017 年起一直做产品', 'Product manager since 2017')}</p>
-      <p class="hr-quote">${t('「我把没人愿意碰的功能，做成人愿意靠近的东西。」', '“I turn features nobody wants to touch into things people want to come closer to.”')}</p>
-      <dl>${details.map(([title, text]) => `<dt>${title}</dt><dd>${text}</dd>`).join('')}</dl>
-      <div class="hr-signoff"><i>Make the world just a little better.</i>
-        <button type="button" class="hr-ink">${t('给阿鱼写信', 'Write to Ayu')} ↗</button></div>`);
-    d.querySelector('.hr-ink').onclick = () => window.ayuLetter(api);
+    const invitations = ['parting','idea','research'].map(id=>document.getElementById(id).textContent);
+    const d = openSheet(api, 'card', t('阿鱼 · 产品经理，2017 年起一直做产品', 'Ayu · Product manager since 2017'), `
+      <p class="hr-quote">${t('我把没人愿意碰的功能，做成人愿意靠近的东西。', 'I turn features nobody wants to touch into things people want to come closer to.')}</p>
+      <dl>${details.map(([title, text], i) => `<div${i===4||i===5?' class="hr-research"':''}><dt>${title}</dt><dd>${text}</dd></div>`).join('')}</dl>
+      <div class="hr-invitations">${invitations.map((line, i) => `<button type="button" data-letter="${i}">${line} <span aria-hidden="true">↗</span></button>`).join('')}</div>`);
     d.querySelector('h2').prepend(api.figure('stand'));
+    d.querySelectorAll('[data-letter]').forEach((b,i) => {
+      b.onclick=() => window.ayuLetter(api,i);
+    });
+    if(focusResearch){
+      d.classList.add('hr-study');
+      d.querySelector('.hr-research').scrollIntoView({block:'nearest'});
+    }
     return d;
   };
 
@@ -123,7 +128,13 @@
     }
   }
 
-  window.ayuLetter = function letter(api) {
+  window.ayuLetter = function letter(api, reason, initialText='', initialContact='', placeholder='') {
+    // A specific invitation can preselect a purpose, never submit or overwrite a draft.
+    if(!draft.pending){
+      if(Number.isInteger(reason) && reason>=0 && reason<3) draft.reason=reason;
+      if(!draft.message) draft.message=initialText;
+      if(!draft.contact) draft.contact=initialContact;
+    }
     const { t } = api;
     const canSend = location.origin === 'https://ayu.thinkinggyro.com' && !!api.messageURL;
     const choices = [
@@ -159,6 +170,7 @@
       <div class="hr-contacts">${contacts(t)}</div>`);
     const form = d.querySelector('form');
     const {message, contact, website} = form.elements;
+    message.placeholder=placeholder;
     const purposes = [...form.querySelectorAll('fieldset button')];
     const submit = form.querySelector('[type="submit"]');
     const copy = form.querySelector('.hr-copy');
@@ -263,23 +275,21 @@
     const actions = add(room, 'div', 'hr-actions');
     const letter = add(actions, 'button', 'hr-write');
     letter.innerHTML = `<svg width="26" height="19" viewBox="0 0 26 19" aria-hidden="true"><path d="M1 2L24.5 1.25 25 16.5 1.4 17ZM2 3Q7 7 13 10L24 2.5M1.8 16L10 9M24 16L15 9" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"/></svg>${t('给阿鱼写信', 'Write to Ayu')}`;
-    letter.onclick = () => window.ayuLetter(api);
+    letter.onclick = () => { quiet(); window.ayuLetter(api); };
     add(actions, 'button', 'hr-rise', t('回海面 ↑', 'Surface ↑')).onclick = () => api.surface();
 
-    let resetCaption, lockedUntil=0, raf, last = 0, time = 0, phase = -.47, dash = 0, pause = 0;
-    let catState = 'sleep', changeAt = 7.2, lamp = true, season = 0, greetings = 0, fed = false;
-    const intro = t('「你来啦。随便看，想听的歌都在唱片机旁边。」', '“Come on in. My favourite songs are by the turntable.”');
+    let resetCaption, lockedUntil=0, raf, last = 0, time = 0, phase = -.47, dash = 0, pause = 1.1, stretchUntil=0;
+    let catState = 'sleep', changeAt = 7.2, lamp = true, season = 0, fed = false;
     function say(text, delay=6000) {
       clearTimeout(resetCaption);
-      subtitle.textContent = text;
-      if (delay) resetCaption = setTimeout(() => say(intro,0), delay);
+      subtitle.textContent=text;
+      if(delay) resetCaption=setTimeout(()=>{ subtitle.textContent=''; },delay);
     }
-    say(intro, 0);
     const nav = add(room,'nav','hr-pan');
     nav.setAttribute('aria-label', t('看向房间一角', 'Look around'));
     const views = [t('书桌', 'Desk'),t('客厅', 'Lounge'),t('窗边', 'Window')].map((v, i) => {
       const b = add(nav, 'button', '', v);
-      b.onclick = () => look(i);
+      b.onclick = () => { quiet(); say(''); look(i); };
       return b;
     });
     let zone = 1, scale = 1, left = 0, width = 0, top = 0, pan = false;
@@ -288,6 +298,8 @@
       views.forEach((b,i) => b.setAttribute('aria-pressed', String(i === zone)));
       left = (scene.clientWidth - width)*(pan ? zone*.5 : .5);
       art.style.left = left + 'px';
+      scene.style.setProperty('--hr-x',(left+936*scale)+'px');
+      scene.style.setProperty('--hr-y',(top+515*scale)+'px');
       const [x,y]=pan ? [[599,617],[694,623],[1088,617]][zone] : [694,623];
       api.guest(100*(left+x*scale)/host.clientWidth,100*(scene.offsetTop+top+y*scale)/host.clientHeight, 'stand', Math.max(26,119*scale));
     }
@@ -302,7 +314,9 @@
       art.style.width = width+'px';
       art.style.top = top+'px';
       look(zone);
+      if(reduced && sceneReady)paint();
     };
+    let sceneReady=false;
     const resize = new ResizeObserver(layout);
     resize.observe(scene);
     layout();
@@ -311,7 +325,7 @@
     scene.addEventListener('touchend', e => {
       const end = e.changedTouches[0];
       if (pan && touch && Math.abs(end.clientX-touch.clientX)>36 && Math.abs(end.clientY-touch.clientY)<55) {
-        look(zone+Math.sign(touch.clientX-end.clientX));
+        quiet(); say(''); look(zone+Math.sign(touch.clientX-end.clientX));
       }
       touch=null;
     }, {passive:true});
@@ -330,10 +344,26 @@
       Object.assign(b.style,{left:px(x),top:py(y),width:px(w),height:py(h)});
       b.style.setProperty('--hr-seed', (x%13*-.38)+'s');
       add(b,'span','hr-tag',title);
-      const lookAt = () => say(typeof caption === 'function' ? caption() : caption, 0);
+      const lookAt = () => {
+        if(id==='ayu'||research)return;
+        if(!speech.hidden){
+          // Examine a keepsake without interrupting an answer or losing the choices.
+          if(kind!=='pin'||answers.hidden)return;
+          room.classList.add('hr-looking');
+        }
+        say(typeof caption === 'function' ? caption() : caption, 0);
+        if(kind==='pin'){
+          art.style.setProperty('--focus-x',px(x));
+          art.style.setProperty('--focus-y',py(y));
+          art.classList.add('hr-lit');
+        }
+      };
       const forget = () => {
+        art.classList.remove('hr-lit');
+        room.classList.remove('hr-looking');
+        if(research||!speech.hidden||performance.now()<lockedUntil)return;
         clearTimeout(resetCaption);
-        resetCaption = setTimeout(() => say(intro,0), 2500);
+        resetCaption=setTimeout(()=>say('',0),2500);
       };
       b.onpointerenter = e => { if (e.pointerType==='mouse' && performance.now()>lockedUntil) lookAt(); };
       b.onpointerleave = e => { if (e.pointerType==='mouse') forget(); };
@@ -342,14 +372,21 @@
         if (pan) {
           scene.scrollLeft=0;
           const where = parseFloat(b.style.left);
-          if (where<30 || where>70 || left+where*width/100 < 26 || left+where*width/100 > scene.clientWidth-26) look(where<30?0:where>70?2:1);
+          if(where<30 || where>70 || left+where*width/100 < 26 || left+where*width/100 > scene.clientWidth-26){
+            if(!research||id!=='desk')quiet();
+            look(where<30?0:where>70?2:1);
+          }
         }
         lookAt();
       };
       b.onblur=forget;
       b.onclick=() => {
         window.seaMusic?.note?.(id.length%6);
-        use();
+        const showResearch=research;
+        quiet();
+        art.classList.remove('hr-lit');
+        say('');
+        use(showResearch);
       };
       return b;
     };
@@ -372,29 +409,112 @@
     lampButton.setAttribute('aria-pressed','true');
     pin('sofa', t('沙发','Sofa'), t('坐下，再玩一局落日飞车。','Settle in for another round of Sunset Rally.'),1348,545,259,223, () => api.revisit(3));
     pin('mail', t('信箱','Mailbox'), t('写一封信，留给阿鱼。','Leave a letter for Ayu.'),257,608,94,139, () => window.ayuLetter(api));
-    pin('desk', t('书桌','Desk'), t('桌上有一页阿鱼的名片。','Ayu’s card is on the desk.'),355,708,158,140, () => window.ayuCard(api));
-    pin('map',t('地图','Map'),t('书桌旁的地图，记着我去过的地方。','A map of places I’ve visited.'),989,218,78,67,()=>api.revisit(4));
+    const desk = pin('desk', t('书桌','Desk'), t('桌上有一页阿鱼的名片。','Ayu’s card is on the desk.'),355,708,158,140, highlight => window.ayuCard(api,highlight));
+    pin('map',t('地图','Map'),t('书桌旁的地图，记着阿鱼去过的地方。','The map by the desk shows the places Ayu has visited.'),989,218,78,67,()=>api.revisit(4));
     pin('compass', t('指南针','Compass'), t('跟着指针，回到工具间。','Follow the needle back to the workshop.'),492,704,109,114, () => api.revisit(5));
     pin('nest',t('猫窝','Cat basket'),t('求求的窝。','Qiuqiu’s basket.'),1210,751,180,122,() => {
       fed=!fed;
       say(fed?t('你给求求添了水和猫粮。','You gave Qiuqiu fresh food and water.'):t('猫粮碗已经满了。','The bowl is full.'));
     });
-    const hello = [
-      t('「你好，我是阿鱼。谢谢你一路游下来。」','“I’m Ayu. Thank you for swimming all the way down.”'),
-      t('「想聊的话，门边有信箱。」','“If you’d like to talk, there’s a mailbox by the door.”'),
-      t('「柯基不咬人，就是见了鱼就追。」','“The corgi doesn’t bite. Just likes to chase fish.”')
+    const greetings = {
+      film:t('你看过放映厅啦？感觉怎么样？','You saw the films! What did you think?'),
+      town:t('苏七镇你去了吗？那里的故事都是真的哦！','Did you visit Suqi Town? Every story there is true!'),
+      race:t('赛车开得还不错哟！','You’re pretty good behind the wheel!'),
+      study:t('看过我的经历，想再聊聊别的吗？','You’ve read my stories. What else would you like to talk about?'),
+      tool:t('工具间的东西，随时可以找我更新哟！还想要别的，也可以告诉我～','You can always ask me to update a tool. Let me know if you need something else, too!')
+    };
+    const welcome = [
+      t('Hi～欢迎你来，我的朋友！我是阿鱼。','Hi, welcome, my friend! I’m Ayu.'),
+      greetings[api.lastAction?.()] || t('这么快就来啦！上面藏着好多小彩蛋，都看到了吗？','Already here! Did you find all the little surprises on your way down?'),
+      t('你是怎么找到这儿的？','How did you find your way here?')
     ];
-    const owner = pin('ayu',t('阿鱼','Ayu'),t('「随便看，这里是我的书房，也是客厅。」','“Make yourself at home. This is my study and my living room.”'),936,603,105,138, () => say(hello[greetings++%hello.length]), 'actor');
-    owner.append(api.figure('stand'));
+    const replies = [
+      [t('想找你一起做点什么','Let’s work together'),
+       t('那太好了。我喜欢和人一起做事，一起变强。说说你在做什么？','That’s great! I love working and growing together. Tell me what you’re doing.')],
+      [t('有个想法想做出来','I have an idea to build'),
+       t('说来听听。我擅长的，是把没人愿意碰的功能，做成人愿意靠近的东西。','Tell me about it. I turn features nobody wants to touch into things people want to come closer to.')],
+      [t('我是老师','I teach'),
+       t('老师好。我的研究意向和一页名片在书桌上，也可以直接写信给我。','Hello! My research interests and a short profile are on the desk. You can also write to me directly.')],
+      [t('就是路过','Just passing through'),
+       t('随便坐。喜多不咬人，就是见了鱼就追。','Make yourself at home. Xiduo doesn’t bite. He just can’t resist chasing fish.')]
+    ];
+    const speech = add(scene,'button','hr-speech');
+    const line = add(speech,'span','');
+    line.setAttribute('aria-live','polite');
+    const answers = add(room,'div','hr-answers');
+    answers.setAttribute('role','group');
+    answers.setAttribute('aria-label',welcome[2]);
+    const owner = pin('ayu',t('阿鱼','Ayu'),welcome[0],936,603,105,138, () => greet(2), 'actor');
+    owner.append(api.figure('stand'),api.figure('welcome'));
+    let conversation, research=false;
+    function quiet(){
+      clearTimeout(conversation);
+      speech.hidden=true;
+      answers.hidden=true;
+      room.classList.remove('hr-waving','hr-asking','hr-teacher','hr-looking');
+      research=false;
+    }
+    function speak(text,next,delay){
+      clearTimeout(conversation);
+      clearTimeout(resetCaption);
+      subtitle.textContent='';
+      speech.hidden=false;
+      speech.classList.toggle('hr-next',!!next);
+      speech.onclick=next || quiet;
+      line.textContent=text;
+      if(delay)conversation=setTimeout(next||quiet,delay);
+    }
+    function greet(step){
+      const keyboard=speech.matches(':focus-visible')||owner.matches(':focus-visible');
+      quiet();
+      if(pan && zone!==1)look(1);
+      room.classList.toggle('hr-waving',step===0);
+      if(step===2){
+        room.classList.add('hr-asking');
+        answers.hidden=false;
+        speak(welcome[step],null);
+        if(keyboard)answers.firstElementChild.focus({preventScroll:true});
+      }else{
+        speak(welcome[step],()=>greet(step+1),step===0?3400:3800);
+        if(keyboard)speech.focus({preventScroll:true});
+      }
+    }
+    function answer(index,keyboard){
+      quiet();
+      window.seaMusic?.note?.(index+1);
+      const response=replies[index][1];
+      if(index===2){
+        research=true;
+        look(0);
+        room.classList.add('hr-teacher');
+        say(response,10000);
+        if(keyboard)desk.focus({preventScroll:true});
+        return;
+      }
+      if(index===3){speak(response,null,5100);if(keyboard)owner.focus({preventScroll:true});return;}
+      const write=()=>{
+        quiet();
+        owner.focus({preventScroll:true});
+        window.ayuLetter(api,index);
+      };
+      speak(response,write,index===0?2400:2800);
+      if(keyboard)speech.focus({preventScroll:true});
+    }
+    replies.forEach(([label],index)=>{
+      const b=add(answers,'button','',label);
+      b.onclick=e=>answer(index,e.detail===0);
+    });
+    greet(0);
     const actor = (b,x,y,states) => {
+      const body=states[0]==='fish'?b:add(b,'span','hr-pose');
       const images = states.map(state => {
         const el = state==='fish' ? new Image() : api.figure(state);
         if (state==='fish') el.src='assets/fish.webp';
         el.alt=''; el.draggable=false;
-        b.append(el);
+        body.append(el);
         return el;
       });
-      const a = {b,x,y,dir:1,images,frame:-1,hold:0};
+      const a = {b,body,x,y,startX:x,startY:y,dir:1,images,hold:0,vx:0,vy:0,run:0,stride:0,sleep:1};
       const hover = b.onpointerenter;
       const leave = b.onpointerleave;
       const use = b.onclick;
@@ -434,6 +554,8 @@
         say(t('红鱼一甩尾巴窜了出去，喜多追得更起劲了。','The fish darts away. Xiduo gives chase.'));
         if(reduced){fish.x=fish.x>746?633:880;fish.dir*=-1;paint();}
       },'fish'),692,423,['fish']);
+    fish.level=281;
+    fish.y=fish.level+42*Math.sin(2*phase+.17);
     const fins = add(fish.b,'canvas','');
     fins.width=390;
     fins.height=224;
@@ -442,7 +564,7 @@
     // Retain the swimmer's curved spine and wave even at this much smaller size.
     function swim() {
       const image=fish.images[0];
-      if(!brush || !image.naturalWidth || time-painted<.024) return;
+      if(!brush || !image.naturalWidth || time-painted<.013) return;
       painted=time;
       image.hidden=true;
       const dx=260*Math.cos(phase), dy=84*Math.cos(2*phase+.17);
@@ -462,55 +584,79 @@
         y+=12*si;
       }
     }
-    function wake(){catState='chase';changeAt=time+14.5;}
-    function chase(a,x,y,speed,dt) {
-      const dx=x-a.x,dy=y-a.y, distance=Math.hypot(dx,dy);
-      const step=Math.min(distance*(1-Math.exp(-4*dt)),dt*speed);
-      if(a.hold<=time && distance>1) {
-        a.x+=dx/distance*step;
-        a.y+=dy/distance*step;
-        if(Math.abs(dx)>16) a.dir=Math.sign(dx);
-      }
+    function wake(){catState='chase';changeAt=time+14.5;stretchUntil=reduced?0:time+.7;}
+    // Ease the pets into a run, brake before changing direction and follow
+    // the distance actually travelled, so a slow step never races the paws.
+    function follow(a,x,y,speed,dt,rest){
+      const dx=x-a.x,dy=y-a.y,distance=Math.hypot(dx,dy);
+      const k=rest||a.hold>time?0:Math.min(4.6,speed/Math.max(distance,1));
+      const response=1-Math.exp(-dt*(k?8.2:15));
+      a.vx+=(dx*k-a.vx)*response;
+      a.vy+=(dy*k-a.vy)*response;
+      a.x+=dt*a.vx;
+      a.y+=dt*a.vy;
+      const pace=Math.hypot(a.vx,a.vy);
+      a.stride+=dt*pace*(a===dog?.071:.053);
+      // Both lateral poses turn out of the seated pose, never mid-leap.
+      const dir=Math.sign(a.vx)||a.dir;
+      const turning=dir!==a.dir && Math.abs(a.vx)>8;
+      if(turning && a.run<.06)a.dir=dir;
+      const run=turning?0:limit((pace-21)/95,0,1);
+      a.run+=(run-a.run)*(1-Math.exp(-dt*(turning?28:13)));
       return distance;
     }
     function update(dt) {
       time+=dt;
       if(fish.hold<=time) {
         phase+=dt*(dash>time?2.25:.79);
-        const d=phase;
-        const x=834+260*Math.sin(d);
-        fish.x=x;
-        fish.y=408+42*Math.sin(2*d+.17)+9*Math.sin(2.4*time);
-        if(Math.abs(Math.cos(d))>.04)fish.dir=Math.cos(d)<0?1:-1;
+        fish.x=834+260*Math.sin(phase);
+        const altitude=speech.hidden?408:281;
+        fish.level+=(altitude-fish.level)*(1-Math.exp(-dt*3));
+        fish.y=fish.level+42*Math.sin(2*phase+.17)+9*Math.sin(2.4*time);
+        if(Math.abs(Math.cos(phase))>.04)fish.dir=Math.cos(phase)<0?1:-1;
       }
-      dog.running = time>pause && chase(dog,fish.x,fish.y*.66+461,dash>time?374:230,dt)>17;
+      const ground=719+19*Math.sin(2*phase+.17);
+      follow(dog,Math.max(610,fish.x-33),ground,dash>time?374:230,dt,time<pause);
       if(catState==='sleep' && time>changeAt) wake();
       if(catState==='chase' && time>changeAt)catState='home';
-      if(catState==='chase') cat.running = chase(cat,fish.x+35,fish.y*.66+526,226,dt)>22;
-      if(catState==='home') {
-        const distance = chase(cat,1212,735,178,dt);
-        cat.running=distance>32;
-        if(distance<3) {
-          catState='sleep';
-          changeAt=time+12;
-        }
+      const chase=catState==='chase';
+      const distance=follow(cat,chase?fish.x+38:1212,chase?ground+76:735,chase?226:178,dt,catState==='sleep'||time<stretchUntil);
+      if(catState==='home' && distance<2 && Math.hypot(cat.vx,cat.vy)<8){
+        catState='sleep';
+        changeAt=time+12;
       }
+      cat.sleep+=((catState==='sleep'?1:0)-cat.sleep)*(1-Math.exp(-dt*9));
     }
-    function put(a,frame,hop=0) {
-      if(a.frame!==frame) {
-        a.images.forEach((image,i)=>image.hidden=i!==frame);
-        a.frame=frame;
-      }
-      a.b.style.left=px(a.x);
-      a.b.style.top=py(a.y-hop);
-      a.b.style.setProperty('--hr-dir',a.dir);
+    function place(a){
+      // Keep layout coordinates fixed and move the whole hit target with the actor.
+      a.b.style.transform='translate3d('+((a.x-a.startX)*scale)+'px,'+((a.y-a.startY)*scale)+'px,0) translate(-50%,-50%)';
+    }
+    function pose(a){
+      place(a);
+      const pace=reduced?0:a.run,air=.5-.5*Math.cos(a.stride);
+      // Hold a solid pose at either end of each step. Align the eyes as
+      // the gait opens so the two drawings share one head in the overlap.
+      const run=limit((pace-.29)/.42,0,1);
+      const breath=reduced?0:(1-pace)*(1+Math.sin(time*(a===dog?3.6:2.4)))*.8;
+      const jump=air*pace*(a===dog?11:14);
+      const extension=limit((air-.34)*3.1,0,1);
+      const sleeping=reduced?Number(catState==='sleep'):cat.sleep;
+      const weights=a===dog?[1-run,run*(1-extension),run*extension]:
+        [sleeping,(1-sleeping)*(1-run),(1-sleeping)*run];
+      const lead=a.dir*pace*(a===dog?21:18);
+      a.body.style.transform='translate('+lead+'%,'+(-jump-breath)+'%) rotate('+(pace*a.dir*Math.cos(a.stride+1.4)*4.5)+'deg)';
+      a.images.forEach((image,i)=>{
+        image.style.opacity=weights[i].toFixed(3);
+        if(!i)return;
+        const shift=a===dog?(i===1?19:26):(i===1?0:20);
+        image.style.transform='scaleX('+a.dir+') translateX(-'+shift+'%)';
+      });
     }
     function paint() {
-      const dr=dog.running && dog.hold<=time;
-      const cr=cat.running && cat.hold<=time && catState!=='sleep';
-      put(dog,dr?1+Math.floor(time*8)%2:0,dr?Math.abs(Math.sin(time*13))*10:0);
-      put(cat,catState==='sleep'?0:cr?2:1,cr?Math.abs(Math.sin(time*11))*12:0);
-      put(fish,0);
+      pose(dog);
+      pose(cat);
+      place(fish);
+      fish.b.style.setProperty('--hr-dir',fish.dir);
       swim();
     }
     function animate(now) {
@@ -521,10 +667,11 @@
       last=now;
       raf=requestAnimationFrame(animate);
     }
-    paint();
+    sceneReady=true;paint();
     if(!reduced)raf=requestAnimationFrame(animate);
     return () => {
       clearTimeout(resetCaption);
+      clearTimeout(conversation);
       cancelAnimationFrame(raf);
       resize.disconnect();
       document.querySelector('dialog.hr-paper[open]')?.close();

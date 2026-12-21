@@ -1,15 +1,18 @@
-# 阿鱼的世界 · 提灯入海 V4.2
+# 阿鱼的世界 · 提灯入海 V4.3
 
-> 我是阿鱼，和 AI 一起做游戏、产品和短片。<br>
-> 我把作品装进漂流瓶，留了一只给你。
+> 不想用 AI 写游戏的产品经理，不是好学生。
 
-从海边出发，跟着提灯的访客潜入海里。沿途经过放映厅、苏七镇、游戏房、书房和工具间，最后到阿鱼的房间敲敲门。
+从海边出发，跟着提灯的访客潜入海里。沿途经过放映厅、苏七镇、游戏房、书房和工具间，最后到阿鱼的房间敲敲门，再回到海面。
+
+[查看 V4.3 双端截图和帧率记录](docs/v4.3/README.md)
 
 ## 体验
 
-**[进入阿鱼的世界](https://kayrashuai1900-alt.github.io/ayu-world/)**
+V4.3 在 PR #1 的分支上。下载本分支后打开 `index.html`，或按下方步骤本地预览。[公开站点](https://kayrashuai1900-alt.github.io/ayu-world/)跟随已发布的版本。
 
-用鼠标滚轮、触控板或手指向下滑，在感兴趣的地方点开瓶子。左上角能打开海浪声，点击时钟可以切换四种光线。海边的「赶时间？」可以直接打开名片。
+点「提灯入海」，也可以用滚轮、触控板或手指向下滑。海边右上角的波纹里可以开关海浪声、切换时段、选择语言、跳过序章或写信。点木路牌直达一页名片。
+
+选一集短片，或者在游戏房坐下。到家时，阿鱼会根据刚才的经历打招呼。最近一次互动和观看的集数存在当前标签页的 sessionStorage 里。人物使用预先写好的台词。
 
 键盘支持方向键 ↑ ↓ 和 Page Up、Page Down 逐站浏览，Home、End 前往开头和结尾，Esc 关闭当前窗口。
 
@@ -29,9 +32,9 @@ python3 -m http.server 8000 --bind 127.0.0.1
 | --- | --- |
 | [index.html](index.html) | 站点入口与导航 |
 | [assets/config.js](assets/config.js) | 版本号与在线内容地址 |
-| [assets/ocean.js](assets/ocean.js)、[assets/ocean.css](assets/ocean.css) | 下潜、鱼的游动、进出各站与返回海面 |
+| [assets/ocean.js](assets/ocean.js)、[assets/ocean.css](assets/ocean.css)、[assets/tide.css](assets/tide.css) | 下潜、鱼的游动、进出各站与返回海面 |
 | [assets/paint/](assets/paint/) | 礁岛、海岸和天空的预渲染图层 |
-| [assets/play.js](assets/play.js) | 放映厅、苏七镇与游戏房 |
+| [assets/play.js](assets/play.js)、[assets/projection.css](assets/projection.css) | 放映厅、苏七镇与游戏房 |
 | [assets/cabinet.js](assets/cabinet.js) | 书房与工具间 |
 | [assets/hearth.js](assets/hearth.js) | 阿鱼的房间、名片与写信 |
 | [assets/sound.js](assets/sound.js) | 用 Web Audio 合成的海浪声和旋律 |

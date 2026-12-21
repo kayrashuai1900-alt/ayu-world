@@ -41,7 +41,7 @@ let W,H,FW,FH,port,range,at=-1,section=-1,goal=-1,dpr,phase=0,anim=0,clockState=
 const periods=()=>L(['清晨','白天','黄昏','夜晚'],['Dawn','Day','Dusk','Night']);
 const ptr={x:0,y:0,tx:0,ty:0};
 depthNav.innerHTML=stops.map((n,i)=>'<button data-go="'+i+'" aria-label="'+n+'"><span>'+n+'</span></button>').join('');
-const dots=[...depthNav.children],diveHint=$('.dive');
+const dots=[...depthNav.children],diveHint=$('.dive'),descent=$('#descent'),sign=$('#plank');
 const ctx=dust.getContext('2d'),fc=canvas.getContext('2d');
 const specks=Array.from({length:118},(_,i)=>({x:Math.random(),y:Math.random(),z:.22+.78*Math.random(),r:.5+Math.random()*1.5,a:Math.random()*tau,ring:i%12===0}));
 const drifts=[];
@@ -64,7 +64,16 @@ function applyContent(){
   if(!i)return;
   const ch=chapters[i],b=ch.querySelector('.flask');
   ch.querySelector('h2 button').textContent=s.name;
-  ch.querySelector('p').textContent=s.summary;
+  const description=ch.querySelector('.copy p');
+  const index=i<4?s.summary.indexOf(lib.en?'.':'。')+1:0;
+  // The number comes into view just before the invitation.
+  description.replaceChildren();
+  if(index){
+   const proof=document.createElement('strong');
+   proof.textContent=s.summary.slice(0,index);description.append(proof)
+  }
+  const invitation=document.createElement('span');
+  invitation.textContent=s.summary.slice(index);description.append(invitation);
   b.setAttribute('aria-label',L('进入','Enter ')+s.name);
   ch.querySelector('.action').textContent=s.action
  });
@@ -88,7 +97,7 @@ function resize(){
  if(oldW&&oldH){bodyX*=W/oldW;bodyY*=H/oldH}
  canvas.style.height='234%';canvas.style.top='-67%';
  canvas.width=Math.round(Math.min(1050,FW*1.12*dpr));canvas.height=Math.round(canvas.width*.423*2.34/1.12);
- drive=null;releaseScroll();previousY=scrollY;measure();at=goal
+ drive=null;measure();at=goal
 }
 
 const prologue=.82,lengths=[1.47,1.31,1.54,1.28,1.39,1.94],anchors=[prologue];
@@ -108,47 +117,17 @@ function guideAt(y){
  return i+(distance-anchors[i])/lengths[i]
 }
 function measure(){goal=guideAt(scrollY)}
-// Only help on approach. Even a single wheel tick away from a stop must stick.
-let settleTimer=0,settling=null,held=false,direction=0,previousY=scrollY;
-function releaseScroll(){
- clearTimeout(settleTimer);settling=null;direction=0
-}
-function idleSnap(){
- if(held||drive||rising||goal<0||reduce.matches||current||range<2)return;
- const from=scrollY,dest=Math.round(offsetAt(Math.round(guideAt(from))));
- const span=(dest-from)*direction,radius=H*.14;
- if(span<2||span>radius)return;
- settling={from,dest,y:from,time:performance.now(),duration:160+50*span/radius}
-}
-function queueSnap(){
- clearTimeout(settleTimer);
- if(direction&&!held&&!reduce.matches&&!current)settleTimer=setTimeout(idleSnap,200)
-}
-function tickSnap(time){
- const glide=settling;
- if(!glide||held||current)return;
- if(Math.abs(scrollY-glide.y)>1){releaseScroll();return}
- const u=clamp((time-glide.time)/glide.duration);
- glide.y=Math.round(mix(glide.from,glide.dest,ease(u)));
- scrollTo({top:glide.y,behavior:'instant'});measure();previousY=scrollY;
- if(u>=1)settling=null
-}
+// Keep native wheel/trackpad and touch momentum. Camera damping never
+// writes the visitor's scroll position. Only explicit navigation drives it.
 function onScroll(){
  measure();
  aim=null;
- if(drive&&Math.abs(scrollY-drive.y)>1)drive=null;
- if(scrollY===previousY||settling&&Math.abs(scrollY-settling.y)<=1)return;
- releaseScroll();
- direction=Math.sign(scrollY-previousY);
- previousY=scrollY;
- queueSnap()
+ if(drive&&Math.abs(scrollY-drive.y)>1)drive=null
 }
-function interrupt(){drive=null;releaseScroll()}
+function interrupt(){drive=null}
 addEventListener('wheel',interrupt,{passive:true});
-addEventListener('touchstart',()=>{interrupt();held=true},{passive:true});
-function endTouch(){held=false;queueSnap()}
-addEventListener('touchend',endTouch,{passive:true});
-addEventListener('touchcancel',endTouch,{passive:true});
+addEventListener('touchstart',interrupt,{passive:true});
+addEventListener('pointerdown',interrupt,{passive:true});
 
 function coastHeight(p){
  // Ease away from the surface without outrunning the rider.
@@ -177,13 +156,13 @@ function startJourney(){
  if(reduce.matches)return jump(1,true);
  if(drive?.target===1)return;
  interrupt();
- window.seaMusic.note(0);goTo(1,Math.max(.6,(1-goal)*2.18));
+ window.seaMusic.note(0);goTo(1,Math.max(.6,(1-goal)*1.76));
 }
 function advance(time){
  if(!drive)return;
  const k=clamp((time-drive.time)/drive.duration),fraction=mix(k,ease(k),.50);
  drive.y=Math.round(offsetAt(mix(drive.start,drive.target,fraction)));
- scrollTo({top:drive.y,behavior:'instant'});measure();previousY=scrollY;
+ scrollTo({top:drive.y,behavior:'instant'});measure();
  if(k>=1)drive=null
 }
 function timeMode(){
@@ -240,18 +219,14 @@ function renderPanels(p){
  }
  if(previous!==a)$('#scene-description').textContent=stops[a];
  stage.classList.toggle('changing',surfaceY>.10&&surfaceY<.51);stage.classList.toggle('deep',surfaceY>.51);
- if(p<1.1){
-  const alpha=clamp(1-(p-.08)*5.4);
-  diveHint.style.opacity=alpha;diveHint.inert=alpha<.12;
- }
+
  layer.style.transform='translate3d(0,'+(-surfaceY*H)+'px,0)';layer.style.visibility=p>1.09?'hidden':'visible';
  kelp.style.transform='translate3d(0,'+((.6-p*.83)*H)+'px,0)';kelp.style.visibility=p>4.36?'hidden':'visible';
  abyss.style.transform='translate3d(0,'+((2.49-p*.82+ease(clamp(p-5))*.135)*H)+'px,0)';abyss.style.visibility=p<1.77?'hidden':'visible';
 
  const cover=chapters[0],show=p<.30;
  cover.classList.toggle('present',show);
- cover.inert=!show||p>.245;cover.setAttribute('aria-hidden',cover.inert);
- cover.style.setProperty('--words',1-ease(clamp(p/.30)));
+ if(cover.inert===show){cover.inert=!show;cover.setAttribute('aria-hidden',!show)}
  cover.style.setProperty('--drift',(-p*.39*H)+'px');
  crossing(p);
  window.seaMusic.depth(clamp(p/6))
@@ -277,13 +252,16 @@ function islands(p,t){
   const y=Y*H+dy-Math.round(ptr.y*H*.009*drift);
   const size=o.span;
   o.x=x;o.y=y;
-  const fadeOut=port&&travel<0?.091:travel<0?.248:.31;
+  const fadeOut=port&&travel<0?.14:travel<0?.29:.365;
   const fade=1-ease(clamp((Math.abs(travel)/fadeOut-.17)/.83));
-  s.classList.add('present');
-  s.style.setProperty('--words',fade);
+  if(!s.classList.contains('present'))s.classList.add('present');
+  if(o.fade!==fade){o.info.style.setProperty('--words',fade);o.fade=fade}
+  s.classList.toggle('near',Math.abs(travel)<.23);
   o.land.style.transform='translate3d('+(x-size*.50)+'px,'+(y-size*.385)+'px,0)';
   const tx=port?x:x+dir*size*(i===6?.322:i===5?.361:.289);
-  const ty=port?y-size*(i===6?.441:.395)-H*.017:y-size*.245;
+  // Reserve room above the cork on a phone. Keep a complete inscription
+  // readable throughout the approach, even when the thumb comes to rest.
+  const ty=port?Math.max(H*.265,y-size*(i===6?.424:.393)-H*.009):y-size*.305;
   o.info.style.transform='translate3d('+tx+'px,'+ty+'px,0) translate('+(port?'-50%,-100%':dir>0?'0%,-50%':'-100%,-50%')+')';
   const enabled=Math.abs(travel)<.35;
   if(o.info.inert!==(fade<.18))o.info.inert=fade<.18;
@@ -298,7 +276,8 @@ function islands(p,t){
  if(lureButton.hidden!==(lure===null))lureButton.hidden=lure===null;
  if(lure){
   lureButton.style.left=lure.x+'px';lureButton.style.top=lure.y+'px';
-  lureButton.setAttribute('aria-label',L('唤来'+stops[lure.i]+'的小灯鱼','Befriend the lanternfish at '+stops[lure.i]))
+  const label=L('唤来'+stops[lure.i]+'的小灯鱼','Befriend the lanternfish at '+stops[lure.i]);
+  if(lureButton.getAttribute('aria-label')!==label)lureButton.setAttribute('aria-label',label)
  }
 }
 function seaLife(t,p){
@@ -356,14 +335,14 @@ function pursue(target,dt,p){
  const dx=target.x-bodyX,dy=target.y-bodyY,dist=Math.hypot(dx,dy);
  // Follow the water with damped velocity. Near a landing the local
  // current carries the fish the last few centimetres while it turns in.
- const max=L*(aim?.76:.62),engage=ease(clamp((dist/L-.01)/.14));
+ const max=L*(aim?.80:.67),engage=ease(clamp((dist/L-.012)/.13));
  const dock=clamp(Math.round(p),1,count);
- if(aim){
-  if(Math.abs(dx)>L*.095)s.look=dx<0?1:-1
- }else if(p<1.25||Math.abs(p-dock)<.30){
-  s.look=dock%2?1:-1
- }
- const pitch=clamp(Math.atan2(-dy*s.look,Math.abs(dx)+L*.075)*engage,-.78,.78);
+ // Swim towards the moving target in open water. Close to a bottle,
+ // face the shore instead of turning for each tiny change of scroll.
+ const docking=!aim&&(p<.98||Math.abs(p-dock)<.22);
+ if(docking)s.look=dock%2?1:-1;
+ else if(Math.abs(dx)>L*.082&&Math.abs(s.turn)<2.6)s.look=dx<0?1:-1;
+ const pitch=clamp(Math.atan2(-dy*s.look,Math.abs(dx)+L*.056)*engage,-1.04,1.04);
  const shore=1-ease(clamp(p/.35));
  const bank=.053*Math.sin(anim*1.32)+.014;
  const desired=(s.look<0?pi:0)+mix(pitch+bank,-.135+bank,shore);
@@ -393,7 +372,7 @@ function pursue(target,dt,p){
  bodyY=clamp(bodyY,space+personH*.74,H-space-H*.017);
  bodyX=clamp(bodyX,FW*bodyScale*.448,W-FW*bodyScale*.448);
  bodyScale=mix(bodyScale,target.scale,1-Math.exp(-dt*5.2));
- phase+=dt*(2.64+4.9*s.speed/max+Math.abs(s.turn)*.51)
+ phase+=dt*(3.38+5.8*s.speed/max+Math.abs(s.turn)*.43)
 }
 function swimTo(t,p,dt){
  const target=course(p,t),s=swimmerState;
@@ -442,13 +421,19 @@ function paintSwimmer(wavePhase,bend,angle,dt){
  }
  const w=canvas.width/1.12,h=canvas.height/2.34;
  fc.setTransform(1,0,0,1,0,0);fc.clearRect(0,0,canvas.width,canvas.height);
- const n=48,len=w/n,sw=fish.naturalWidth/n;
+ // Use a stable sampling grid for a given backing size, even on turns.
+ const n=Math.round(clamp(w/11,36,56)),len=w/n,sw=fish.naturalWidth/n;
+ const effort=clamp(s.speed/Math.max(1,FW*bodyScale));
+ const beat=.55+.18*effort+.065*Math.sin(wavePhase*.5);
  const texture=rolledTexture(s.roll),side=s.roll===-1?-1:1;
  let x0=w*.06,y0=canvas.height*.5;
  for(let i=0;i<n;i++){
   const u=(i+.5)/n,flex=clamp((u-.22)/.78);
-  const wave=flex*(.46*Math.sin(wavePhase-5.85*u)+.12*Math.sin(wavePhase*1.26-9*u));
-  const tangent=wave-bend*.64*ease(clamp((u-.13)/.84));
+  // Propagate the stroke down the spine. The head counters the tail
+  // slightly while the fin trails behind each powered beat.
+  const wave=flex*(beat*Math.sin(wavePhase-5.25*u)+.105*Math.sin(1.54*wavePhase-9*u))
+     +.035*(1-flex)*Math.sin(wavePhase+.5);
+  const tangent=wave-bend*.83*ease(clamp((u-.13)/.84));
   const dx=len*Math.cos(tangent),dy=len*Math.sin(tangent),height=1+.056*flex*Math.sin(wavePhase-6*u);
   fc.setTransform(dx/len,dy/len,0,height*side,x0,y0);
   fc.drawImage(texture,i*sw,0,Math.min(sw+.75,fish.naturalWidth-i*sw),fish.naturalHeight,0,-h*.5,len+.9,h);
@@ -525,8 +510,15 @@ function travelParty(t,p,dt){
  place(mix(onRoad,seatX,ride),mix(feet,seatY,ride)-bounce*Math.min(.145*H,2.3*personH),
   size,ride>.69?-swimmerState.side:1,ride*sin*cos*.44+ptr.x*.049+bounce*.19,
   -36*stride-21*bounce,ride>.84);
- const label=ride>.8?L('一起下潜','Dive together'):L('提灯入海','Take the plunge');
- if(diveHint.firstChild.nodeValue!==label)diveHint.firstChild.nodeValue=label
+ if(at<.45){
+  // As the lantern leaves the pier, give the rider the entire sky.
+  const title=1-ease(clamp((q-.18)/.39));
+  chapters[0].style.setProperty('--words',title);
+  if(sign.inert!==(q>.56))sign.inert=q>.56;
+  diveHint.style.opacity=1-ease(clamp(q/.34));
+  diveHint.inert=at>-.73;
+  descent.style.opacity=ease(clamp((at+.72)/.31))*(1-ease(clamp((at-.02)/.2)))
+ }
 }
 lib.guest=(x,y,pose='stand',height)=>{
  if(!current)return;
@@ -605,7 +597,7 @@ function atDoor(p,dt){
  if(u>=.78){
   gate.classList.add('opened');
   lands[6].info.querySelector('.action').textContent=L('进屋看看','Come in');
-  if(prev<.78&&!doorRequested){tell(L('「你来啦，进来看看吧。」','“You made it! Come on in.”'));window.seaMusic.note(4)}
+  if(prev<.78){tell(L('你来啦，进来看看吧。','You made it! Come on in.'));window.seaMusic.note(4)}
  }
  if(doorRequested&&u>=1){doorRequested=false;requestAnimationFrame(()=>{if(at>5.93&&!current&&!rising)enter(6,'',gate)})}
 }
@@ -674,8 +666,8 @@ function companions(t,p,dt){
 function paint(dt){
  if(reduce.matches)at=goal;
  else if(dt){
-  const limit=at<0&&goal>at?dt*.91:dt*3.85;
-  at+=clamp((goal-at)*(1-Math.exp(-dt*13)),-limit,limit)
+  const limit=dt*(4.8+3.5*Math.abs(goal-at));
+  at+=clamp((goal-at)*(1-Math.exp(-dt*16)),-limit,limit)
  }
  if(Math.abs(at-goal)<.0001)at=goal;
  const p=Math.max(at,0);
@@ -923,7 +915,7 @@ function ascend(time,dt){
   window.AyuLanterns.draw({ctx:gold,w:W,h:H,t:anim,dt,still:false,x:bodyX,y:bodyY,facing:1,span:r,lights:0,home:null,lure:null,mark:null,room:true})
  }
  if(v>=1){
-  bye.hidden=false;$('#again').focus({preventScroll:true});
+  bye.hidden=false;$('#parting').focus({preventScroll:true});
   if(!reduce.matches)bye.animate([{opacity:0},{opacity:1}],{duration:700})
  }
 }
@@ -976,7 +968,7 @@ function loop(time){
  if(fishMotion&&passage.style.display!=='none'){if(fishMotion.effect.getComputedTiming().progress===null)dismount();else ferry()}
  if(rising)ascend(time,dt);
  else{
-  advance(time);tickSnap(time);
+  advance(time);
   if(!still||prevGoal!==goal||oldP<0){
    if(!still)anim+=dt;
    paint(dt);prevGoal=goal
