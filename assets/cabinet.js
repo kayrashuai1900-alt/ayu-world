@@ -179,6 +179,7 @@
       active=node;
       active.classList.add('is-taken');
       dialog.dataset.kind=cls;
+      action.textContent=cls==='workspace'?t('← 工具间','← Workshop'):t('合上　×','Close　×');
       dialog.setAttribute('aria-label',title);
       paper.replaceChildren();
       if(!dialog.open)dialog.showModal();
@@ -697,18 +698,31 @@
     },'offline');
   }
 
-  // A hinged carpenter's rule, a fan of paint chips and a portable plotter.
+  // A jelly stamp, a fan of paint chips and a portable plotter.
   function instrument(n) {
-    const ticks=Array.from({length:12},(_,i)=>'M'+(29+i*8)+' 37v'+(i%4===0?10:5)).join('');
-    const rule=`<g fill="#eaba75" stroke="#573626" stroke-linejoin="round" stroke-width="2">
-      <path d="M22 36L126 35L125 51L23 53Z"/>
-      <path d="M${ticks.slice(1)}" fill="none" stroke-width="1.2"/>
-      <path d="M21 36Q29 30 34 38L34 128L17 128L17 47Z" fill="#e97351"/>
-      <path d="M17 54h11M17 62h6M17 70h6M17 78h6M17 86h11M17 94h6M17 102h6M17 110h6M17 118h11" stroke-width="1.4"/>
-      <path d="M47 63L110 64L109 125L46 126ZM62 79L62 110L94 110L95 80Z" fill-rule="evenodd" fill="#6ca5a3"/>
-      <path d="M76 63V125M104 76H110M46 108H53M21 42H30" fill="none"/>
-      <circle cx="26" cy="43" r="5" fill="#f0c682"/><path d="M24 45L28 41"/>
-      <path d="M24 53V121M40 40L117 39M49 68L105 68" fill="none" opacity=".64" stroke="#ffe7ac"/>
+    const jelly=`<g stroke-linejoin="round" stroke-linecap="round">
+      <defs>
+        <linearGradient id="cab-jelly" x1="0" y1="0" x2=".55" y2="1">
+          <stop stop-color="#cff4dd"/><stop offset=".51" stop-color="#54c1ba"/><stop offset="1" stop-color="#31828c"/>
+        </linearGradient>
+      </defs>
+      <path d="M22 91Q65 80 119 93L123 114Q124 134 70 134T17 114Z" fill="#a94736" stroke="#4d2a32" stroke-width="2.5"/>
+      <ellipse cx="70" cy="106" rx="53" ry="20" fill="#f2af67" stroke="#6f3932" stroke-width="2.2"/>
+      <path d="M31 122Q65 132 106 122M28 121L26 120" fill="none" stroke="#f38951" stroke-width="2"/>
+      <path d="M19 100Q25 69 33 46Q36 28 51 30Q69 20 85 29Q101 28 106 45Q116 74 121 98
+               Q123 111 107 111Q94 122 72 116Q50 122 34 111Q17 112 19 100Z"
+            fill="url(#cab-jelly)" stroke="#163d51" stroke-width="2.5"/>
+      <path d="M31 98L42 48M41 106L49 51M95 49L106 102M85 109L83 55" fill="none" stroke="#196777" stroke-width="6" opacity=".43"/>
+      <path d="M34 61L29 85M50 54L45 88M39 101L39 104M95 53L102 86M65 108Q76 111 83 108" fill="none" stroke="#fff7bd" stroke-width="3" opacity=".83"/>
+      <path d="M40 42Q37 35 51 34Q64 25 78 32Q95 32 97 39Q96 45 83 45Q71 51 58 45Q42 46 40 42Z"
+            fill="#b0e7c7" stroke="#66c2b7" stroke-width="1.8"/>
+      <path d="M45 40L52 38M57 37Q66 32 73 35" fill="none" stroke="#fffbd7" stroke-width="3.8"/>
+      <path d="M80 72Q94 63 106 64L97 77L108 90Q92 91 80 84Q56 102 38 79Q55 53 80 72Z"
+            fill="#ff7858" stroke="#a94736" stroke-width="2.2"/>
+      <path d="M48 74Q60 64 73 74M94 79L100 84" fill="none" stroke="#ffd992" stroke-width="3"/>
+      <circle cx="54" cy="78" r="3" fill="#242f4d"/>
+      <circle cx="108" cy="40" r="5.5" fill="#ffca69" stroke="#8a4738" stroke-width="2"/>
+      <path d="M114 16L117 24L124 26L117 29L114 36L112 29L104 26L112 24Z" fill="#ffe7a6"/>
     </g>`;
     const fan=['#2c5881','#3c978d','#de8856','#df5143'].map((colour,i)=>`<g transform="rotate(${(i-1.5)*28} 70 119)">
       <path d="M53 26L86 27L86 118Q86 132 72 133Q56 134 54 119Z" fill="#ead4aa" stroke="#452b31" stroke-width="2"/>
@@ -737,33 +751,119 @@
           <feBlend in="fibre" in2="worn" mode="soft-light"/>
         </filter>
       </defs>
-      <g filter="url(#cab-chalk-${n})"><path d="M69 7Q67 20 48 39M69 7Q74 23 95 38" stroke="#d4a466" stroke-width="2" fill="none"/><circle cx="69" cy="7" r="4" fill="#f8d586" stroke="#733532" stroke-width="2"/>${[rule,fan,plot][n]}</g></svg>`;
+      <g filter="url(#cab-chalk-${n})"><path d="M69 7Q67 20 48 39M69 7Q74 23 95 38" stroke="#d4a466" stroke-width="2" fill="none"/><circle cx="69" cy="7" r="4" fill="#f8d586" stroke="#733532" stroke-width="2"/>${[jelly,fan,plot][n]}</g></svg>`;
+  }
+
+  // One frame at a time. Each tool has its own document, shortcuts and styles.
+  // The child can request close or announce readiness, and nothing else.
+  function openTool(ctx,api,button,id,title) {
+    const {t}=api;
+    const paper=ctx.open(button,'workspace',title);
+    const url='assets/tools/'+id+'.html';
+    const bar=div(paper,'toolbar');
+    if(id==='stocks')el(bar,'small','disclaimer',t('不构成投资建议。','Not investment advice.'));
+    const launch=el(bar,'a','launch',t('独立打开 ↗','New tab ↗'));
+    launch.href=url;
+    launch.target='_blank';
+    launch.rel='noopener noreferrer';
+    launch.setAttribute('aria-label',title+' · '+t('在新窗口打开','Open in a new tab'));
+    const dock=div(paper,'dock');
+    const status=div(dock,'loading',t('正在打开…','Opening…'));
+    status.setAttribute('role','status');
+    const frame=document.createElement('iframe');
+    frame.title=title;
+    frame.referrerPolicy='no-referrer';
+    frame.setAttribute('sandbox','allow-scripts allow-downloads allow-modals'+(id==='stocks'?' allow-popups':''));
+    // A failed frame can still fire 'load'. Wait for the tool's own ready event.
+    const session=new AbortController();
+    const slow=setTimeout(()=>{
+      status.textContent=t('还没打开？试试右上角的「独立打开」。','Still waiting? Try the new tab link.');
+    },9000);
+    session.signal.addEventListener('abort',()=>clearTimeout(slow));
+    ctx.dialog.addEventListener('close',()=>session.abort(),{once:true,signal:session.signal});
+    ctx.signal.addEventListener('abort',()=>session.abort(),{once:true,signal:session.signal});
+    window.addEventListener('message',event=>{
+      if(!frame.isConnected||event.source!==frame.contentWindow)return;
+      if(event.data?.ayuTool==='escape')ctx.dismiss();
+      if(event.data?.ayuTool==='ready'&&status.isConnected){
+        clearTimeout(slow);
+        // An emulated isolated frame may have a different pixel scale.
+        // Its pointer mapping also differs, so stretching the canvas can't
+        // fix it. Keep the tool isolated and offer its full document.
+        const {width,height}=event.data;
+        if(width>0&&height>0&&width<dock.clientWidth*.75&&height<dock.clientHeight*.75){
+          const standalone=launch.cloneNode(true);
+          standalone.className='cab-full-tool';
+          standalone.innerHTML=instrument(['jelly','cover','stocks'].indexOf(id));
+          el(standalone,'span','',title+' ↗');
+          standalone.onclick=()=>api.remember('tool');
+          dock.replaceChildren(standalone);
+          launch.remove();
+          session.abort();
+          return;
+        }
+        status.remove();
+        frame.classList.add('is-ready');
+        api.remember('tool');
+      }
+    },{signal:session.signal});
+    frame.src=url;
+    dock.append(frame);
+  }
+
+  function drawer(ctx,api) {
+    const {t,en}=api;
+    const title=t('小抽屉','Desk drawer');
+    const options=[t('布局调节器','Layout tuner'),t('简版封面','Quick cover')];
+    const handle=hotspot(ctx,ctx.art,'drawer',title,options.join(' · '),button=>{
+      const paper=ctx.open(button,'tool',title);
+      const tabs=div(paper,'pockets');
+      const editor=div(paper,'editor');
+      const buttons=options.map((label,i)=>btn(tabs,'pocket',label,()=>choose(i)));
+      const pages=[];
+      function choose(i) {
+        if(!pages[i]){
+          pages[i]=div(editor,'pocket-tool');
+          runTool(pages[i],i,!!en);
+        }
+        buttons.forEach((b,n)=>{
+          b.setAttribute('aria-pressed',n===i);
+          if(pages[n])pages[n].hidden=n!==i;
+        });
+      }
+      choose(0);
+      api.remember('tool');
+    });
+    const pull=el(handle,'span','pull');
+    pull.innerHTML=`<svg viewBox="0 0 140 38" aria-hidden="true">
+      <g stroke="#422536" stroke-width="2" stroke-linejoin="round">
+        <path d="M6 11Q69 9 134 11L134 22L6 22Z" fill="#9f512e"/>
+        <path d="M21 16L26 27Q30 32 38 32L106 31Q114 30 118 16L109 15Q106 24 99 24L39 24Q32 24 31 15Z" fill="#c98041"/>
+        <path d="M21 16L27 24Q30 28 39 28L101 27Q114 26 115 16" stroke="#ffcf72" stroke-width="3.2" fill="none"/>
+        <circle cx="24" cy="15" r="8" fill="#d39343"/><circle cx="115" cy="15" r="8" fill="#c1723c"/>
+        <path d="M20 15Q20 10 26 11M110 15Q111 10 116 11" stroke="#ffeea8" stroke-width="2.8" fill="none"/>
+      </g></svg>`;
   }
 
   rooms[5]=(host,api)=>{
-    const {t,en}=api,ctx=interior(host,api,'workshop');
+    const {t}=api,ctx=interior(host,api,'workshop');
     const tools=div(ctx.art,'tools');
-    const titles=[t('布局调节器','Layout tuner'),t('纯色封面生成器','Solid cover maker'),t('股票工具（游客版）','Stocks · Guest')];
+    const board=[
+      ['jelly',t('果冻 Logo 生成器','Jelly logo maker'),t('果冻 Logo','Jelly logo')],
+      ['cover',t('纯色封面生成器','Solid cover maker'),t('纯色封面','Solid cover')],
+      ['stocks',t('股票工具','Stock tool'),t('股票工具','Stocks')]
+    ];
     const caution=t('我每天在用的股票工具。游客版不用登录。不构成投资建议。','The stock tool I use every day. Guest access requires no sign-in. This is not investment advice.');
-    titles.forEach((title,i)=>{
+    board.forEach(([id,title,short],i)=>{
       const b=btn(tools,'tool');
-      const form=div(b,'instrument');
-      form.innerHTML=instrument(i);
+      b.dataset.tool=id;
+      b.setAttribute('aria-haspopup','dialog');
+      div(b,'instrument').innerHTML=instrument(i);
       el(b,'span','tag',title);
-      ctx.use(b,title,i===2?caution:title,()=>{
-        const p=ctx.open(b,i===2?'letter':'tool',title);
-        if(i<2){
-          api.remember('tool');
-          runTool(div(p,'editor'),i,!!en);
-          return;
-        }
-        sheet(p,t('工具间','Workshop'),title,caution);
-        const link=el(p,'a','external',t('打开游客版 ↗','Open as guest ↗'));
-        link.href='https://ayu-big-money-gogogo.insanebardayu.workers.dev/#today';
-        link.target='_blank';link.rel='noopener noreferrer';
-        link.onclick=()=>api.remember('tool');
-      });
+      el(b,'span','brief',short);
+      ctx.use(b,title,id==='stocks'?caution:title,()=>openTool(ctx,api,b,id,title));
     });
+    drawer(ctx,api);
     const stacks=scraps(t),picks=[0,0];
     [t('草稿','Drafts'),t('废稿','Scraps')].forEach((label,i)=>{
       const part=i?t('废稿里的一句','From the bin'):t('草稿里的一句','From a draft');
@@ -811,7 +911,7 @@
       <path d="M21 22L27 27M72 23L76 18M24 54L17 57M74 54L80 58" stroke="#b3402a" stroke-width="2" stroke-linecap="round"/>
       <circle cx="51" cy="7" r="6" fill="#b9322e"/><circle cx="49" cy="5" r="2.5" fill="#ffc490"/>
     </svg>`;
-    ctx.say(t('顺手做的小工具，如有需要，随意取用呀。','Little tools I made along the way. Take whatever you need.'));
+    ctx.say(t('顺手做的小工具，如有需要，随意取用呀。','A few tools. Help yourself.'));
     return ctx.done;
   };
 })();

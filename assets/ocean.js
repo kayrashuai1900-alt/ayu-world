@@ -16,11 +16,11 @@ for(let i=1;i<=count;i++){
  ch.dataset.station=i;
  ch.setAttribute('aria-label',s.name);ch.inert=true;
  ch.innerHTML='<button class="flask" data-enter="'+i+'"><img alt=""></button>'+
-   '<div class="copy"><div class="folio"></div><h2></h2><p></p><button class="action" data-enter="'+i+'"></button></div>';
+   '<div class="copy"><h2></h2><p></p></div>';
  ch.querySelector('.flask').setAttribute('aria-label','进入'+s.name);
  ch.querySelector('img').src=lib.asset(s.art);
  const nameButton=document.createElement('button');
- nameButton.dataset.enter=i;nameButton.tabIndex=-1;nameButton.textContent=s.name;
+ nameButton.dataset.enter=i;nameButton.className='entry';nameButton.textContent=s.name;
  ch.querySelector('h2').append(nameButton);
  const land=document.createElement('div'),b=ch.querySelector('.flask'),info=ch.querySelector('.copy');
  land.className='landmark';land.append(window.AyuReef(i),b);ch.prepend(land);
@@ -70,12 +70,12 @@ function applyContent(){
   description.replaceChildren();
   if(index){
    const proof=document.createElement('strong');
-   proof.textContent=s.summary.slice(0,index);description.append(proof)
+   proof.textContent=s.summary.slice(0,index-1).replace(/，|, /,' · ');description.append(proof)
   }
   const invitation=document.createElement('span');
   invitation.textContent=s.summary.slice(index);description.append(invitation);
   b.setAttribute('aria-label',L('进入','Enter ')+s.name);
-  ch.querySelector('.action').textContent=s.action
+  ch.querySelector('.entry').setAttribute('aria-label',s.name+' · '+s.action)
  });
 }
 applyContent();
@@ -97,7 +97,8 @@ function resize(){
  if(oldW&&oldH){bodyX*=W/oldW;bodyY*=H/oldH}
  canvas.style.height='234%';canvas.style.top='-67%';
  canvas.width=Math.round(Math.min(1050,FW*1.12*dpr));canvas.height=Math.round(canvas.width*.423*2.34/1.12);
- drive=null;measure();at=goal
+ measure();at=goal;
+ if(drive)drive.y=scrollY
 }
 
 const prologue=.82,lengths=[1.47,1.31,1.54,1.28,1.39,1.94],anchors=[prologue];
@@ -117,18 +118,83 @@ function guideAt(y){
  return i+(distance-anchors[i])/lengths[i]
 }
 function measure(){goal=guideAt(scrollY)}
-// Keep native wheel/trackpad and touch momentum. Camera damping never
-// writes the visitor's scroll position. Only explicit navigation drives it.
+// A physical gesture travels to one doorway. Inertia from a trackpad is
+// part of that gesture, not another trip. Inside a room the input belongs
+// to the current scene, including its scrollable sheets and embedded apps.
 function onScroll(){
  measure();
  aim=null;
- if(drive&&Math.abs(scrollY-drive.y)>1)drive=null
+ if(drive&&Math.abs(scrollY-drive.y)>1)interrupt()
 }
 function interrupt(){drive=null}
-addEventListener('wheel',interrupt,{passive:true});
-addEventListener('touchstart',interrupt,{passive:true});
-addEventListener('pointerdown',interrupt,{passive:true});
+function canTravel(){
+ return !current&&!rising&&!document.querySelector('dialog[open]')&&
+  (!window.visualViewport||visualViewport.scale<=1.01)
+}
+function step(direction,fromWheel=false){
+ const moving=drive;
+ // Guide positions run -1 (shore), 0 (boarding), 1 ... 6 (doorways).
+ const start=moving?Math.max(0,moving.target):
+  direction>0?Math.max(0,Math.floor(goal+.025)):Math.max(1,Math.ceil(goal-.025));
+ const next=clamp(start+direction,0,count);
+ if(moving&&Math.sign(moving.target-moving.start)===direction){
+  // Touch and keys have a definite release. A wheel can keep reporting
+  // inertia across a main-thread pause, so it never queues a second door.
+  if(!fromWheel&&next!==start&&moving.nextStop===undefined){
+   moving.nextStop=next;
+   const now=performance.now(),left=moving.duration-(now-moving.time);
+   if(left>460){
+    moving.duration*=460/left;
+    moving.time=now+460-moving.duration
+   }
+  }
+  return
+ }
+ const target=next||-1;
+ if(Math.abs(goal-target)<.002){interrupt();return}
+ if(reduce.matches)return jump(next,true);
+ interrupt();aim=mark=null;tell('');
+ if(target===1&&goal<0)window.seaMusic.note(0);
+ const duration=target===-1?1.42:goal<0?1.96:target===6?1.39:1.08;
+ goTo(target,duration*clamp(Math.abs(target-goal)/(target===-1||goal<0?2:1),.32,1))
+}
+let lastWheel=-Infinity,wheelDirection=0,wheelSum=0,wheelUsed=false,prevDelta=0;
+camera.addEventListener('wheel',e=>{
+ if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||!e.deltaY||
+    Math.abs(e.deltaX)>Math.abs(e.deltaY)||!canTravel())return;
+ if(e.cancelable)e.preventDefault();
+ const now=e.timeStamp,gap=now-lastWheel,direction=Math.sign(e.deltaY);
+ const distance=Math.abs(e.deltaY)*(e.deltaMode===1?18:e.deltaMode===2?H:1);
+ // Some trackpads produce tiny signed or delayed echoes at release.
+ if(gap<150&&direction!==wheelDirection&&distance<3)return;
+ const decaying=gap<480&&distance<prevDelta&&distance<16;
+ if((gap>190&&!decaying)||direction!==wheelDirection){
+  wheelSum=0;wheelUsed=false;wheelDirection=direction
+ }
+ lastWheel=now;prevDelta=distance;
+ wheelSum+=distance;
+ if(!wheelUsed&&wheelSum>=4){wheelUsed=true;step(direction,true)}
+},{passive:false});
 
+let swipe=null;
+camera.addEventListener('touchstart',e=>{
+ const touch=e.touches[0];
+ swipe=e.touches.length===1&&canTravel()?{x:touch.clientX,y:touch.clientY}:null
+},{passive:true});
+function readSwipe(e){
+ if(!swipe)return;
+ if(e.touches.length>1||!canTravel()){swipe=null;return}
+ const t=e.changedTouches[0];
+ if(!t)return;
+ const dy=swipe.y-t.clientY,dx=swipe.x-t.clientX;
+ if(Math.abs(dx)>18&&Math.abs(dx)>Math.abs(dy)){swipe=null;return}
+ if(Math.abs(dy)<22||Math.abs(dy)<Math.abs(dx)*1.15)return;
+ if(e.cancelable)e.preventDefault();
+ swipe=null;step(Math.sign(dy))
+}
+camera.addEventListener('touchmove',readSwipe,{passive:false});
+camera.addEventListener('touchend',e=>{readSwipe(e);swipe=null},{passive:false});
+camera.addEventListener('touchcancel',()=>{swipe=null},{passive:true});
 function coastHeight(p){
  // Ease away from the surface without outrunning the rider.
  return p<1?p*p*(2-p):p
@@ -156,14 +222,18 @@ function startJourney(){
  if(reduce.matches)return jump(1,true);
  if(drive?.target===1)return;
  interrupt();
- window.seaMusic.note(0);goTo(1,Math.max(.6,(1-goal)*1.76));
+ window.seaMusic.note(0);goTo(1,Math.max(.6,(1-goal)*1.55));
 }
 function advance(time){
  if(!drive)return;
  const k=clamp((time-drive.time)/drive.duration),fraction=mix(k,ease(k),.50);
  drive.y=Math.round(offsetAt(mix(drive.start,drive.target,fraction)));
  scrollTo({top:drive.y,behavior:'instant'});measure();
- if(k>=1)drive=null
+ if(k>=1){
+  const next=drive.nextStop;
+  drive=null;
+  if(next!==undefined)step(next>goal?1:-1)
+ }
 }
 function timeMode(){
  const d=new Date(),hr=d.getHours(),mi=d.getMinutes(),current=hr<5?3:hr<9?0:hr<17?1:hr<19?2:3;
@@ -181,19 +251,21 @@ $('#clock').onclick=()=>{
  timeMode();const note=$('#time-note');note.textContent=clockState===-1?L('已跟随本地时间','Using local time'):L('海面 · ','Surface · ')+periods()[clockState];note.classList.add('on');clearTimeout(clockTimer);clockTimer=setTimeout(()=>note.classList.remove('on'),1600)
 };
 timeMode();setInterval(timeMode,20000);
-let soundOn=false,muted=false;
+let soundOn=window.seaMusic.enabled,muted=false;
+$('#music').replaceChildren($('#sound .meter').cloneNode(true));
 function soundLabel(){
  for(const b of [$('#sound'),$('#music')]){
   b.setAttribute('aria-pressed',soundOn);
   b.setAttribute('aria-label',soundOn?L('静音','Mute'):L('听海','Sound on'));
-  (b.querySelector('span#soundtext')||b).textContent=soundOn?L('静音','Mute'):L('听海','Sound')
+  b.title=b.getAttribute('aria-label');
+  if(b.id==='sound')$('#soundtext').textContent=b.title
  }
 }
 function toggleOcean(){if(!muted)soundOn=window.seaMusic.toggle();soundLabel()}
 $('#sound').onclick=$('#music').onclick=toggleOcean;soundLabel();
 lib.mute=off=>{
  if(muted===off)return;
- muted=off;if(soundOn)window.seaMusic.toggle()
+ muted=off;window.seaMusic.mute(off)
 };
 function setLabel(el,value){
  if(el.textContent!==value)el.textContent=value
@@ -205,7 +277,8 @@ function renderPanels(p){
   chapters.forEach((s,i)=>{if(i===a)dots[i].setAttribute('aria-current','location');else dots[i].removeAttribute('aria-current')});
  }
  const surfaceY=coastHeight(p);
- const deep=p>.48;
+ const deep=surfaceY>.51;
+ if(stage.classList.contains('deep')!==deep)lib.navigation(deep);
  setLabel($('#shortcut'),deep?L('回海面','Surface'):L('跳过序章','Skip intro'));
  const travel=$('.travel');
  if(travel.hidden===deep)travel.hidden=!deep;
@@ -214,11 +287,12 @@ function renderPanels(p){
   const prev=$('#prev'),next=$('#next');
   if(+prev.dataset.go!==up)prev.dataset.go=up;
   if(+next.dataset.go!==down)next.dataset.go=down;
-  setLabel(prev,'↑  '+(up?stops[up]:L('海面','Shore')));
-  setLabel(next,p>5.77?L('进屋看看  ↗','Come in  ↗'):stops[down]+'  ↓')
+  setLabel(prev.querySelector('span'),up?stops[up]:L('海面','Shore'));
+  setLabel(next.querySelector('span'),p>5.77?L('进屋看看','Come in'):stops[down]);
+  next.classList.toggle('last',p>5.77)
  }
  if(previous!==a)$('#scene-description').textContent=stops[a];
- stage.classList.toggle('changing',surfaceY>.10&&surfaceY<.51);stage.classList.toggle('deep',surfaceY>.51);
+ stage.classList.toggle('changing',surfaceY>.10&&surfaceY<.51);stage.classList.toggle('deep',deep);
 
  layer.style.transform='translate3d(0,'+(-surfaceY*H)+'px,0)';layer.style.visibility=p>1.09?'hidden':'visible';
  kelp.style.transform='translate3d(0,'+((.6-p*.83)*H)+'px,0)';kelp.style.visibility=p>4.36?'hidden':'visible';
@@ -574,7 +648,7 @@ function atDoor(p,dt){
  if(p<5.937||rising){
   if(doorStep||doorRequested){
    guest.dataset.pose='';doorStep=0;doorRequested=false;gate.classList.remove('opened');
-   lands[6].info.querySelector('.action').textContent=lib.data.stops[6].action
+   lands[6].info.querySelector('.entry').setAttribute('aria-label',stops[6]+' · '+lib.data.stops[6].action)
   }
   return
  }
@@ -596,8 +670,7 @@ function atDoor(p,dt){
  if(prev<.63&&u>=.63||prev<.71&&u>=.71)window.seaMusic.note(0);
  if(u>=.78){
   gate.classList.add('opened');
-  lands[6].info.querySelector('.action').textContent=L('进屋看看','Come in');
-  if(prev<.78){tell(L('你来啦，进来看看吧。','You made it! Come on in.'));window.seaMusic.note(4)}
+  if(prev<.78){lands[6].info.querySelector('.entry').setAttribute('aria-label',stops[6]+' · '+L('进屋看看','Come in'));tell(L('你来啦，进来看看吧。','You made it! Come on in.'));window.seaMusic.note(4)}
  }
  if(doorRequested&&u>=1){doorRequested=false;requestAnimationFrame(()=>{if(at>5.93&&!current&&!rising)enter(6,'',gate)})}
 }
@@ -616,7 +689,7 @@ function kindle(i){
  if(lure?.i===i){lure=null;lureButton.hidden=true}
  if(!current)tell(seen.size===1?L('小灯鱼跟上了你','A lanternfish has joined you'):seen.size===5?L('五尾灯鱼，陪你回家','Five lanternfish to guide you home'):'')
 }
-let taught=false,finished=false;
+let finished=false;
 function calling(){return at>-.989&&at<=-.36&&!reduce.matches}
 function lanternCall(){
  // The pier lantern sends one spark out over the water. Its path ends
@@ -646,9 +719,6 @@ function companions(t,p,dt){
   if(reach<Math.max(40,r*.29)||Math.hypot(lure.x-bodyX,lure.y-bodyY)<r*.298){
    kindle(lure.i);aim=null
   }
- }
- if(lure&&!seen.size&&!taught&&Math.abs(p-lure.i)<.075){
-  taught=true;tell(L('轻点金色的小鱼，让它跟上你','Tap the golden fish to bring it along'))
  }
  const amount=ease(clamp((p-5.59)/.37));
  lands[6].land.style.setProperty('--warmth',amount*(seen.size/5));
@@ -764,7 +834,7 @@ function parkCamera(){
 function enter(i,intent,trigger,record=true){
  if(current||!window.AyuRooms[i]||rising)return;
  if(i===6&&doorStep<1&&record){knock(true);return}
- focusBefore=trigger?.closest('.chapter')===chapters[i]?trigger:chapters[i].querySelector('.action');
+ focusBefore=trigger?.closest('.chapter')===chapters[i]?trigger:chapters[i].querySelector('.entry');
  interrupt();aim=mark=null;
  if(Math.abs(at-i)>.37){jump(i,true);paint(0)}
  const from=guest.getBoundingClientRect();
@@ -800,7 +870,7 @@ function exitRoom(next=false){
  stage.classList.remove('inside');out.inert=false;current=0;
 
  measure();
- if(Math.abs(goal-i)>.29)jump(i,true);
+ if(Math.abs(goal-i)>.002)jump(i,true);
  oldP=-2;paint(0);
  crossRoom(i,false,from);
  lastTime=performance.now();
@@ -921,7 +991,7 @@ function ascend(time,dt){
 }
 function resetShore(){
  rising=false;bye.hidden=true;stage.classList.remove('surfacing');out.inert=false;
- document.documentElement.classList.remove('reading');seen.clear();taught=finished=false;
+ document.documentElement.classList.remove('reading');seen.clear();finished=false;lib.navigation(false);
  lands.slice(1).forEach(o=>o.land.classList.remove('lit'));dots.forEach(d=>d.classList.remove('raised'));
  applyContent();doorStep=1;jump(0,true);paint(0);$('#drive').focus({preventScroll:true})
 }
@@ -952,7 +1022,7 @@ lureButton.onclick=()=>{
  if(!lure)return;
  const i=lure.i;
  if(Math.abs(at-i)>.16){kindle(i);return}
- if(document.activeElement===lureButton)chapters[i].querySelector('.action').focus({preventScroll:true});
+ if(document.activeElement===lureButton)chapters[i].querySelector('.entry').focus({preventScroll:true});
  callAt(lure.x,lure.y)
 };
 stage.addEventListener('click',e=>{
@@ -1004,15 +1074,14 @@ addEventListener('keydown',e=>{
  }
  if((e.key==='Enter'||e.key===' ')&&!e.target.closest('button,a')){
    e.preventDefault();if(at<.32)startJourney();
-   else if(section&&chapters[section]&&!chapters[section].inert)enter(section,'',chapters[section].querySelector('.action'));
+   else if(section&&chapters[section]&&!chapters[section].inert)enter(section,'',chapters[section].querySelector('.entry'));
    else jump(Math.min(6,Math.ceil(goal)));
    return
  }
  if(['PageDown','PageUp','ArrowDown','ArrowUp','Home','End'].includes(e.key)){
   e.preventDefault();
   if(e.key==='Home'||e.key==='End')jump(e.key==='Home'?0:6);
-  else if(/Down/.test(e.key)&&goal<.45)startJourney();
-  else jump(clamp(Math.round(goal)+(/Down/.test(e.key)?1:-1),0,count))
+  else if(!e.repeat)step(/Down/.test(e.key)?1:-1)
  }
 });
 resize();leap=at>=-.45?1:0;paint(0);seaFrame=requestAnimationFrame(loop);

@@ -1,15 +1,31 @@
 /* First view. Leave the horizon clear. The menu unfolds from the two waves. */
-#top h1 span,:lang(en) #top h1 img,.deep #hatch{display:none}
+#top h1 span,:lang(en) #top h1 img{display:none}
 html[lang=en] #top h1 span{display:block;font:italic 700 min(6.1vw,10vh)/.89 Georgia,serif;letter-spacing:-.045em;transform:rotate(-3deg)}
 #top .opening .verse #motto{margin:1.7vh 0 0;font:500 clamp(17px,min(1.48vw,2.65vh),32px)/1.64 var(--script);letter-spacing:.055em;text-wrap:balance}
 html[lang=en] #top .opening .verse #motto{font:italic clamp(18px,1.6vw,32px)/1.5 Georgia,serif;letter-spacing:.015em;margin-top:3vh}
 #hatch{position:absolute;right:0;top:0;justify-content:center;width:46px;min-height:44px;opacity:.85}
 #hatch svg{stroke-linecap:round;stroke-width:2}
-#stage:not(.deep) .mast{padding-right:60px;pointer-events:none}
-#stage:not(.deep) .mast:not(.unfold) :is(.links,.instruments){visibility:hidden;opacity:0}
-#stage:not(.deep) .mast.unfold #hatch{transform:rotate(90deg)}
-#stage:not(.deep) .mast.unfold{pointer-events:auto}
-#stage:not(.deep) .mast :is(.links,.instruments){transition:opacity .26s}
+/* The waterline opens the controls once. The wave can still fold them. */
+#stage:not(.inside) #camera{touch-action:pan-x pinch-zoom}
+#stage .mast{padding-right:clamp(56px,5vw,90px);pointer-events:none;min-height:44px}
+#stage .mast :is(.links,.instruments){transition:opacity .35s,translate .48s cubic-bezier(.2,.64,.25,1),visibility .35s}
+#stage .mast:not(.unfold) :is(.links,.instruments){visibility:hidden;opacity:0;translate:16px 0}
+#stage .mast:not(.unfold) .instruments{translate:-14px 0}
+#stage .mast:not(.unfold) :is(.links,.instruments) button{pointer-events:none}
+#stage .mast.unfold #hatch{transform:rotate(90deg)}
+.mast .links [data-direct],#stage :is(#music,#sound){position:relative;min-width:42px;min-height:44px;display:flex;justify-content:center;align-items:center}
+#stage :is(#music,#sound)[aria-pressed=false] .meter{opacity:.58}
+#stage :is(#music,#sound)[aria-pressed=false]:after{content:'';position:absolute;width:25px;height:1.5px;transform:rotate(-43deg);background:currentColor}
+#stage .travel button{position:relative;display:flex;width:44px;height:44px;justify-content:center;align-items:center}
+#stage .travel button span{position:absolute;white-space:nowrap;opacity:0;transition:opacity .3s,translate .33s;pointer-events:none}
+#stage #prev span{left:100%;translate:-4px}
+#stage #next span{right:100%;translate:4px}
+#stage .travel button svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;width:21px;opacity:.88;transition:transform .33s}
+#stage .travel #next.last svg{transform:rotate(-135deg)}
+#stage .travel button:is(:focus-visible,:hover) span{opacity:1;translate:0}
+#stage .travel button:is(:focus-visible,:hover) svg{opacity:1}
+#stage .travel #prev:hover svg{transform:translateY(-3px)}
+#stage .travel #next:not(.last):hover svg{transform:translateY(3px)}
 /* A small line of light, with open water on both sides. */
 #stage #drive{
   z-index:3;bottom:max(3.35%,calc(env(safe-area-inset-bottom) + 10px));gap:.45em;
@@ -26,7 +42,7 @@ html[lang=en] #top .opening .verse #motto{font:italic clamp(18px,1.6vw,32px)/1.5
 #descent{position:absolute;left:50%;bottom:10%;width:90%;text-align:center;transform:translateX(-50%);font:500 clamp(16px,1.55vw,26px)/1.65 var(--script);color:#ffeac0;text-shadow:0 2px 8px #021634;letter-spacing:.12em;opacity:0;pointer-events:none}
 #plank small{display:block;position:absolute;top:-2.8em;left:50%;padding:.46em .88em;border-radius:64% 50% 55% 46%;background:#ffeecc;color:#122345;box-shadow:0 2px 10px #01204a4d;font-size:.91em;opacity:0;transform:translate(-50%,6px);transition:opacity .28s,transform .28s}
 #plank:is(:hover,:focus-visible) small{opacity:1;transform:translate(-50%,0)}
-/* The number is part of the story. Let it arrive just before the rest. */
+/* One sign per stop. The invitation appears on closer inspection. */
 #stage .exhibit .copy{width:min(34vw,65vh);max-width:none}
 #stage .exhibit .copy h2{font-size:clamp(29px,min(3.1vw,5.2vh),68px)}
 #stage .exhibit .copy p{
@@ -34,11 +50,18 @@ html[lang=en] #top .opening .verse #motto{font:italic clamp(18px,1.6vw,32px)/1.5
   color:#fff2d8;margin:.45em 0 .4em;max-width:none;text-wrap:pretty;
   font:500 clamp(16px,min(1.46vw,2.44vh),29px)/1.59 var(--script);letter-spacing:.055em
 }
-#stage .copy p strong{display:block;width:100%;color:#ffda88;font:600 clamp(27px,min(2.7vw,4.72vh),52px)/1.22 var(--script);letter-spacing:.055em;margin-bottom:.22em}
-#stage .copy p span,#stage .exhibit .copy .action{opacity:0;transition:opacity .3s,translate .38s;translate:0 5px}
-#stage .exhibit.near .copy p span,#stage .exhibit.near .copy .action,#stage .exhibit:focus-within .copy .action{opacity:1;translate:none}
-#stage .exhibit .copy .action{display:inline-flex;font-size:clamp(15px,min(1.33vw,2.2vh),24px);align-items:center}
-#stage .exhibit .copy .action:before{display:none}
+#stage .exhibit .copy .entry{display:inline-flex;align-items:center;gap:.36em;min-height:44px}
+#stage .exhibit .copy .entry:after{
+ content:'';width:.38em;height:.38em;flex:none;transition:translate .32s;
+ color:#ffda88;background:linear-gradient(currentColor,currentColor) top right/100% 1.6px no-repeat,
+ linear-gradient(currentColor,currentColor) top right/1.6px 100% no-repeat,
+ linear-gradient(-45deg,transparent 46%,currentColor 47% 53%,transparent 54%)
+}
+#stage .exhibit:has(button:is(:focus-visible,:hover)) .entry:after{translate:.08em -.08em}
+#stage .copy p strong{display:block;color:#ffda88;font:500 clamp(21px,min(2.05vw,3.7vh),42px)/1.22 var(--script);letter-spacing:.055em}
+#stage .exhibit .copy p{position:relative;margin:.36em 0 0}
+#stage .exhibit .copy p span{position:absolute;top:100%;left:0;right:0;margin-top:.5em;opacity:0;transition:opacity .32s,translate .4s;translate:0 5px}
+#stage .exhibit:has(button:focus-visible) .copy p span{opacity:1;translate:none}
 html[lang=en] #stage .exhibit .copy p{font-family:Georgia,serif;letter-spacing:.008em}
 html[lang=en] #stage .copy p strong{font-family:Georgia,serif;letter-spacing:.015em}
 #stage .exhibit .copy p span{display:block}
@@ -47,7 +70,7 @@ html[lang=en] #stage .copy p strong{font-family:Georgia,serif;letter-spacing:.01
 #stage .exhibit.present .flask{transition:scale .35s}
 #stage .exhibit.present .flask:active{scale:.97}
 @media(hover:hover){
- #stage .exhibit .landmark:has(.flask:hover)+.copy p span{opacity:1;translate:none}
+ #stage .exhibit.near:has(button:hover) .copy p span{opacity:1;translate:none}
 }
 #goodbye .last-words{top:13%;left:8%;max-width:50vw}
 #goodbye .last-words h2{font-size:min(3.75vw,7vh)}
@@ -63,22 +86,36 @@ html[lang=en] #stage .copy p strong{font-family:Georgia,serif;letter-spacing:.01
  html[lang=en] #top h1 span{font-size:min(14.4vw,8vh)}
  #stage #top h1{width:min(69vw,41vh)}
  #stage #drive{bottom:max(5%,calc(env(safe-area-inset-bottom) + 16px));font-size:17px}
- #stage:not(.deep) .mast{flex-wrap:wrap;justify-content:flex-end;gap:3vw;left:12px;right:12px;padding-right:41px}
- #stage:not(.deep) .mast .links,#stage:not(.deep) .mast .instruments{gap:2.8vw}
+ #stage .mast{left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));padding-right:48px}
+ #stage:not(.deep) .mast{justify-content:space-between;gap:0}
+ #stage .mast #sound,#stage .mast .links [data-direct],#stage #music{min-width:36px}
+ #stage .mast .links [data-direct] svg{width:21px}
+ #stage .mast #clock svg{display:none}
+ #stage .mast button,#stage .mast .links button{font-size:13px}
+ #stage:not(.deep) .mast .instruments{gap:4px}
+ #stage .exhibit .copy p span{top:auto;bottom:100%;margin:0 0 .7em}
+ #stage .exhibit .copy{display:flex;flex-direction:column;align-items:center}
+ #stage .exhibit .copy p{position:static}
+ #stage .exhibit .copy .entry{gap:.25em;min-height:40px}
+ #stage .exhibit .copy .entry:after{width:.42em;height:.42em}
+ #stage .exhibit .copy h2{padding-left:.64em}
+ #stage .travel{left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right))}
+ #stage .travel button svg{width:17px}
+ #stage .travel button span{font-size:13px}
+ #stage:not(.deep) .mast .links{gap:2.8vw}
  #stage:not(.deep) .mast button{font-size:clamp(11px,3.27vw,15px)}
  #stage #hatch{width:38px}
  #stage .exhibit .copy{width:min(86vw,510px)}
  #stage .exhibit .copy h2{font-size:min(6.65vw,3.88vh);line-height:1.16}
- #stage .exhibit .copy h2 button{min-height:0}
  #stage .exhibit .copy p{font-size:clamp(13px,min(3.92vw,1.95vh),20px);line-height:1.45;margin:.46em auto .22em;letter-spacing:.03em;text-wrap:balance}
- #stage .exhibit .copy p strong{font-size:clamp(20px,min(6.5vw,3.42vh),35px);margin-bottom:.15em}
- #stage .exhibit .copy .action{font-size:min(3.92vw,2vh);min-height:32px}
+ #stage .exhibit .copy p strong{font-size:clamp(18px,min(5.35vw,2.78vh),30px);margin-bottom:.15em}
  #stage .exhibit .copy h2:lang(en){font-size:min(6.55vw,3.45vh)}
  #stage #discovery{bottom:10.5%;font-size:13px}
  #goodbye{background:linear-gradient(transparent 51%,#021632ce)}
  #goodbye .last-words{max-width:86vw;top:15%}
  #goodbye .last-words h2{font-size:min(7.1vw,5vh);text-wrap:balance}
- #goodbye nav{display:grid;justify-items:center;bottom:max(7%,54px);gap:1px}
+ #goodbye nav{display:flex;flex-wrap:wrap;bottom:max(8%,60px);gap:3vw}
+ #goodbye nav button:after{font-size:.8em}
  #goodbye nav button{padding:3px 4px;min-height:43px;font-size:clamp(14px,4vw,21px)}
  #goodbye #again{bottom:max(4px,env(safe-area-inset-bottom))}
  #goodbye small{right:16px;bottom:18px}
@@ -86,8 +123,8 @@ html[lang=en] #stage .copy p strong{font-family:Georgia,serif;letter-spacing:.01
 @media(max-width:359px) and (orientation:portrait),(max-height:670px) and (orientation:portrait){
  #stage .exhibit .copy{width:90vw}
  #stage .exhibit .copy p{font-size:12.5px;line-height:1.32;margin:.3em auto 0}
- #stage .exhibit .copy .action{min-height:27px}
  #stage .exhibit .copy h2{font-size:20px}
+ #stage .mast .links{gap:2vw}
  #stage .exhibit .copy p strong{font-size:18px}
  #stage #top .opening .verse #motto{font-size:4vw}
 }
@@ -97,7 +134,6 @@ html[lang=en] #stage .copy p strong{font-family:Georgia,serif;letter-spacing:.01
  #stage .exhibit .copy h2{font-size:5.3vh}
  #stage .exhibit .copy p{font-size:clamp(12px,3.24vh,16px);line-height:1.35}
  #stage .exhibit .copy p strong{font-size:5.3vh}
- #stage .exhibit .copy .action{font-size:12px;min-height:24px}
  #goodbye nav{bottom:13%;gap:1.5vw}
  #goodbye nav button{font-size:2vw;min-height:36px}
  #goodbye #again{bottom:1px;font-size:12px}

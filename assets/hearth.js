@@ -70,7 +70,7 @@
           'Top of my major at a Project 985 university. GPA 3.8. My current institution ranks 33rd in QS. Please ask me privately for details.')],
       [t('联系', 'Contact'), `<div class="hr-contacts">${contacts(t)}</div>`]
     ];
-    const invitations = ['parting','idea','research'].map(id=>document.getElementById(id).textContent);
+    const invitations = ['parting','idea','research'].map(id=>document.getElementById(id).title);
     const d = openSheet(api, 'card', t('阿鱼 · 产品经理，2017 年起一直做产品', 'Ayu · Product manager since 2017'), `
       <p class="hr-quote">${t('我把没人愿意碰的功能，做成人愿意靠近的东西。', 'I turn features nobody wants to touch into things people want to come closer to.')}</p>
       <dl>${details.map(([title, text], i) => `<div${i===4||i===5?' class="hr-research"':''}><dt>${title}</dt><dd>${text}</dd></div>`).join('')}</dl>

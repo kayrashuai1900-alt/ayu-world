@@ -2,9 +2,12 @@
 (() => {
   'use strict';
 
+  const Audio = window.AudioContext || window.webkitAudioContext;
   let ctx, master, water, tide, score, echo;
-  let enabled = false, submerged = 0, applied = -1;
-  let phrase = 0, nextPhrase = 0, lastDrop = -1, musicTimer, sleepTimer;
+  // Let the waves arrive first. The score joins after a few seconds.
+  let enabled = !!Audio, muted = false, submerged = 0, applied = -1;
+  let phrase = 0, nextPhrase = 4, lastDrop = -1, musicTimer, sleepTimer;
+  const audible = () => enabled && !muted && !document.hidden;
   const hz = key => 440 * 2 ** ((key - 69) / 12);
   const drops = [62, 64, 66, 69, 71, 74, 76];
   // Open fifths under a small D-pentatonic melody. Rests are part of the phrase.
@@ -39,11 +42,9 @@
   }
 
   function init() {
-    const Audio = window.AudioContext || window.webkitAudioContext;
-    if (!Audio) return false;
     ctx = new Audio();
     master = gain(0, ctx.destination);
-    score = filter('lowpass', 2400, master);
+    score = filter('lowpass', 2400, gain(0.55, master));
 
     // A dark repeat behind the piano, not a convolution or a downloaded sample.
     echo = ctx.createDelay(1);
@@ -64,12 +65,12 @@
     tide = gain(0.20, master);
     water = filter('lowpass', 1400, tide);
     surf.connect(filter('highpass', 72, water));
-    swell(tide.gain, 0.103, 0.044);
-    swell(tide.gain, 0.057, 0.021);
-    swell(water.frequency, 0.103, 120);
+    swell(tide.gain, 0.103, 0.058);
+    swell(tide.gain, 0.057, 0.026);
+    swell(water.frequency, 0.103, 190);
     surf.start();
     applyDepth();
-    return true;
+    ctx.onstatechange = mix;
   }
 
   function applyDepth() {
@@ -107,7 +108,7 @@
   }
 
   function schedule() {
-    if (!enabled || document.hidden) return;
+    if (!audible() || ctx.state !== 'running') return;
     const now = ctx.currentTime;
     if (nextPhrase <= now + 0.5) {
       const t = Math.max(now + 0.08, nextPhrase);
@@ -124,46 +125,69 @@
     musicTimer = setTimeout(schedule, Math.max(150, (nextPhrase - now - 0.35) * 1000));
   }
 
-  function sync() {
-    if (!ctx) return;
+  // The browser may keep the audio clock stopped until a user gesture.
+  // Schedule only on a running clock, including after a tab is restored.
+  function mix() {
     clearTimeout(musicTimer);
     clearTimeout(sleepTimer);
-    const awake = enabled && !document.hidden;
-    master.gain.setTargetAtTime(awake ? 0.31 : 0, ctx.currentTime, awake ? 0.16 : 0.03);
-    if (awake) {
-      if (ctx.state !== 'running') ctx.resume().catch(() => {});
+    if (!ctx || ctx.state !== 'running') return;
+    if (audible()) {
+      master.gain.setTargetAtTime(0.26, ctx.currentTime, 0.32);
       applyDepth();
       schedule();
     } else {
+      master.gain.setTargetAtTime(0, ctx.currentTime, 0.03);
       sleepTimer = setTimeout(() => {
-        if ((!enabled || document.hidden) && ctx.state === 'running') ctx.suspend().catch(() => {});
+        if (audible() || ctx.state !== 'running') return;
+        ctx.suspend().then(() => {
+          // The visitor may have switched back during the suspend call.
+          if (audible()) sync();
+        }).catch(() => {});
       }, 220);
     }
   }
 
-  window.seaMusic = {
-    toggle() {
+  function sync() {
+    if (audible()) {
       if (!ctx) {
         try {
-          if (!init()) return false;
+          init();
         } catch (_) {
           if (ctx) ctx.close().catch(() => {});
           ctx = null;
-          return false;
+          return;
         }
-        document.addEventListener('visibilitychange', sync);
       }
-      enabled = !enabled;
+      if (ctx.state !== 'running') ctx.resume().catch(() => {});
+    }
+    mix();
+  }
+
+  function unlock(event) {
+    if (!event.isTrusted || !audible() || ctx?.state === 'running') return;
+    sync();
+  }
+
+  window.seaMusic = {
+    get enabled() { return enabled; },
+    toggle() {
+      enabled = !!Audio && !enabled;
       sync();
       return enabled;
+    },
+    // A film or game temporarily takes over without changing the switch.
+    mute(off) {
+      if (muted === off) return;
+      muted = off;
+      sync();
     },
     depth(p) {
       if (!Number.isFinite(p)) return;
       submerged = Math.max(0, Math.min(1, p));
-      if (enabled) applyDepth();
+      if (audible() && ctx?.state === 'running') applyDepth();
     },
     note(i = 0) {
-      if (!enabled || document.hidden || ctx.state !== 'running') return;
+      if (!audible() || ctx?.state !== 'running') return;
       const t = ctx.currentTime;
       if (t - lastDrop < 0.15) return;
       lastDrop = t;
@@ -171,4 +195,11 @@
       sound(drops[index], t + 0.009, 1.12, 0.118, (index - 3) * 0.09, true);
     }
   };
+  if (Audio) {
+    document.addEventListener('visibilitychange', sync);
+    for (const type of ['pointerdown', 'pointerup', 'touchend', 'keydown', 'click']) {
+      document.addEventListener(type, unlock, {capture:true, passive:true});
+    }
+    sync();
+  }
 })();

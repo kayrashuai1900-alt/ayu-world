@@ -37,17 +37,24 @@
   $('.stones').setAttribute('aria-label',t('旅程站点','Dive stops'));
   $('.travel').setAttribute('aria-label',t('沿途移动','Along the way'));
   $('#hatch').setAttribute('aria-label',t('导航','Navigation'));
-  $('.links [data-direct]').textContent=t('写信','Write');
+  $('.links [data-direct] span').textContent=t('写信','Write');
+  $('.links [data-direct]').title=t('写信','Write');
   $('#leave').textContent=t('←　回到海里','←  Back to sea');
   $('#plank span').innerHTML=t('赶时间？<small>看阿鱼简历</small>','In a hurry?<small>Ayu’s résumé</small>');
  $('#motto').innerHTML=t('不想用 AI 写游戏的产品经理，<span>不是好学生。</span>','Make the world just a little better.');
  $('#drive span').textContent=t('提灯入海','EXPLORE');
- $('#descent').textContent=t('顺着鼠标往下游，阿鱼住在海底。','Scroll down and follow the fish. Ayu lives on the seabed.');
+ $('#descent').textContent=t('阿鱼住在海底。','Ayu lives on the seabed.');
  $('#thank').textContent=t('谢谢你来看我，下次见！','Thanks for visiting. See you next time!');
  $('#again').textContent=t('再走一遍','Dive again');
- $('#parting').textContent=t('找阿鱼一起做点什么？','Shall we work together?');
- $('#idea').textContent=t('有个想法，请阿鱼帮忙做出来','I’d like your help bringing an idea to life');
- $('#research').textContent=t('我是老师，想了解研究意向','I teach and would like to hear about your research');
+ const invites=[
+  ['#parting',t('一起做点什么','Work together'),t('找阿鱼一起做点什么？','Shall we work together?')],
+  ['#idea',t('聊聊想法','Share an idea'),t('有个想法，请阿鱼帮忙做出来','I’d like your help bringing an idea to life')],
+  ['#research',t('研究意向','Research'),t('我是老师，想了解研究意向','I teach and would like to hear about your research')]
+ ];
+ for(const [selector,short,long] of invites){
+  const button=$(selector);
+  button.textContent=short;button.title=long;button.setAttribute('aria-label',long)
+ }
  document.querySelectorAll('[data-locale]').forEach(b=>{b.textContent=t('EN','中文');b.setAttribute('aria-label',t('Switch to English','切换至中文'))});
   document.querySelectorAll('[data-ver]').forEach(b=>b.textContent='V'+settings.version);
   return labels.map(([z,e,act,action,desc,summary,img])=>({name:t(z,e),action:t(act,action),summary:t(desc,summary),art:img+'.webp'}))
@@ -63,12 +70,14 @@
   mast.classList.toggle('unfold',open);
   hatch.setAttribute('aria-expanded',String(open))
  };
+ // Open on crossing the waterline, then respect a manual collapse.
+ api.navigation=menu;
  hatch.onclick=()=>menu(!mast.classList.contains('unfold'));
- document.addEventListener('pointerdown',e=>{if(!mast.contains(e.target))menu(false)});
+ document.addEventListener('pointerdown',e=>{if(!$('#stage').classList.contains('deep')&&!mast.contains(e.target))menu(false)});
  document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&mast.classList.contains('unfold')){menu(false);hatch.focus({preventScroll:true})}
+  if(e.key==='Escape'&&!$('#stage').classList.contains('inside')&&!document.querySelector('dialog[open]')&&mast.classList.contains('unfold')){menu(false);hatch.focus({preventScroll:true})}
  });
- mast.addEventListener('focusout',e=>{if(!mast.contains(e.relatedTarget))menu(false)});
+ mast.addEventListener('focusout',e=>{if(!$('#stage').classList.contains('deep')&&!mast.contains(e.relatedTarget))menu(false)});
  $('#plank').onclick=()=>window.ayuCard(api);
  $('#parting').onclick=()=>window.ayuLetter(api,0);
  $('#idea').onclick=()=>window.ayuLetter(api,1);
