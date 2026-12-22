@@ -603,8 +603,7 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
     const feltURL=window.AyuSettings.town.felt;
     const name=t('苏七镇 2D 版','Suqi Town · 2D');
     const definition={title:['苏七镇 2D 版','Suqi Town · 2D'],url,images:['suqi-opening.webp','suqi-harbour.webp','suqi-letter.webp']};
-    picture(art,'town-couple town-couple-2d','assets/couple-2d-v5.webp',t('苏七镇 2D 版的阿鱼夫妇','Ayu and her husband in the 2D game'));
-    picture(art,'town-couple town-couple-felt','assets/couple-felt-v5.webp',t('苏七镇毛毡版的阿鱼夫妇','Ayu and her husband in the felt game'));
+    el(art,'sr',t('远处两座小桥上，分别站着 2D 版和毛毡版的阿鱼夫妇。','On the two distant bridges are Ayu and her husband in the 2D and felt styles.'),'span');
     const kiosk=el(base,'town-ticket');
     kiosk.dataset.noPan='';
     const gallery=button(kiosk,'town-preview','',()=>still(index+1));
@@ -626,6 +625,11 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
     el(plaque,'',t('3 周','3 weeks'),'strong');
     el(plaque,'',t('毛毡版','Felt edition'),'span');
     el(plaque,'town-arrow','↗','span');
+    const mobileFelt=button(base,'town-mobile-felt','',()=>openFelt(mobileFelt));
+    named(mobileFelt,t('查看毛毡版','See the felt edition'));
+    el(mobileFelt,'',t('3 周','3 weeks'),'strong');
+    el(mobileFelt,'',t('毛毡版','Felt edition'),'span');
+    el(mobileFelt,'town-arrow','↗','span');
     const gatemark=button(art,'town-entry','',()=> {
       if(matchMedia('(pointer:coarse)').matches||innerWidth<=700)phone.click();
       else play(tryDesktop);
@@ -633,8 +637,8 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
     named(gatemark,t('进入苏七镇 2D 版','Enter the 2D town'));
     const years=el(base,'town-story',t('2026 年 5 月到 12 月，我一个人，把我们的故事还原成了一个游戏。','From May to December 2026, I turned our story into a game, all on my own.'),'p');
     const nav=el(base,'space-view-nav town-look','','nav');
-    const left=button(nav,'',t('2D 版','2D edition'),()=>camera.look(.225));
-    const right=button(nav,'',t('毛毡版','Felt edition'),()=>camera.look(.66));
+    const left=button(nav,'',t('2D 版','2D edition'),()=>camera.look(.28));
+    const right=button(nav,'',t('毛毡版','Felt edition'),()=>camera.look(.76));
     named(nav,t('看向两个镇门','Look toward the two gates'));
     let index=0, timer,wasWide=false,initialized=false;
     function still(n){
@@ -660,7 +664,6 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
       const illustration=el(wrap,'town-felt-art');
       illustration.setAttribute('role','img');
       named(illustration,t('毛毡风镇口插画','Illustration of the felt town gate'));
-      picture(illustration,'town-detail-couple','assets/couple-felt-v5.webp');
       const story=el(wrap,'pw-story');
       el(story,'pw-number',t('3 周','3 weeks'));
       el(story,'',version,'h2');
@@ -673,7 +676,7 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
       }else el(story,'town-pending',t('毛毡版入口待更新。','The felt edition link is coming.'),'p');
       m.expand(wrap);
     }
-    const camera=window.AyuView(base,art,{desktop:['doors.webp',1672,941],x:.5,
+    const camera=window.AyuView(base,art,{desktop:['doors-bridge-v5.webp',1672,941],x:.5,
       move(view){
         nav.hidden=!view.wide;
         const atFelt=view.x>.46;
@@ -689,7 +692,7 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
         guest(100*x/base.clientWidth,100*y/base.clientHeight,'stand',Math.max(43,view.height*(view.wide?.078:.102)));
       },
       resize(view) {
-        if(!initialized||wasWide!==view.wide){initialized=true;wasWide=view.wide;view.look(view.wide?.225:.5,.5,false);}
+        if(!initialized||wasWide!==view.wide){initialized=true;wasWide=view.wide;view.look(view.wide?.28:.5,.5,false);}
       }
     });
     still(0);cycle();

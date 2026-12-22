@@ -480,7 +480,7 @@ dialog.hr-card{width:min(94vw,920px);--hr-pad:clamp(18px,4vw,44px);border:1px so
  .pw-cinema{--pw-footer:29%}
 }
 
-/* Two full-size gates, two appearances of the same couple. The ticket sits
+/* The couples are painted into the distant bridges. The ticket sits
    on the foreground paving and shows the real game beside its scan code. */
 .v5-town::before,.v5-arcade::before{display:none!important}
 .v5-town .pw-town-paint::after,.v5-arcade .pw-race-paint::after{
@@ -490,10 +490,6 @@ dialog.hr-card{width:min(94vw,920px);--hr-pad:clamp(18px,4vw,44px);border:1px so
   z-index:3;top:max(7.8%,58px);width:min(79vw,990px);
 }
 .v5-town .pw-intro p{font:500 clamp(15px,1.38vw,24px)/1.55 var(--script);text-shadow:0 2px 6px #031023,0 0 15px #02122e}
-.town-couple{position:absolute;object-fit:contain;object-position:center bottom;z-index:1;pointer-events:none;
-  filter:drop-shadow(4px 5px 5px #0814286c) drop-shadow(0 0 5px #ffc86a35);transform-origin:50% 100%}
-.town-couple-2d{left:16.5%;top:43.8%;width:21%;height:36.1%;image-rendering:auto}
-.town-couple-felt{left:53.4%;top:45.7%;width:24%;height:34.5%}
 .town-entry,.town-felt{position:absolute;z-index:2;left:5.5%;top:23%;width:33%;height:59%;cursor:pointer;isolation:isolate}
 .town-felt{left:42%;top:14%;width:47%;height:68%}
 .town-entry::before,.town-felt::before{
@@ -502,9 +498,10 @@ dialog.hr-card{width:min(94vw,920px);--hr-pad:clamp(18px,4vw,44px);border:1px so
 }
 .town-entry:is(:hover,:focus-visible)::before,.town-felt:is(:hover,:focus-visible)::before{opacity:1}
 .town-felt::after,.town-entry::after{
-  content:'';position:absolute;width:12px;aspect-ratio:1;rotate:45deg;top:61%;left:76%;border:1px solid #ffecb6;background:#ffd36f;
+  content:'';position:absolute;width:9px;aspect-ratio:1;rotate:45deg;top:29%;left:5%;border:1px solid #ffecb6;background:#ffd36f;
   box-shadow:0 0 9px 4px #ffae54af;animation:cue-glimmer 3.6s ease-in-out infinite;
 }
+.town-felt::after{top:36%;left:2%}
 .town-plaque{
   position:absolute;left:50%;bottom:-6%;translate:-50% 0;width:max-content;max-width:92%;
   padding:.42em 1.25em;display:flex;align-items:baseline;gap:.86em;white-space:nowrap;
@@ -548,11 +545,10 @@ dialog.hr-card{width:min(94vw,920px);--hr-pad:clamp(18px,4vw,44px);border:1px so
 .town-felt-art{
   position:relative;height:min(58vh,512px);aspect-ratio:.92;border:1px solid #e9b77c;
   box-shadow:0 0 0 6px #081b31,0 0 0 7px #f4c77a80;
-  border-radius:44% 44% 5px 5px;background:url(doors.webp) 74% center / auto 100%;
+  border-radius:44% 44% 5px 5px;background:url(doors-bridge-v5.webp) 74% center / auto 100%;
 }
-.town-detail-couple{position:absolute;bottom:3%;left:50%;translate:-50%;width:69%;height:60%;object-fit:contain;object-position:bottom}
 .v5-felt-detail{
-  background:linear-gradient(#061a31e0,#061831ed),url(doors.webp) center/cover;
+  background:linear-gradient(#061a31e0,#061831ed),url(doors-bridge-v5.webp) center/cover;
 }
 .v5-felt-detail .pw-story .pw-number{color:#ffcd75}
 .town-pending{color:#d7b680;font-size:.88em;margin-top:1.15em}
@@ -572,7 +568,6 @@ dialog.hr-card{width:min(94vw,920px);--hr-pad:clamp(18px,4vw,44px);border:1px so
   .v5-town .town-preview{width:65px}
   .town-story{display:none}
   .town-at-felt .town-story{display:block;background:#061a30bd;border-radius:7px;padding:.6em;text-align:center}
-  .town-couple-2d{left:16.1%;width:21.5%}
   .town-plaque{font-size:14px;bottom:-3%;padding:.42em .66em}
   .town-plaque strong{font-size:clamp(22px,5vw,32px)}
   .town-felt-art{height:min(40vh,330px)}
@@ -712,12 +707,8 @@ dialog.hr-card{width:min(94vw,920px);--hr-pad:clamp(18px,4vw,44px);border:1px so
 .v5-hearth .hr-thing .cue-glint::after{scale:.94}
 .v5-hearth .hr-thing .cue-glint::before{opacity:.7}
 .v5-hearth .hr-thing.hr-pin::before{opacity:.66}
-.town-couple-2d{top:41.3%;height:35%}
 .town-ticket{bottom:max(1.3%,env(safe-area-inset-bottom))}
 .town-scan-text{font-size:clamp(15px,min(1.4vw,2.3vh),22px)}
-.town-couple{animation:couple-rest 4.7s ease-in-out infinite alternate}
-.town-couple-felt{animation-delay:-2s}
-@keyframes couple-rest{to{scale:1 .993}}
 .v5-cabinet .cab-tools:not(:has(.cab-tool:nth-child(5))){grid-auto-rows:66%}
 .v5-cabinet.cab-workshop[data-art=portrait] .cab-tools:not(:has(.cab-tool:nth-child(4))){grid-auto-rows:64%}
 .v5-cabinet .cab-tool .cab-instrument{height:77%}
@@ -727,9 +718,7 @@ dialog.hr-card{width:min(94vw,920px);--hr-pad:clamp(18px,4vw,44px);border:1px so
 .v5-arcade[data-art=portrait] .pw-cartridges:has(.pw-cartridge:nth-child(4)){grid-auto-rows:50%}
 @media(max-aspect-ratio:1/1){
   .v5-hearth .hr-caption{max-width:91%}
-  .town-couple-2d{top:43%;height:35%}
 }
-@media(prefers-reduced-motion:reduce){.town-couple{animation:none}}
 .pw-game .pw-grid.no-still::before{background:radial-gradient(ellipse at center,#123b63,#071a34 80%)}
 .pw-game-name{
   position:absolute;inset:0;display:grid;place-items:center;padding:1em;color:#ffe2ab;
@@ -739,3 +728,17 @@ dialog.hr-card{width:min(94vw,920px);--hr-pad:clamp(18px,4vw,44px);border:1px so
   .v5-hearth .hr-pan{left:3.4%;translate:none;bottom:max(2%,env(safe-area-inset-bottom))}
   .v5-hearth:has(.hr-pan:not([hidden])) .hr-caption{bottom:calc(max(2%,env(safe-area-inset-bottom)) + 49px)}
 }
+
+.pw-game.pw-suqi{background:linear-gradient(#030f28ac,#020f29d1),url(doors-bridge-v5.webp) center/cover}
+
+/* In a narrow camera, the plaque stays readable below the bridge. */
+.town-mobile-felt{display:none}
+.v5-town[data-pan=true] .town-plaque{display:none}
+.v5-town[data-pan=true].town-at-felt .town-mobile-felt{
+  display:flex;position:absolute;z-index:4;left:50%;translate:-50% 0;
+  bottom:calc(max(2.2%,env(safe-area-inset-bottom)) + 101px);
+  align-items:baseline;gap:.7em;min-height:44px;padding:.4em .9em;white-space:nowrap;
+  background:#102c49ee;border:1px solid #efc47d9e;border-radius:5px;color:#ffe4b3;
+  box-shadow:0 4px 14px #04152796;font:500 clamp(14px,3.6vw,19px)/1.3 var(--script);
+}
+.town-mobile-felt strong{font:600 clamp(22px,6vw,34px)/1.12 var(--script);color:#ffd087}
