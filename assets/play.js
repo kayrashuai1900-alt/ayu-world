@@ -28,7 +28,6 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
     "Xiaoke went back to Shanghai for Ayu to see how someone dear was doing.",
     "It’s okay to forget. The next time you ask “what if,” we’ll meet all over again."
   ];
-  const gameURLs = ['https://sqzqy.ayu.thinkinggyro.com/', 'https://lrfc.ayu.thinkinggyro.com/'];
   const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
   const el = (parent, cls, text = '', tag = 'div') => {
     const e = document.createElement(tag);
@@ -119,7 +118,10 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
     const words=t('AI 能抹平的，是技术的门槛。抹不平的，是想讲的故事。','AI can lower the technical barriers. The story you want to tell is still yours.');
     const greeting=t('你好呀，我是小克，和阿鱼一起干活的 AI 伙伴。想看哪一集？我给你留了好位置。','Hi, I’m Xiaoke, Ayu’s AI partner. Which episode shall we watch? I saved you a good seat.');
     const afterFilm=t('下一集也不错哦。','The next one is good, too.');
-    const inscription=el(intro,'pw-inscription',hello,'h2');
+    const titleLine=el(intro,'pw-title-line');
+    el(titleLine,'pw-main-title',t('阿鱼和小克','Ayu & Xiaoke'),'h2');
+    el(titleLine,'pw-film-proof',t('2 周 · 40 集','2 weeks · 40 episodes'),'small');
+    const inscription=el(intro,'pw-inscription',hello,'p');
     const usher=button(base,'pw-usher','',()=>speak(greeting));
     named(usher,t('小克','Xiaoke'));
     // A small usher sitting in the first row. The head turns separately
@@ -137,6 +139,7 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
       <path d="M61 57l26-4 3 15-27 4z" fill="#ffdf9a" stroke-width="2.2"/><path d="m78 55 2 14m-11-8 5-1m-5 5 4-1" stroke="#ba5241" stroke-dasharray="3 2" stroke-width="1.8"/></g>
       <path d="M16 94q0-22 7-23q26-8 64-2 9 2 9 25" fill="#411f36"/>
       <path d="M21 80q3-8 21-8t41 1" stroke="#a74342"/></svg>`;
+    el(usher,'pw-usher-name',t('小克','Xiaoke'),'span');
     const speech=el(base,'pw-speech');
     speech.setAttribute('role','status');
     let speechTimer, arrival;
@@ -486,12 +489,18 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
 
   // Keep a real game frame under the illustrated title screen. The title art
   // never intercepts taps, even while the game is downloading.
-  function game(m, api, race) {
+  function game(m, api, definition, townGame=false) {
     const { t } = api;
-    const url = gameURLs[Number(race)];
+    const url=definition.url, title=t(...definition.title);
+    const race=!townGame;
     const screen = el(m.node, 'pw-viewport');
     const top = el(m.node, 'pw-gbar');
     const startingGrid = el(screen, 'pw-grid');
+    if(definition.images?.length)screen.style.setProperty('--game-preview','url("'+new URL('assets/'+definition.images[0],document.baseURI).href+'")');
+    else {
+      startingGrid.classList.add('no-still');
+      el(startingGrid,'pw-game-name',title);
+    }
     const status = el(screen, 'pw-loading', t('正在载入…','Loading…'));
     status.setAttribute('role', 'status');
     const more = el(top, 'pw-more', '', 'details');
@@ -511,9 +520,11 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
       hideTips = setTimeout(() => tips.hidden = true, 3300);
     }
     if (race) {
-      button(options, '', t('操作提示','Controls'), help);
-      const coarse = matchMedia('(pointer:coarse)').matches;
-      el(tips, '', coarse ? t('按画面提示选择操作方式','Choose your controls on screen') : t('方向键 / WASD 驾驶　·　空格漂移','Arrow keys / WASD to drive　·　Space to drift'));
+      if(definition.controls){
+        button(options,'',t('操作提示','Controls'),help);
+        const coarse=matchMedia('(pointer:coarse)').matches;
+        el(tips,'',coarse?t('按画面提示选择操作方式','Choose your controls on screen'):t(...definition.controls));
+      }
       picture(m.node, 'pw-pair', 'assets/sofa-back.svg');
       const stub = el(m.node, 'pw-stub');
       el(stub, '', t('想在手机上玩？扫这里。','Play on your phone? Scan here.'), 'span');
@@ -532,9 +543,7 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
         if (event.target === stub && stub.classList.contains('pw-enlarged')) enlarge.click();
       };
       enlarge.setAttribute('aria-expanded', 'false');
-      qr(enlarge, url, t('落日飞车二维码','Sunset Rally QR code'));
-      // Leave room for a future mini-program code without fabricating one.
-      el(stub, 'pw-code-space').setAttribute('aria-hidden','true');
+      qr(enlarge,url,title+' '+t('二维码','QR code'));
       external.onclick = () => api.remember('race');
     }
 
@@ -552,14 +561,14 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
       slow = setTimeout(() => status.textContent = t('仍在加载，可从「选项」打开游戏。','Still loading. Open the game from Options.'), 9500);
       frame = el(screen, 'pw-gameframe', '', 'iframe');
       frame.referrerPolicy = 'no-referrer';
-      frame.title = race ? t('落日飞车','Sunset Rally') : t('苏七镇奇缘','Suqi Town');
+      frame.title=title;
       frame.setAttribute('sandbox', 'allow-scripts allow-same-origin');
       frame.onload = () => {
         clearTimeout(slow);
         if (started || !race) {
           startingGrid.hidden = status.hidden = true;
         } else {
-          status.textContent = t('点击画面，驶入赛场','Tap the screen to drive');
+          status.textContent = t('点击画面，开始游戏','Tap the screen to play');
         }
       };
       frame.onerror = () => {
@@ -583,157 +592,225 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
   }
 
   function town(host, api) {
-    const { t, reduced, guest } = api;
-    const {base, layer, clean, active} = room(host, api, 'town');
+    const {t,reduced,guest}=api;
+    const {base,layer,clean,active}=room(host,api,'town');
+    base.classList.add('v5-town');
     api.remember('town');
-    const world = el(base,'pw-town-paint');
-    const intro = el(base,'pw-intro');
-    el(intro, '', t('人们常说，人与人相遇的缘分，是万分之一的偶然。所以我们歌颂爱情。','They say the chance of two people meeting is one in ten thousand. That’s why we celebrate love.'), 'p');
-    let currentDoor;
-    const walk = (door) => {
-      currentDoor = door;
-      const rect = door.getBoundingClientRect();
-      const x = (rect.left + rect.width / 2) / innerWidth * 100;
-      guest(x, rect.bottom / innerHeight * 100, 'stand', Math.max(44,world.clientHeight*.135));
-    };
-    let entering = false, arrival;
-    const versions = [
-      [t('2D 版','2D edition'), t('8 个月','8 months'), t('2026 年 5 月到 12 月，我一个人，把我们的故事还原成了一个游戏。','From May to December 2026, I turned our story into a game, all on my own.')],
-      [t('毛毡版','Felt edition'), t('3 周','3 weeks'), t('又用了 3 周，它变成了一个可以走动的世界。','Three more weeks, and it became a world you can walk through.')]
-    ];
-    versions.forEach(([name, duration, story], i) => {
-      const door = button(world, 'pw-door pw-door-' + i, '', () => {
-        if (entering || active()) return;
-        entering = true; walk(door);
-        arrival = setTimeout(() => {
-          entering = false;
-          const m = layer('detail', door, name, t('←　回到镇口','←　Back to the gates'), () => walk(door));
-          const wrap = el(m.node,'pw-twirl');
-          const slides = button(wrap,'pw-gallery','',null);
-          const side = el(wrap, 'pw-story');
-          el(side, 'pw-number', duration);
-          el(side,'',name,'h2');
-          el(side,'',story,'p');
-          if (i) {
-            slides.disabled = true;
-            slides.classList.add('pw-felt');
-            named(slides,t('毛毡镇口','The felt gate'));
-            el(side, '', t('手机扫码，走进我的回忆。','Scan on your phone to step into my memories.'),'p');
-            const preview = el(side,'pw-preview');
-            qr(preview, gameURLs[0], t('苏七镇 2D 版二维码','Suqi Town 2D QR code'));
-            el(preview,'',t('2D 版','2D edition'),'span');
-          } else {
-            const frames = ['opening','harbour','letter'].map((suffix,n) =>
-              picture(slides, '', 'assets/suqi-' + suffix + '.webp', t('小镇画面 ','Town still ') + (n+1)));
-            const dots = el(slides,'pw-dots');
-            const ticks = frames.map(() => el(dots, '', '', 'i'));
-            let index = 0, timer;
-            function still(n) {
-              index = n % frames.length;
-              frames.forEach((frame,k) => {
-                frame.classList.toggle('pw-visible', k === index);
-                ticks[k].classList.toggle('pw-visible', k === index);
-              });
-            }
-            function auto() {
-              clearInterval(timer);
-              if (!reduced) timer = setInterval(() => still(index + 1), 3400);
-            }
-            named(slides,t('下一张游戏画面','Next game still'));
-            slides.onclick = () => {still(index + 1); auto();};
-            still(0); auto();
-            const play = button(side, 'pw-go', t('开始试玩　↗','Play　↗'), () => {
-              clearInterval(timer);
-              const session = layer('game pw-suqi', play, name, t('←　退出试玩','←　Leave game'), auto);
-              game(session, api, false);
-            });
-            qrButton(side, t, gameURLs[0]);
-            m.dispose = () => clearInterval(timer);
-          }
-          m.expand(wrap);
-        }, reduced ? 0 : 450);
-      });
-      door.onpointerenter = () => { if (!entering && !active()) walk(door); };
-      door.onfocus = door.onpointerenter;
-      const label = el(door,'pw-plaque');
-      el(label,'',duration,'strong'); el(label,'',name,'small');
-      el(label,'pw-door-story',story,'span');
+    const art=el(base,'pw-town-paint');
+    const intro=el(base,'pw-intro');
+    el(intro,'',t('人们常说，人与人相遇的缘分，是万分之一的偶然。所以我们歌颂爱情。','They say the chance of two people meeting is one in ten thousand. That’s why we celebrate love.'),'p');
+    const url=window.AyuSettings.town.twoD;
+    const feltURL=window.AyuSettings.town.felt;
+    const name=t('苏七镇 2D 版','Suqi Town · 2D');
+    const definition={title:['苏七镇 2D 版','Suqi Town · 2D'],url,images:['suqi-opening.webp','suqi-harbour.webp','suqi-letter.webp']};
+    picture(art,'town-couple town-couple-2d','assets/couple-2d-v5.webp',t('苏七镇 2D 版的阿鱼夫妇','Ayu and her husband in the 2D game'));
+    picture(art,'town-couple town-couple-felt','assets/couple-felt-v5.webp',t('苏七镇毛毡版的阿鱼夫妇','Ayu and her husband in the felt game'));
+    const kiosk=el(base,'town-ticket');
+    kiosk.dataset.noPan='';
+    const gallery=button(kiosk,'town-preview','',()=>still(index+1));
+    named(gallery,t('下一张实际游戏画面','Next game screenshot'));
+    const frames=definition.images.map(img=>picture(gallery,'', 'assets/'+img,t('苏七镇 2D 版游戏画面','Suqi Town game screenshot')));
+    const ticket=el(kiosk,'town-ticket-copy');
+    el(ticket,'town-duration',t('8 个月','8 months'),'strong');
+    el(ticket,'town-version',t('2D 版','2D edition'),'span');
+    const record=t('2026 年 5 月到 12 月，我一个人，把我们的故事还原成了一个游戏。','From May to December 2026, I turned our story into a game, all on my own.');
+    gallery.title=record;
+    const scan=el(ticket,'town-desktop');
+    el(scan,'town-scan-text',t('用手机扫码走进来','Scan with your phone to enter'),'p');
+    qr(scan,url,t('苏七镇 2D 版二维码','Suqi Town 2D QR code'));
+    const tryDesktop=button(scan,'town-try',t('电脑竖屏试玩 →','Try on desktop →'),()=>play(tryDesktop));
+    const phone=el(ticket,'town-phone',t('点一下，走进小镇 →','Tap to enter town →'),'a');
+    phone.href=url;phone.target='_blank';phone.rel='noopener noreferrer';
+    const gate2=button(art,'town-felt','',()=>openFelt(gate2));
+    const plaque=el(gate2,'town-plaque');
+    el(plaque,'',t('3 周','3 weeks'),'strong');
+    el(plaque,'',t('毛毡版','Felt edition'),'span');
+    el(plaque,'town-arrow','↗','span');
+    const gatemark=button(art,'town-entry','',()=> {
+      if(matchMedia('(pointer:coarse)').matches||innerWidth<=700)phone.click();
+      else play(tryDesktop);
     });
-    const locate = () => currentDoor ? walk(currentDoor) : guest(41, (world.getBoundingClientRect().bottom - world.clientHeight*.10) / innerHeight * 100, 'stand', Math.max(44,world.clientHeight*.135));
-    const resize = new ResizeObserver(locate);
-    resize.observe(base);
-    locate();
-    return () => { resize.disconnect(); clearTimeout(arrival); clean(); };
+    named(gatemark,t('进入苏七镇 2D 版','Enter the 2D town'));
+    const years=el(base,'town-story',t('2026 年 5 月到 12 月，我一个人，把我们的故事还原成了一个游戏。','From May to December 2026, I turned our story into a game, all on my own.'),'p');
+    const nav=el(base,'space-view-nav town-look','','nav');
+    const left=button(nav,'',t('2D 版','2D edition'),()=>camera.look(.225));
+    const right=button(nav,'',t('毛毡版','Felt edition'),()=>camera.look(.66));
+    named(nav,t('看向两个镇门','Look toward the two gates'));
+    let index=0, timer,wasWide=false,initialized=false;
+    function still(n){
+      index=(n+frames.length)%frames.length;
+      frames.forEach((frame,i)=>frame.classList.toggle('is-visible',i===index));
+    }
+    function cycle() {
+      clearInterval(timer);
+      if(!reduced)timer=setInterval(()=>still(index+1),4200);
+    }
+    function play(anchor){
+      if(active())return;
+      clearInterval(timer);
+      const m=layer('game pw-suqi',anchor,name,t('←　回到镇口','←　Back to the gates'),cycle);
+      game(m,api,definition,true);
+    }
+    function openFelt(anchor) {
+      if(active())return;
+      clearInterval(timer);
+      const version=t('毛毡版','Felt edition');
+      const m=layer('detail v5-felt-detail',anchor,version,t('←　回到镇口','←　Back to the gates'),cycle);
+      const wrap=el(m.node,'pw-twirl');
+      const illustration=el(wrap,'town-felt-art');
+      illustration.setAttribute('role','img');
+      named(illustration,t('毛毡风镇口插画','Illustration of the felt town gate'));
+      picture(illustration,'town-detail-couple','assets/couple-felt-v5.webp');
+      const story=el(wrap,'pw-story');
+      el(story,'pw-number',t('3 周','3 weeks'));
+      el(story,'',version,'h2');
+      el(story,'',t('又用了 3 周，它变成了一个可以走动的世界。','Three more weeks, and it became a world you can walk through.'),'p');
+      if(feltURL){
+        el(story,'',t('用手机扫码走进来','Scan with your phone to enter'),'p');
+        qr(el(story,'town-felt-qr'),feltURL,t('苏七镇毛毡版二维码','Felt edition QR code'));
+        const enter=el(story,'pw-go',t('打开毛毡版 ↗','Open the felt edition ↗'),'a');
+        enter.href=feltURL;enter.target='_blank';enter.rel='noopener noreferrer';
+      }else el(story,'town-pending',t('毛毡版入口待更新。','The felt edition link is coming.'),'p');
+      m.expand(wrap);
+    }
+    const camera=window.AyuView(base,art,{desktop:['doors.webp',1672,941],x:.5,
+      move(view){
+        nav.hidden=!view.wide;
+        const atFelt=view.x>.46;
+        left.setAttribute('aria-pressed',String(!atFelt));
+        right.setAttribute('aria-pressed',String(atFelt));
+        base.classList.toggle('town-at-felt',atFelt&&view.wide);
+        kiosk.inert=atFelt&&view.wide;
+        years.textContent=atFelt&&view.wide?t('又用了 3 周，它变成了一个可以走动的世界。','Three more weeks, and it became a world you can walk through.'):
+          t('2026 年 5 月到 12 月，我一个人，把我们的故事还原成了一个游戏。','From May to December 2026, I turned our story into a game, all on my own.');
+        const p=view.point(.412,.93);
+        const x=view.wide?base.clientWidth*.88:Math.max(base.clientWidth*.1,Math.min(p.x,base.clientWidth*.90));
+        const y=view.wide?base.clientHeight*(atFelt?.90:.80):Math.min(p.y,base.clientHeight*.93);
+        guest(100*x/base.clientWidth,100*y/base.clientHeight,'stand',Math.max(43,view.height*(view.wide?.078:.102)));
+      },
+      resize(view) {
+        if(!initialized||wasWide!==view.wide){initialized=true;wasWide=view.wide;view.look(view.wide?.225:.5,.5,false);}
+      }
+    });
+    still(0);cycle();
+    return ()=>{camera.destroy();clearInterval(timer);clean();};
   }
 
   function race(host, api) {
-    const { t, reduced, guest } = api;
-    const {base, layer, clean, active} = room(host, api, 'race');
-    const world = el(base, 'pw-race-paint');
+    const {t,reduced,guest}=api;
+    const {base,layer,clean,active}=room(host,api,'race');
+    base.classList.add('v5-arcade');
+    const world=el(base,'pw-race-paint');
+    const games=window.AyuSettings.games;
+    let chosen=games.find(game=>game.url)||null;
     const lines = [
       t('Hi，你来啦！','Hi, you’re here!'),
       t('这是我做的另一款小游戏，电脑和手机都能玩哦～','Here’s another game I made. You can play it on your computer or phone.'),
       t('快来一起变好玩！','Come play with me!')
     ];
-    const dialogue = el(base,'pw-greeting');
-    dialogue.setAttribute('aria-live', 'polite');
-    const tv = button(world, 'pw-tv', '', sit);
-    named(tv, t('坐下玩落日飞车','Sit down to play Sunset Rally'));
-    ['start','title','garage'].forEach((suffix, i) => {
-      const img = picture(tv, '', 'assets/rally-' + suffix + '.webp');
-      img.style.animationDelay = (i * 4 - .9) + 's';
-    });
-    const hostSeat = button(world,'pw-host-seat','',greet);
+    const dialogue=el(base,'pw-greeting');
+    dialogue.setAttribute('aria-live','polite');
+    const board=el(world,'pw-cartridges');
+    board.dataset.noPan='';
+    board.setAttribute('role','group');named(board,t('游戏卡带墙','Game cartridge wall'));
+    const cartridges=[];
+    const tv=button(world,'pw-tv','',sit);
+    const hostSeat=button(world,'pw-host-seat','',greet);
     named(hostSeat,t('阿鱼','Ayu'));
-    const ayu = api.figure('sit');
-    ayu.classList.add('pw-ayu');
-    hostSeat.append(ayu);
+    const ayu=api.figure('sit');
+    ayu.classList.add('pw-ayu');hostSeat.append(ayu);
     picture(hostSeat,'pw-profile','assets/ayu-profile.svg');
-    const seat = button(world, 'pw-seat', '', sit);
-    named(seat, t('坐在阿鱼旁边','Take the seat next to Ayu'));
-    const seatedMark = el(world, 'pw-mark');
-    button(base, 'pw-sit pw-go', t('走过去坐下　→','Take a seat　→'), sit);
-    let seated = false, walking, ready, speaking;
-    function toSeat(pose) {
-      const rect = (pose === 'sit' ? seatedMark : seat).getBoundingClientRect();
-      guest(100 * (rect.left + rect.width / 2) / innerWidth, rect.bottom / innerHeight * 100, pose, world.clientHeight * .182);
+    const seat=button(world,'pw-seat','',sit);
+    named(seat,t('坐在阿鱼旁边','Take the seat next to Ayu'));
+    const seatedMark=el(world,'pw-mark');
+    const sitButton=button(base,'pw-sit pw-go',t('坐下玩　→','Take a seat　→'),sit);
+    let seated=false,walking,ready,speaking,camera;
+
+    function display(definition,visitorSelect=false) {
+      if(!definition?.url)return;
+      chosen=definition;
+      const name=t(...chosen.title);
+      cartridges.forEach(([game,card])=>{
+        if(game.url)card.setAttribute('aria-pressed',String(game===chosen));
+      });
+      tv.replaceChildren();
+      const images=chosen.images||[],previews=images.length===3?images:images.slice(0,1);
+      previews.forEach((src,i)=>{
+        const img=picture(tv,'','assets/'+src,t('游戏画面','Game screenshot'));
+        img.style.animationDuration=(previews.length*4)+'s';
+        img.style.animationDelay=(i*4-.9)+'s';
+        if(previews.length===1)img.style.animation='none';
+      });
+      if(!previews.length)el(tv,'pw-tv-title',name);
+      const icon=el(tv,'pw-tv-play','▶','span');
+      icon.setAttribute('aria-hidden','true');
+      named(tv,t('坐下玩 ','Sit down to play ')+name);
+      sitButton.textContent=t('玩','Play ')+name+' →';
+      if(visitorSelect){
+        clearTimeout(speaking);
+        window.seaMusic?.note?.(4);
+        dialogue.textContent=t('这盒放好了，来一起玩。','Cartridge in. Come and play.');
+        if(!reduced)tv.animate([{opacity:.3},{opacity:1}],{duration:420});
+      }
+    }
+    games.forEach((definition,i)=>{
+      const playable=Boolean(definition.url),title=t(...definition.title);
+      const card=playable?button(board,'pw-cartridge','',()=>display(definition,true)):el(board,'pw-cartridge coming');
+      card.dataset.game=definition.id;
+      const label=el(card,'pw-cart-label');
+      if(definition.images?.length)picture(label,'pw-cart-art','assets/'+definition.images[0]);
+      else el(label,'pw-cart-symbol','✧');
+      el(label,'',title,'strong');
+      el(card,'pw-cart-base',playable&&definition.duration?t(...definition.duration):playable?'':t('待上架','Coming'));
+      if(playable)named(card,t('选择','Select ')+title);
+      cartridges.push([definition,card]);
+    });
+    display(chosen);
+    function placeAt(element,pose) {
+      const r=element.getBoundingClientRect();
+      guest(100*(r.left+r.width/2)/innerWidth,Math.min(94,r.bottom/innerHeight*100),pose,
+        Math.max(38,camera?.height*.155||60));
     }
     function speak(n) {
-      dialogue.textContent = lines[n];
-      if (!reduced) dialogue.animate([{opacity:.2,translate:'0 6px'},{opacity:1,translate:'0 0'}],{duration:280});
-      if (n < 2) speaking = setTimeout(() => speak(n+1), n===0 ? 2300 : 4350);
+      dialogue.textContent=lines[n];
+      if(!reduced)dialogue.animate([{opacity:.2,translate:'0 6px'},{opacity:1,translate:'0 0'}],{duration:280});
+      if(n<2)speaking=setTimeout(()=>speak(n+1),n===0?2300:4100);
     }
     function greet() {
-      if (seated || active()) return;
+      if(seated||active())return;
       clearTimeout(speaking);
       base.classList.add('pw-turned');
       speak(0);
     }
     function up() {
-      seated = false;
+      seated=false;
       base.classList.remove('pw-seated');
       locate();
       speak(2);
     }
-    function locate() {
-      if (seated) toSeat('sit');
-      else guest(9, (world.getBoundingClientRect().bottom - world.clientHeight*.108) / innerHeight * 100, 'stand', world.clientHeight*.178);
+    function locate(view=camera) {
+      if(!view?.width)return;
+      if(seated)placeAt(seatedMark,'sit');
+      else{
+        const p=view.point(view.portrait?.22:.12,.93);
+        guest(100*Math.max(42,Math.min(p.x,innerWidth-42))/innerWidth,Math.min(94,100*p.y/innerHeight),'stand',
+          Math.max(42,view.height*.13));
+      }
     }
     function sit() {
-      if (seated || active()) return;
+      if(seated||active()||!chosen)return;
       clearTimeout(speaking);
-      seated = true;
-      base.classList.add('pw-seated');
-      base.classList.remove('pw-turned');
-      toSeat('stand');
-      walking = setTimeout(() => {
-        toSeat('sit');
-        dialogue.textContent = t('来，这把你开。','Your turn to drive.');
-        ready = setTimeout(() => {
-          const session = layer('game pw-rally', tv, t('落日飞车','Sunset Rally'), t('←　回沙发','←　Sofa'), up);
-          game(session, api, true);
-        }, reduced ? 620 : 1050);
-      }, reduced ? 0 : 620);
+      seated=true;base.classList.add('pw-seated');base.classList.remove('pw-turned');
+      placeAt(seat,'stand');
+      walking=setTimeout(()=>{
+        placeAt(seatedMark,'sit');
+        dialogue.textContent=t('来，这把你开。','Your turn.');
+        ready=setTimeout(()=>{
+          const name=t(...chosen.title);
+          const session=layer('game pw-rally',tv,name,t('←　回沙发','←　Sofa'),up);
+          game(session,api,chosen);
+        },reduced?240:800);
+      },reduced?0:540);
     }
     const fronts = [
       t('「良鱼在渊，小鱼在渚。」取自《诗经 · 小雅 · 鹤鸣》：真正的大鱼平时潜在深处，要游下去才看得见。','“The great fish lie in the deep, the small ones in the shallows.” In the Book of Songs, the biggest fish stay down deep. You have to dive to find them.'),
@@ -746,11 +823,11 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
     ];
     const names = [t('良鱼','Liangyu'), 'Sumida', t('备忘录','Memo')];
     const shelf = el(world, 'pw-mementos');
-    const index = el(base, 'pw-mementos-index');
+
     function openCard(i, anchor) {
       if (seated || active()) return;
       clearTimeout(speaking);
-      const m = layer('memory', anchor, names[i], t('←　回到游戏房','←　Back to game room'), greet, true);
+      const m = layer('memory', anchor, names[i], t('←　回到游戏厅','←　Back to arcade'), greet, true);
       const page = el(m.node, 'pw-page');
       const text = el(page, 'pw-leaf');
       text.setAttribute('aria-live','polite');
@@ -784,17 +861,27 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
     names.forEach((name, i) => {
       const card = button(shelf, '', '', e => openCard(i,e.currentTarget));
       named(card, name);
-      button(index, '', i === 2 ? t('2016 备忘录','2016 memo') : name, e => openCard(i,e.currentTarget));
       el(card,'', ['◇','✧','2016'][i], 'span');
       el(card,'',name, 'small');
     });
-    locate();
-    if (reduced) greet();
-    else speaking=setTimeout(greet,960);
-    const resize = new ResizeObserver(locate);
-    resize.observe(base);
-    return () => {
-      resize.disconnect();
+    const lamp=el(world,'space-light arcade-lamp');
+    lamp.setAttribute('aria-hidden','true');
+    const nav=el(base,'space-view-nav arcade-look','','nav');
+    const left=button(nav,'',t('卡带墙','Cartridges'),()=>camera.look(.28));
+    const right=button(nav,'',t('电视','TV'),()=>camera.look(.73));
+    camera=window.AyuView(base,world,{
+      desktop:['arcade-v5.webp',1536,1024],portrait:['arcade-phone-v5.webp',910,1728],x:.5,
+      move(view){
+        nav.hidden=!view.wide||view.portrait;
+        left.setAttribute('aria-pressed',String(view.x<=.5));
+        right.setAttribute('aria-pressed',String(view.x>.5));
+        locate(view);
+      }
+    });
+    if(reduced)greet();
+    else speaking=setTimeout(greet,920);
+    return ()=>{
+      camera.destroy();
       clearTimeout(walking);clearTimeout(ready);clearTimeout(speaking);
       clean();
     };

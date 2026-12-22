@@ -10,7 +10,7 @@
  ['海边','The shore'],
  ['放映厅','Cinema','看四季短片','Watch the films','2 周，40 集。零剪辑基础的我，和 AI 小克拍了一部迷你剧。来看看？','2 weeks, 40 episodes. I’d never edited a film. Then my AI partner Xiaoke and I made a miniseries. Want a look?','film'],
  ['苏七镇奇缘','Suqi Town','走进小镇','Explore the town','8 个月。我把我们的爱情，做成了一座可以走进去的小镇。欢迎你来。','8 months. I turned our love story into a town you can walk through. Come on in.','town'],
- ['游戏房','Game room','玩落日飞车','Play Sunset Rally','7 天。我做的另一款赛车游戏，陪我开一局？','7 days. Another racing game I made. Want to take it for a spin?','race'],
+ ['游戏厅','Arcade','挑一盒游戏','Pick a game','7 天。我做的另一款赛车游戏，陪我开一局？','7 days. Another racing game I made. Want to take it for a spin?','race'],
  ['书房','Study','翻一翻书架','Browse the shelves','每一本书，都是我的一段回忆。','Each book holds a memory of mine.','studio'],
  ['工具间','Workshop','试试工具','Try the tools','顺手做的小工具，如有需要，随意取用呀。','A few tools I made along the way. Take whatever you need.','flask'],
  ['阿鱼的房间','Ayu’s room','上台阶，敲敲门。','Climb the steps and knock.','到阿鱼家了，进去坐坐。','You’ve made it to my home. Come in and sit awhile.','gate']
@@ -40,7 +40,8 @@
   $('.links [data-direct] span').textContent=t('写信','Write');
   $('.links [data-direct]').title=t('写信','Write');
   $('#leave').textContent=t('←　回到海里','←  Back to sea');
-  $('#plank span').innerHTML=t('赶时间？<small>看阿鱼简历</small>','In a hurry?<small>Ayu’s résumé</small>');
+  $('#plank span').textContent=t('认识阿鱼','Meet Ayu');
+  $('#plank').setAttribute('aria-label',t('认识阿鱼，打开阿鱼的名片','Meet Ayu, open her profile'));
  $('#motto').innerHTML=t('不想用 AI 写游戏的产品经理，<span>不是好学生。</span>','Make the world just a little better.');
  $('#drive span').textContent=t('提灯入海','EXPLORE');
  $('#descent').textContent=t('阿鱼住在海底。','Ayu lives on the seabed.');

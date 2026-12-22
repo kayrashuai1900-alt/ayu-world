@@ -67,7 +67,7 @@
         [t('苏七镇','Suqi'),t('苏七镇奇缘','Suqi Town'),
           t('8 个月做 2D 版，3 周做毛毡版。在苏七镇。','8 months for 2D, 3 weeks for felt. Visit Suqi Town.')],
         [t('飞车','Rally'),t('落日飞车','Sunset Rally'),
-          t('7 天做完，电脑和手机都能玩。在游戏房。','Made in 7 days for desktop and mobile. Visit the game room.')],
+          t('7 天做完，电脑和手机都能玩。在游戏厅。','Made in 7 days for desktop and mobile. Visit the arcade.')],
         [t('心理','Care'),t('高校心理服务系统','Campus mental health services'),
           t('心理健康项目里的产品，和三甲医院、大学合作。只讲思路，不放客户名和数据。','A mental health product built with a major hospital and a university. I can share the thinking behind it. Client names and data are private.')],
         [t('正念','Mind'),t('正念训练 App','Mindfulness training app'),
@@ -115,18 +115,17 @@
   function interior(host,api,kind) {
     const {t,en,reduced}=api;
     const world=div(host,'scene');
-    world.classList.add('cab-'+kind);
+    world.classList.add('cab-'+kind,'v5-cabinet');
     world.lang=en?'en':'zh-CN';
     const frame=div(world,'frame');
     const art=div(frame,'art');
-    const floor=div(world,'floor');
     const hint=kind==='study'?btn(world,'hint'):div(world,'hint');
     const dialog=el(world,'dialog','dialog');
     const action=btn(dialog,'close',t('合上　×','Close　×'),()=>dismiss());
     const paper=div(dialog,'paper');
     const signal = new AbortController();
     let homeText='', visitor=12, selected=null, active=null;
-    let step=0;
+    let step=0,view;
     function walk(target) {
       if (dialog.open) return;
       const b=world.getBoundingClientRect();
@@ -136,10 +135,12 @@
       const moving=Math.abs(x-visitor)>5 && !reduced;
       visitor=x;
       world.style.setProperty('--foot',x+'%');
-      const y=floor.offsetTop/world.clientHeight*100;
+      const floor=view?.point(.5,.942);
+      const y=floor?Math.min(96,Math.max(68,floor.y/world.clientHeight*100)):93;
+      const height=view?Math.max(38,view.height*.115):undefined;
       clearTimeout(step);
-      api.guest(x,y,moving?'walk':'stand');
-      if (moving) step=setTimeout(()=>api.guest(x,y,'stand'),520);
+      api.guest(x,y,moving?'walk':'stand',height);
+      if (moving) step=setTimeout(()=>api.guest(x,y,'stand',height),520);
     }
     function select(target) {
       selected?.classList.remove('is-on');
@@ -159,7 +160,10 @@
       node.setAttribute('aria-label',label);
       node.dataset.hint=desc||label;
       node.onpointerenter=e=>{if(e.pointerType==='mouse'&&!dialog.open)select(node)};
-      node.onfocus=()=>{if(!dialog.open)select(node)};
+      node.onfocus=()=>{if(!dialog.open){
+        if(node.matches(':focus-visible'))view?.reveal(node);
+        select(node);
+      }};
       node.onblur=()=>{if(!dialog.open&&selected===node)select(null)};
       node.onpointerleave=()=>{if (!dialog.open)select(null)};
       node.onclick=e=>{select(node);activate(node,e)};
@@ -196,17 +200,24 @@
       const b=world.getBoundingClientRect();
       if(!e.target.closest('button,dialog,a'))walk((e.clientX-b.left)*100/b.width);
     });
-    const size=new ResizeObserver(()=>walk(visitor));
-    size.observe(world);
+    const tall=kind==='study'?['study-phone-v5.webp',863,1823]:['workshop-phone-v5.webp',911,1727];
+    view=window.AyuView(world,frame,{
+      desktop:[kind+'.webp',1672,941],portrait:tall,x:.50,
+      move(camera) {
+        world.style.setProperty('--wall',`url('${new URL('assets/'+(camera.portrait?tall[0]:kind+'.webp'),document.baseURI).href}')`);
+        if (kind==='study' && world.dataset.pan==='true') world.classList.toggle('to-desk',camera.x>.55);
+        walk(visitor);
+      }
+    });
     function done() {
       dismiss();
       signal.abort();
       clearTimeout(step);
-      size.disconnect();
+      view.destroy();
       host.dismiss=null;
       world.remove();
     }
-    return {world,frame,art,walk,open,use,done,signal:signal.signal,dialog,select,dismiss,hint,
+    return {world,frame,art,walk,open,use,done,signal:signal.signal,dialog,select,dismiss,hint,view,
       say(text){homeText=text;hint.textContent=text}};
   }
 
@@ -266,83 +277,7 @@
   }
   // Illustrated keepsakes occupy photo mounts until the originals arrive.
   // The kitten has a real photograph, used without replacing its subject.
-  const keepsakes=[
-    // A camera at sunset, Chengdu.
-    `<circle cx="231" cy="69" r="45" fill="#ffa36c"/>
-    <path d="M-4 118L63 62 92 87 137 59 190 88 265 64 330 94V227H-4" fill="#3c8290"/>
-    <path d="M0 137L48 104 100 97 174 135 250 107 320 90V240H0" fill="#174e75"/>
-    <path d="M0 156Q79 136 167 157T320 151V240H0" fill="#143356"/>
-    <path d="M40 40q11 -5 17 0q4 -6 14 -9M116 25q7 -3 11 1q4 -5 12 -6" fill="none"/>
-    <g transform="translate(86 77) rotate(-5 70 60)" stroke="#0d2849" stroke-width="4">
-      <path d="M10 24Q-37 26 -29 76C-22 137 -2 117 44 127" fill="none" stroke="#ce6854" stroke-width="7"/>
-      <path d="M0 22H42L52 4 98 5 109 23 145 21 147 114 -2 112Z" fill="#ffdaa1"/>
-      <path d="M1 47H143V100L0 99Z" fill="#dd694a"/>
-      <path d="M7 22V12H29V22M114 31H130V40H113Z" fill="#b8d9cc"/>
-      <circle cx="74" cy="66" r="37" fill="#f5deaf"/><circle cx="74" cy="66" r="28" fill="#28647d"/>
-      <circle cx="74" cy="66" r="18" fill="#091f3d"/><circle cx="63" cy="55" r="8" fill="#ffebba" stroke="none"/>
-    </g>`,
-    // Under the arena lights.
-    `<path d="M0 84Q160 131 320 82V240H0" fill="#183c68"/>
-    <g fill="#ffe887" opacity=".34"><path d="M25 31L185 190 74 199Z"/><path d="M297 27L122 191 236 204Z"/></g>
-    <path d="M-25 78Q157 150 345 69M-25 104Q151 173 345 93" stroke="#ffde8e" stroke-dasharray="3 7 5 4" stroke-width="3" fill="none"/>
-    <path d="M0 183L320 153V240H0Z" fill="#114967"/>
-    <path d="M-13 219L280 170M160 230L320 179" stroke="#68afaa" stroke-width="2"/>
-    <g transform="rotate(-9 153 133)" stroke="#081e3d" stroke-width="4">
-      <path d="M86 118L193 123 246 99 214 147 95 160Z" fill="#efa253"/>
-      <path d="M85 122L106 161 206 171 207 131Z" fill="#e85347"/>
-      <path d="M121 121L128 83 178 78 182 123Z" fill="#3f858b"/>
-      <path d="M120 59L184 60 197 100 120 94Z" fill="#fc8758"/>
-      <path d="M174 71L239 49 242 62 178 84ZM135 56V34" fill="#ffd293"/>
-      <circle cx="136" cy="32" r="7" fill="#f76b54"/>
-      <circle cx="114" cy="166" r="23" fill="#265777"/><circle cx="114" cy="166" r="11" fill="#f2d094"/>
-      <circle cx="193" cy="175" r="23" fill="#265777"/><circle cx="193" cy="175" r="11" fill="#f2d094"/>
-    </g><path d="M140 75L161 76" stroke="#fff7b9" stroke-width="7"/>`,
-    null,
-    // A broadcasting tower, Japan.
-    `<circle cx="214" cy="104" r="66" fill="#f77352"/>
-    <path d="M0 169L0 95H22V124H36V105H56V133H102V102H119V166H145V137H168V166H214V122H224V104H247V88H271V133H295V109H320V231H0Z" fill="#2a6481"/>
-    <path d="M0 221V128H38V165H66V115H90V199H132V146H152V197H199V164H257V142H275V166H320V227Z" fill="#102950"/>
-    <path d="M0 148H35M147 167H121M47 183H96M249 198H310M198 178H252M296 125H307" stroke="#fab66a" stroke-dasharray="3 6 4 8" stroke-width="9"/>
-    <path d="M200 21L171 150 129 210 165 210Q202 122 236 210H267L219 150Z" fill="#e85741" stroke="#a84040" stroke-width="2"/>
-    <path d="M198 33V11M190 74H211M183 94L209 119H179L211 95M175 126L224 150H169L216 127M157 169H177M216 169H237" stroke="#fff2c7" stroke-width="4" fill="none"/>
-    <path d="M164 117H228L224 129H170ZM30 215H320V240H0Z" fill="#0a2245"/>
-    <path d="M174 121H222" stroke="#ffefb5" stroke-width="3.5" stroke-dasharray="3 4"/>
-    <path d="M175 48Q162 34 175 20M222 48Q237 33 220 20M163 58Q141 35 162 11M235 57Q256 32 233 9" stroke="#ffebc9" stroke-width="2" fill="none"/>`,
-    // Road through Iceland.
-    `<circle cx="213" cy="75" r="36" fill="#fff0a5"/>
-    <path d="M0 133L58 35 126 96 147 69 201 123 257 80 294 40 320 67V240H0" fill="#307590"/>
-    <path d="M34 78L58 35 102 76 72 64 69 71 55 52ZM257 80L294 40 320 67 299 56 287 64 291 54Z" fill="#e4e6c6"/>
-    <path d="M0 110L46 105 118 128 170 132 277 98 320 72V236H0" fill="#276782"/>
-    <path d="M0 124Q62 143 166 137T320 110V231H0Z" fill="#66a598"/>
-    <path d="M0 164L42 151 198 147 125 169 143 187 320 136V240H0" fill="#276878"/>
-    <path d="M87 236C326 166 62 158 170 132C89 151 298 178 276 230Z" fill="#102953"/>
-    <path d="M183 225L208 213M220 205L227 200M224 186L217 183M200 175L195 173M181 166L175 163M161 150L164 153" stroke="#ffecab" stroke-width="3"/>
-    <g transform="translate(184 165) rotate(10)"><path d="M-18 -4L-8 -16H9L19 -4 18 11H-19Z" fill="#ff724d" stroke="#10284b" stroke-width="3"/>
-    <path d="M-13 -5L-7 -12H7L12 -5Z" fill="#24436b"/><path d="M-16 4H-9M9 4H16" stroke="#ffe7a3" stroke-width="4"/></g>`,
-    // A record by the window.
-    `<path d="M15 0H123V189H15" fill="#ffb476"/><path d="M16 0L51 0 38 88 14 179ZM98 0L120 114 126 0" fill="#fd7250"/>
-    <circle cx="161" cy="120" r="91" fill="#0c2645"/>
-    <circle cx="161" cy="120" r="82" fill="none" stroke="#2e5879" stroke-width="2"/>
-    <circle cx="161" cy="120" r="74" fill="none" stroke="#3c7186" stroke-width="2"/>
-    <circle cx="161" cy="120" r="70" fill="none" stroke="#3c7186" stroke-width="2"/>
-    <circle cx="161" cy="120" r="55" fill="none" stroke="#3c7186" stroke-width="3"/>
-    <circle cx="161" cy="120" r="36" fill="#f16b4e"/>
-    <circle cx="161" cy="120" r="6" fill="#fff3bf"/>
-    <path d="M274 48L262 126 222 160" fill="none" stroke="#ffe4ac" stroke-width="8"/>
-    <circle cx="274" cy="48" r="16" fill="#79bdb2"/><path d="M231 143L240 156 215 175 205 163Z" fill="#ffbf6d"/>
-    <path d="M162 118L78 92 102 55ZM194 149L212 192 198 201Z" fill="#ddd8a1" opacity=".22"/>`,
-    // Two seats overlooking the harbour.
-    `<path d="M0 60Q66 43 106 89L164 61L253 88L320 64V167H0" fill="#37708a"/>
-    <circle cx="243" cy="59" r="33" fill="#ffda90"/>
-    <path d="M0 134V94H34V66H48V114H74V74H96V128H110V113H121V49L130 35 141 49V114H170V93H191V129H214V103H231V120H248V98H286V81H300V132Z" fill="#17416c"/>
-    <path d="M1 113H120M148 121H285M69 101H91M121 73H142M244 111H291" stroke="#ffe099" stroke-dasharray="3 6 4 6" stroke-width="4"/>
-    <path d="M0 130H320V217H0" fill="#4494a9"/>
-    <path d="M4 153L120 142M93 161H141M213 145H296M222 152H269M218 163H261M83 170H164M13 165H29" stroke="#f7d798" stroke-width="2"/>
-    <path d="M0 186Q158 164 320 193V230H0" fill="#113055"/>
-    <path d="M62 133H141V170H62ZM174 133H253V170H174ZM55 178L143 176V183H55ZM170 176L258 178V183H170Z" fill="#ef8050" stroke="#122954" stroke-width="3"/>
-    <path d="M68 167V199M136 167V199M182 167V201M249 167V199" stroke="#d45947" stroke-width="5"/>`
-  ];
-  function picture(parent,t,index) {
+  function picture(parent,t,index,title) {
     const mount=div(parent,'mount');
     if(index===2){
       const photo=el(mount,'img','figurine');
@@ -351,27 +286,23 @@
       photo.draggable=false;
       return;
     }
-    const dark=index===1||index===5;
-    mount.setAttribute('role','img');
-    mount.setAttribute('aria-label',t('手绘插图','Illustration'));
-    mount.innerHTML=`<svg viewBox="0 0 320 224" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">
-      <defs>
-        <linearGradient id="cab-dusk" x1="0" x2="0" y1="0" y2="1">
-          <stop stop-color="${dark?'#082045':'#629fa9'}"/><stop offset=".6" stop-color="${dark?'#465676':'#ffcf8c'}"/><stop offset="1" stop-color="#ee7c58"/>
-        </linearGradient>
-      </defs>
-      <path d="M0 0H320V224H0Z" fill="url(#cab-dusk)"/>
-      <path d="M-12 49L69 46 11 53ZM244 95L281 91 328 90 282 96ZM228 55L321 49 310 58Z" fill="#fff1c8" opacity=".4"/>
-      <path d="M43 16v6M40 19h6M277 60v8M273 64h8M165 35v5M163 37h4" stroke="#ffe6ae" stroke-width="1.6"/>
-      ${keepsakes[index]}
-    </svg>`;
+    const [first,...rest]=title.split(' · ');
+    mount.classList.add('cab-title-page');
+    el(mount,'span','folio-year',first);
+    if(rest.length)el(mount,'strong','folio-name',rest.join(' · '));
+    el(mount,'span','folio-rule').setAttribute('aria-hidden','true');
+    el(mount,'small','folio-pending',t('照片留位','Photo to be added'));
+  }
+  function parentPhotoCaption(front,t) {
+    el(front,'small','photo-credit',t('疆小猫 · 公仔实拍','Jiang Xiaomao · Original photograph'));
   }
   function memory(content,t,row,index) {
     const [,title,text,back]=row;
     const album=div(content,'album');
     const mount=back?btn(album,'postcard'):div(album,'postcard');
     const front=div(mount,'post-front');
-    picture(front,t,index);
+    picture(front,t,index,title);
+    if(index===2)parentPhotoCaption(front,t);
     if(back){
       el(front,'span','post-tab',t('封底  ↻','Flip  ↻'));
       const reverse=div(mount,'post-back',back);
@@ -394,17 +325,34 @@
       t('这几本，是我重新回到心理学时读的。','I read these when I came back to psychology.'),
       t('这几本，和工作没关系，是我。','These have nothing to do with work. They’re me.')
     ];
-    [entries.slice(0,3),entries.slice(3)].forEach((books,i)=>{
-      el(p,'h3','reading-label',labels[i]);
+    const selected=div(p,'reading-focus');
+    const title=el(selected,'h2','reading-title');
+    const line=el(selected,'p','reading-line');
+    selected.setAttribute('aria-live','polite');
+    const books=[];
+    function choose(n,animate){
+      index=n;
+      title.textContent=entries[n][1];
+      line.textContent=labels[n<3?0:1];
+      books.forEach((b,i)=>{
+        b.classList.toggle('current',i===n);
+        b.setAttribute('aria-pressed',String(i===n));
+      });
+      if(animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches)
+        selected.animate([{opacity:.35,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:260});
+    }
+    [entries.slice(0,3),entries.slice(3)].forEach((group,i)=>{
+      el(p,'h3','reading-label',i?t('小说','Fiction'):t('心理学','Psychology'));
       const tier=div(p,'reading-tier');
-      books.forEach(([,title],j)=>{
+      group.forEach(([,title],j)=>{
         const n=j+(i?3:0);
-        const book=div(tier,'reading-book',title);
+        const book=btn(tier,'reading-book',title,()=>choose(n,true));
         book.style.setProperty('--cover',colours[(n+5)%colours.length]);
-        if(index===n)book.classList.add('current');
+        books.push(book);
       });
     });
     el(p,'p','reading-foot',t('我在读，也推荐。','I’m reading these. I recommend them, too.'));
+    choose(index,false);
   }
   function volume(ctx,t,anchor,group,entries,index,album=false) {
     const p=ctx.open(anchor,album?'memory':'book',group);
@@ -461,6 +409,19 @@
     el(node,'span','tag',label);
     return node;
   }
+  function lamp(ctx,t) {
+    const light=div(ctx.art,'lamp-glow space-light');
+    light.classList.add('space-light');
+    light.setAttribute('aria-hidden','true');
+    let on=true;
+    const b=hotspot(ctx,ctx.art,'lamp',t('台灯','Desk lamp'),t('点亮台灯','Light the lamp'),()=>{
+      on=!on;
+      b.setAttribute('aria-pressed',String(on));
+      ctx.world.classList.toggle('lamp-off',!on);
+      ctx.say(on?t('台灯亮了。','The lamp is on.'):t('台灯熄了。','The lamp is off.'));
+    });
+    b.setAttribute('aria-pressed','true');
+  }
   rooms[4]=(host,api)=>{
     const {t}=api,ctx=interior(host,api,'study');
     const books=div(ctx.art,'books');
@@ -482,9 +443,10 @@
       shelf.setAttribute('role','group');
       shelf.setAttribute('aria-label',name);
       el(shelf,'span','label',name);
+      if(r===1)shelf.classList.add('cab-recommended');
       list.forEach(([short,title],i)=>{
         const b=btn(shelf,'book');
-        spine(b,short,[0,5,10][r]+i);
+        spine(b,r===1&&!api.en?title:short,[0,5,10][r]+i);
         ctx.use(b,name+' · '+title,'「 '+name+' 」　'+title,()=>{
           api.remember('study');
           if(r===1)reading(ctx,t,b,name,list,i);
@@ -501,6 +463,8 @@
       el(p,'h3','subheading',t('以后','Further ahead'));
       el(p,'p','body',studyPlan(t));
     }));
+    const sticky=desk.querySelector('.cab-memo');
+    el(sticky,'span','ink-note',t('在找什么','What’s next'));
     zones.push(hotspot(ctx,desk,'atlas',t('去过的地方','Places'),where(t),b=>mapPage(ctx.open(b,'atlas',b.dataset.hint),t)));
     zones.push(hotspot(ctx,desk,'work',t('现在与学术','Work & studies'),t('台灯下 · 现在在做的事和学术背景','By the lamp · Work and studies'),b=>{
       const p=ctx.open(b,'letter',b.dataset.hint);
@@ -508,29 +472,16 @@
         t('在一家新成立的心理健康公司做产品负责人。项目在和三甲医院合作，和大学联合做普测。','I lead product at a new mental health company. We work with a major hospital and run population-wide screening in partnership with a university.'));
       el(p,'h3','subheading',t('学术背景','Academic background'));
       el(p,'p','body',t('专业第一 · 985 重点 · GPA 3.8 · 现任职学校 QS 33。涉及隐私，想了解可以私聊。','First in my major · Project 985 university · GPA 3.8 · Current institution ranked 33rd by QS. I’m happy to share more in private.'));
-      el(p,'small','credit',t('产品原型 · 待补','Product prototypes · To come'));
+
     }));
-    const pan=btn(ctx.world,'pan','',()=>turn(!atDesk));
-    const narrow=matchMedia('(max-aspect-ratio: 11/10)');
-    let atDesk=false;
-    function turn(right) {
-      const single=narrow.matches;
-      atDesk=single&&right;
-      ctx.world.classList.toggle('to-desk',atDesk);
-      books.inert=atDesk;
-      desk.inert=single&&!atDesk;
-      pan.textContent=atDesk?t('←  回书架','←  Bookshelf'):t('去书桌与地图  →','Desk & map  →');
-      ctx.hint.disabled=atDesk;
-      ctx.hint.classList.toggle('by-desk',atDesk);
-      ctx.hint.removeAttribute('aria-label');
-      if(!atDesk)ctx.hint.setAttribute('aria-label',winter);
-      ctx.say(atDesk?
-        t('翻一翻桌上的纸，看看墙上的地图。','Look through the papers and the map on the wall.'):
-        winter);
-      ctx.walk(atDesk?68:15);
-    }
-    turn(false);
-    narrow.addEventListener('change',()=>turn(atDesk),{signal:ctx.signal});
+    lamp(ctx,t);
+    const pan=el(ctx.world,'nav','turn');
+    pan.classList.add('space-view-nav');
+    pan.setAttribute('aria-label',t('看向房间一侧','Look around'));
+    btn(pan,'',t('书架','Bookshelf'),()=>ctx.view.look(.25));
+    btn(pan,'',t('书桌与地图','Desk & map'),()=>ctx.view.look(.75));
+    ctx.say(winter);
+    ctx.walk(15);
     // Wheel and keyboard users browse spines without forcing a page open.
     let recent=0,pick=-1;
     function shift(dir) {
@@ -756,10 +707,11 @@
 
   // One frame at a time. Each tool has its own document, shortcuts and styles.
   // The child can request close or announce readiness, and nothing else.
-  function openTool(ctx,api,button,id,title) {
+  function openTool(ctx,api,button,tool,title) {
+    const {id,file,icon}=tool;
     const {t}=api;
     const paper=ctx.open(button,'workspace',title);
-    const url='assets/tools/'+id+'.html';
+    const url='assets/tools/'+file;
     const bar=div(paper,'toolbar');
     if(id==='stocks')el(bar,'small','disclaimer',t('不构成投资建议。','Not investment advice.'));
     const launch=el(bar,'a','launch',t('独立打开 ↗','New tab ↗'));
@@ -773,7 +725,7 @@
     const frame=document.createElement('iframe');
     frame.title=title;
     frame.referrerPolicy='no-referrer';
-    frame.setAttribute('sandbox','allow-scripts allow-downloads allow-modals'+(id==='stocks'?' allow-popups':''));
+    frame.setAttribute('sandbox','allow-scripts allow-downloads allow-modals'+(tool.popups?' allow-popups':''));
     // A failed frame can still fire 'load'. Wait for the tool's own ready event.
     const session=new AbortController();
     const slow=setTimeout(()=>{
@@ -794,7 +746,7 @@
         if(width>0&&height>0&&width<dock.clientWidth*.75&&height<dock.clientHeight*.75){
           const standalone=launch.cloneNode(true);
           standalone.className='cab-full-tool';
-          standalone.innerHTML=instrument(['jelly','cover','stocks'].indexOf(id));
+          standalone.innerHTML=Number.isInteger(icon)?instrument(icon):'';
           el(standalone,'span','',title+' ↗');
           standalone.onclick=()=>api.remember('tool');
           dock.replaceChildren(standalone);
@@ -807,6 +759,12 @@
         api.remember('tool');
       }
     },{signal:session.signal});
+    if(!tool.bridge){
+      frame.onload=()=>{
+        if(!frame.isConnected||!status.isConnected)return;
+        clearTimeout(slow);status.remove();frame.classList.add('is-ready');api.remember('tool');
+      };
+    }
     frame.src=url;
     dock.append(frame);
   }
@@ -848,21 +806,26 @@
   rooms[5]=(host,api)=>{
     const {t}=api,ctx=interior(host,api,'workshop');
     const tools=div(ctx.art,'tools');
-    const board=[
-      ['jelly',t('果冻 Logo 生成器','Jelly logo maker'),t('果冻 Logo','Jelly logo')],
-      ['cover',t('纯色封面生成器','Solid cover maker'),t('纯色封面','Solid cover')],
-      ['stocks',t('股票工具','Stock tool'),t('股票工具','Stocks')]
-    ];
+    const board=window.AyuSettings.tools;
     const caution=t('我每天在用的股票工具。游客版不用登录。不构成投资建议。','The stock tool I use every day. Guest access requires no sign-in. This is not investment advice.');
-    board.forEach(([id,title,short],i)=>{
+    tools.dataset.noPan='';
+    board.forEach(tool=>{
+      const {id,icon}=tool,title=t(...tool.title),short=t(...tool.label);
       const b=btn(tools,'tool');
       b.dataset.tool=id;
       b.setAttribute('aria-haspopup','dialog');
-      div(b,'instrument').innerHTML=instrument(i);
+      const image=div(b,'instrument');
+      if(tool.image){
+        const img=el(image,'img','tool-image');
+        img.src='assets/'+tool.image;img.alt='';
+      }else if(Number.isInteger(icon))image.innerHTML=instrument(icon);
+      else image.classList.add('cab-tool-label');
+      if(!tool.image&&!Number.isInteger(icon))el(image,'span','tool-name',short);
       el(b,'span','tag',title);
       el(b,'span','brief',short);
-      ctx.use(b,title,id==='stocks'?caution:title,()=>openTool(ctx,api,b,id,title));
+      ctx.use(b,title,id==='stocks'?caution:title,()=>openTool(ctx,api,b,tool,title));
     });
+    lamp(ctx,t);
     drawer(ctx,api);
     const stacks=scraps(t),picks=[0,0];
     [t('草稿','Drafts'),t('废稿','Scraps')].forEach((label,i)=>{

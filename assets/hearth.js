@@ -71,11 +71,22 @@
       [t('联系', 'Contact'), `<div class="hr-contacts">${contacts(t)}</div>`]
     ];
     const invitations = ['parting','idea','research'].map(id=>document.getElementById(id).title);
-    const d = openSheet(api, 'card', t('阿鱼 · 产品经理，2017 年起一直做产品', 'Ayu · Product manager since 2017'), `
-      <p class="hr-quote">${t('我把没人愿意碰的功能，做成人愿意靠近的东西。', 'I turn features nobody wants to touch into things people want to come closer to.')}</p>
-      <dl>${details.map(([title, text], i) => `<div${i===4||i===5?' class="hr-research"':''}><dt>${title}</dt><dd>${text}</dd></div>`).join('')}</dl>
+    const d = openSheet(api, 'card', t('阿鱼','Ayu'), `
+      <div class="hr-id">
+        <div class="hr-id-portrait"><img src="assets/welcome.webp" alt="${t('阿鱼的形象','Ayu’s character')}"></div>
+        <div>
+          <span class="hr-id-role">${t('产品经理 · 2017 年至今','Product manager · since 2017')}</span>
+          <p class="hr-quote">${t('我把没人愿意碰的功能，做成人愿意靠近的东西。', 'I turn features nobody wants to touch into things people want to come closer to.')}</p>
+          <small>${t('在香港做心理健康创业。','Building a mental health startup in Hong Kong.')}</small>
+        </div>
+      </div>
+      <div class="hr-evidence">
+        <div><strong>2 <small>${t('周','weeks')}</small></strong><span>${t('40 集 AI 短片','40 AI shorts')}</span></div>
+        <div><strong>8 <small>${t('个月','months')}</small></strong><span>${t('苏七镇','Suqi Town')}</span></div>
+        <div><strong>7 <small>${t('天','days')}</small></strong><span>${t('落日飞车','Sunset Rally')}</span></div>
+      </div>
+      <dl>${details.filter((_,i)=>i!==1).map(([title, text], i) => `<div${i===3||i===4?' class="hr-research"':''}><dt>${title}</dt><dd>${text}</dd></div>`).join('')}</dl>
       <div class="hr-invitations">${invitations.map((line, i) => `<button type="button" data-letter="${i}">${line} <span aria-hidden="true">↗</span></button>`).join('')}</div>`);
-    d.querySelector('h2').prepend(api.figure('stand'));
     d.querySelectorAll('[data-letter]').forEach((b,i) => {
       b.onclick=() => window.ayuLetter(api,i);
     });
@@ -244,7 +255,7 @@
     return d;
   };
 
-  // Coordinates are in the illustration's native 1672 x 941 space.
+  // The new painting uses the same 1672 × 941 coordinate space.
   const W = 1672, H = 941;
   const px = x => (100*x/W) + '%';
   const py = y => (100*y/H) + '%';
@@ -252,14 +263,10 @@
   const rooms = window.AyuRooms ||= {};
   rooms[6] = function hearth(host, api) {
     const {t, reduced} = api;
-    const room = add(host, 'section', 'hr-house');
+    const room = add(host, 'section', 'hr-house v5-hearth');
     room.setAttribute('aria-label', t('阿鱼的房间', 'Ayu’s room'));
     const scene = add(room, 'div', 'hr-scene');
     const art = add(scene, 'div', 'hr-art');
-    const bg = add(art, 'img', 'hr-room');
-    bg.src = 'assets/room.webp';
-    bg.alt = t('月光照进屋里，窗边的椅子上搭着一条毯子。', 'Moonlight streams into the room. A blanket hangs over a chair by the window.');
-    bg.draggable = false;
     const weather = add(art, 'div', 'hr-weather');
     weather.setAttribute('aria-hidden','true');
     for(let i=0;i<18;i++) {
@@ -268,68 +275,61 @@
     }
     const screen = add(art, 'div', 'hr-glass');
     screen.setAttribute('aria-hidden','true');
-    const light = add(art, 'div', 'hr-beam');
-    light.setAttribute('aria-hidden', 'true');
+    for (const [kind,rect] of [['desk',[3,28,19,39]],['wall',[17,15,18,29]],['floor',[85,18,19,52]]]) {
+      const light=add(art,'div','space-light hr-glow hr-glow-'+kind);
+      Object.assign(light.style,{left:rect[0]+'%',top:rect[1]+'%',width:rect[2]+'%',height:rect[3]+'%'});
+      light.setAttribute('aria-hidden','true');
+    }
     const subtitle = add(room, 'p', 'hr-caption');
     subtitle.setAttribute('role','status');
     const actions = add(room, 'div', 'hr-actions');
-    const letter = add(actions, 'button', 'hr-write');
-    letter.innerHTML = `<svg width="26" height="19" viewBox="0 0 26 19" aria-hidden="true"><path d="M1 2L24.5 1.25 25 16.5 1.4 17ZM2 3Q7 7 13 10L24 2.5M1.8 16L10 9M24 16L15 9" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"/></svg>${t('给阿鱼写信', 'Write to Ayu')}`;
+    const letter = add(actions, 'button', 'hr-write',t('✉  给阿鱼写信', '✉  Write to Ayu'));
     letter.onclick = () => { quiet(); window.ayuLetter(api); };
     add(actions, 'button', 'hr-rise', t('回海面 ↑', 'Surface ↑')).onclick = () => api.surface();
 
-    let resetCaption, lockedUntil=0, raf, last = 0, time = 0, phase = -.47, dash = 0, pause = 1.1, stretchUntil=0;
-    let catState = 'sleep', changeAt = 7.2, lamp = true, season = 0, fed = false;
-    function say(text, delay=6000) {
-      clearTimeout(resetCaption);
-      subtitle.textContent=text;
-      if(delay) resetCaption=setTimeout(()=>{ subtitle.textContent=''; },delay);
-    }
-    const nav = add(room,'nav','hr-pan');
-    nav.setAttribute('aria-label', t('看向房间一角', 'Look around'));
-    const views = [t('书桌', 'Desk'),t('客厅', 'Lounge'),t('窗边', 'Window')].map((v, i) => {
-      const b = add(nav, 'button', '', v);
-      b.onclick = () => { quiet(); say(''); look(i); };
+    const dialogue = add(room, 'div', 'hr-dialogue');
+    dialogue.hidden=true;
+    const badge=add(dialogue,'div','hr-speaker');
+    badge.append(api.figure('welcome'));
+    add(badge,'strong','',t('阿鱼','Ayu'));
+    const speech = add(dialogue, 'button', 'hr-speech');
+    const line = add(speech, 'span', '');
+    line.setAttribute('aria-live','polite');
+    const answers = add(dialogue, 'div', 'hr-answers');
+    answers.setAttribute('role','group');
+
+    let resetCaption, conversation, welcomeTimer, raf, last=0, time=0, phase=-.47, dash=0, pause=1.1, stretchUntil=0, lockedUntil=0;
+    let catState='sleep',changeAt=7.2,lamp=true,deskLamp=true,season=0,fed=false,research=false;
+    let scale=1,sceneReady=false,choiceOrigin=null,mode='idle',guestPosition=[738,812];
+    const nav=add(room,'nav','space-view-nav hr-pan');
+    nav.setAttribute('aria-label',t('转身看看','Look around'));
+    const stops=[
+      [t('书桌','Desk'),.119],[t('电视','TV'),.345],[t('书架','Books'),.61],[t('窗边','Window'),.88]
+    ];
+    const views=stops.map(([label,x])=>{
+      const b=add(nav,'button','',label);
+      b.onclick=()=>{quiet();say('');camera.look(x);guestPosition=[W*x,812];placeVisitor(camera);};
       return b;
     });
-    let zone = 1, scale = 1, left = 0, width = 0, top = 0, pan = false;
-    function look(n) {
-      zone = limit(n,0,2);
-      views.forEach((b,i) => b.setAttribute('aria-pressed', String(i === zone)));
-      left = (scene.clientWidth - width)*(pan ? zone*.5 : .5);
-      art.style.left = left + 'px';
-      scene.style.setProperty('--hr-x',(left+936*scale)+'px');
-      scene.style.setProperty('--hr-y',(top+515*scale)+'px');
-      const [x,y]=pan ? [[599,617],[694,623],[1088,617]][zone] : [694,623];
-      api.guest(100*(left+x*scale)/host.clientWidth,100*(scene.offsetTop+top+y*scale)/host.clientHeight, 'stand', Math.max(26,119*scale));
+    function placeVisitor(view) {
+      if(!view.width)return;
+      let [x,y]=guestPosition;
+      const p=view.point(x/W,y/H);
+      const safe=limit(p.x,room.clientWidth*.15,room.clientWidth*.85);
+      api.guest(100*safe/room.clientWidth,100*limit(p.y,0,room.clientHeight*.91)/room.clientHeight,
+        'stand', Math.max(38,115*view.scale));
     }
-    const layout = () => {
-      const w=scene.clientWidth, h=scene.clientHeight;
-      if (!w || !h) return;
-      pan = h/w > .85;
-      nav.hidden = !pan;
-      width = Math.min(pan ? w*1.95 : w, h*W/H);
-      scale = width/W;
-      top = (h - H*scale) * .5;
-      art.style.width = width+'px';
-      art.style.top = top+'px';
-      look(zone);
-      if(reduced && sceneReady)paint();
-    };
-    let sceneReady=false;
-    const resize = new ResizeObserver(layout);
-    resize.observe(scene);
-    layout();
-    let touch;
-    scene.addEventListener('touchstart', e => {touch=e.touches[0];}, {passive:true});
-    scene.addEventListener('touchend', e => {
-      const end = e.changedTouches[0];
-      if (pan && touch && Math.abs(end.clientX-touch.clientX)>36 && Math.abs(end.clientY-touch.clientY)<55) {
-        quiet(); say(''); look(zone+Math.sign(touch.clientX-end.clientX));
+    const camera=window.AyuView(scene,art,{
+      desktop:['home-v5.webp',W,H],x:.49,
+      move(view){
+        scale=view.scale;
+        nav.hidden=view.width<scene.clientWidth*1.045;
+        const closest=stops.reduce((best,item,i)=>Math.abs(item[1]-view.x)<Math.abs(stops[best][1]-view.x)?i:best,0);
+        views.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===closest)));
+        placeVisitor(view);
+        if(sceneReady)paint();
       }
-      touch=null;
-    }, {passive:true});
-
+    });
     const seasons = [
       t('春天。窗外飘过几片花瓣。', 'Spring. Petals drift past the window.'),
       t('夏天。海面上落满了光斑。', 'Summer. Flecks of light dance on the sea.'),
@@ -337,84 +337,77 @@
       t('冬天。外面开始下雪了。', 'Winter. It’s starting to snow.')
     ];
     weather.dataset.season='0';
-    const pin = (id, title, caption, x,y,w,h, use, kind='pin') => {
-      const b = add(art, 'button', 'hr-thing hr-'+kind);
+    function say(text,delay=4200){
+      clearTimeout(resetCaption);
+      subtitle.textContent=text;
+      if(delay)resetCaption=setTimeout(()=>subtitle.textContent='',delay);
+    }
+    function pin(id,title,caption,x,y,w,h,use,kind='pin') {
+      const b=add(art,'button','hr-thing hr-'+kind);
       b.dataset.item=id;
       b.setAttribute('aria-label',title);
       Object.assign(b.style,{left:px(x),top:py(y),width:px(w),height:py(h)});
-      b.style.setProperty('--hr-seed', (x%13*-.38)+'s');
+      b.style.setProperty('--cue-delay', (x%13*-.31)+'s');
       add(b,'span','hr-tag',title);
-      const lookAt = () => {
-        if(id==='ayu'||research)return;
-        if(!speech.hidden){
-          // Examine a keepsake without interrupting an answer or losing the choices.
-          if(kind!=='pin'||answers.hidden)return;
-          room.classList.add('hr-looking');
-        }
-        say(typeof caption === 'function' ? caption() : caption, 0);
-        if(kind==='pin'){
-          art.style.setProperty('--focus-x',px(x));
-          art.style.setProperty('--focus-y',py(y));
-          art.classList.add('hr-lit');
-        }
+      if(kind==='pin'){
+        b.classList.add('space-cue');
+        add(b,'span','cue-glint').setAttribute('aria-hidden','true');
+      }
+      const examine=()=>{
+        if(mode!=='idle'||research||performance.now()<lockedUntil)return;
+        say(caption,0);
       };
-      const forget = () => {
-        art.classList.remove('hr-lit');
-        room.classList.remove('hr-looking');
-        if(research||!speech.hidden||performance.now()<lockedUntil)return;
-        clearTimeout(resetCaption);
-        resetCaption=setTimeout(()=>say('',0),2500);
-      };
-      b.onpointerenter = e => { if (e.pointerType==='mouse' && performance.now()>lockedUntil) lookAt(); };
-      b.onpointerleave = e => { if (e.pointerType==='mouse') forget(); };
-      b.onfocus = () => {
-        if (!b.matches(':focus-visible')) return;
-        if (pan) {
-          scene.scrollLeft=0;
-          const where = parseFloat(b.style.left);
-          if(where<30 || where>70 || left+where*width/100 < 26 || left+where*width/100 > scene.clientWidth-26){
-            if(!research||id!=='desk')quiet();
-            look(where<30?0:where>70?2:1);
-          }
-        }
-        lookAt();
-      };
-      b.onblur=forget;
-      b.onclick=() => {
-        window.seaMusic?.note?.(id.length%6);
-        const showResearch=research;
+      b.onpointerenter=e=>{if(e.pointerType==='mouse')examine();};
+      b.onpointerleave=e=>{if(e.pointerType==='mouse'&&mode==='idle')say(caption,1200);};
+      b.onfocus=()=>{if(b.matches(':focus-visible'))examine();};
+      b.onblur=()=>{if(mode==='idle')say('',0);};
+      b.onclick=()=>{
+        const wasResearch=research;
         quiet();
-        art.classList.remove('hr-lit');
-        say('');
-        use(showResearch);
+        say('',0);
+        window.seaMusic?.note?.(id.length%6);
+        use(wasResearch,b);
       };
       return b;
-    };
-    pin('tv', t('电视', 'Television'), t('电视里放着阿鱼和小克的 40 集短片。', 'Watch the 40 Ayu and Xiaoke shorts.'),391,344,176,147, () => api.revisit(1));
-    pin('vinyl', t('唱片机', 'Turntable'), t('阿鱼常听的十首歌。', 'Ten songs on Ayu’s playlist.'),554,339,152,110, () => playlist(api));
-    pin('ship', t('小帆船', 'Sailboat'), t('坐上这只小船，回到苏七镇。', 'Sail back to Suqi Town.'),807,101,129,90, () => api.revisit(2));
-    pin('books', t('书架', 'Bookshelf'), t('回书房，翻一翻书架上的经历、作品和在读的书。', 'Revisit the study for stories, work and books.'),818,263,258,230, () => api.revisit(4));
-    pin('window', t('窗', 'Window'), t('点一下窗，换一个季节。', 'Touch the window to change the season.'),1294,191,245,240, () => {
-      season = (season+1)%seasons.length;
-      weather.dataset.season=season;
-      say(seasons[season]);
+    }
+    function local(id,title,caption,rect,use){return pin(id,t(...title),t(...caption),...rect,use);}
+    function passage(id,title,caption,rect,target,prompt) {
+      return local(id,title,caption,rect,(_,button)=>askTravel(target,t(...prompt),button));
+    }
+    passage('tv',['电视','Television'],['阿鱼和小克的 40 集短片。','40 shorts by Ayu and Xiaoke.'],
+      [562,375,205,152],1,['这是我和小克一起拍的迷你剧，要去放映厅看看吗？','Xiaoke and I made these shorts together. Visit the cinema?']);
+    local('vinyl',['唱片机','Turntable'],['阿鱼常听的十首歌。','Ten songs on Ayu’s playlist.'],[747,425,148,84],()=>playlist(api));
+    passage('ship',['小帆船','Sailboat'],['坐上这只小船，回到苏七镇。','Sail back to Suqi Town.'],
+      [1006,349,111,82],2,['要不要一起回苏七镇看看？','Shall we go back to Suqi Town?']);
+    passage('books',['书架','Bookshelf'],['回书房，翻一翻书架。','Visit the study and look through the shelves.'],
+      [995,434,334,231],4,['想翻翻我的书和那些回忆吗？','Want to have a look through my books and memories?']);
+    local('window',['四季的窗','Window'],['点一下窗，换一个季节。','Touch the window to change the season.'],[1424,280,237,250],()=>{
+      season=(season+1)%seasons.length;weather.dataset.season=season;say(seasons[season]);
     });
-    pin('chair', t('窗边的椅子', 'Window seat'), t('窗边的椅子空着。', 'The seat by the window is free.'),1093,389,139,148, () => say(seasons[season]));
-    const lampButton = pin('lamp', t('落地灯','Floor lamp'), t('开关落地灯。', 'Switch the lamp on or off.'),1530,377,130,160, () => {
-      lamp=!lamp;
-      lampButton.setAttribute('aria-pressed',String(lamp));
-      room.classList.toggle('hr-night',!lamp);
+    local('chair',['椅子','Chair'],['坐一会儿吧。','Have a seat.'],[173,552,160,193],()=>{
+      guestPosition=[221,700];placeVisitor(camera);say(t('坐一会儿吧。','Make yourself at home.'));
+    });
+    const lampButton=local('lamp',['落地灯','Floor lamp'],['开关落地灯。','Switch the floor lamp on or off.'],[1604,424,110,236],()=>{
+      lamp=!lamp;lampButton.setAttribute('aria-pressed',String(lamp));room.classList.toggle('hr-night',!lamp);
       say(lamp?t('灯开了。','The light is on.'):t('灯关了。还看得见窗外的月亮。','The light is off. The moon is still there.'));
     });
     lampButton.setAttribute('aria-pressed','true');
-    pin('sofa', t('沙发','Sofa'), t('坐下，再玩一局落日飞车。','Settle in for another round of Sunset Rally.'),1348,545,259,223, () => api.revisit(3));
-    pin('mail', t('信箱','Mailbox'), t('写一封信，留给阿鱼。','Leave a letter for Ayu.'),257,608,94,139, () => window.ayuLetter(api));
-    const desk = pin('desk', t('书桌','Desk'), t('桌上有一页阿鱼的名片。','Ayu’s card is on the desk.'),355,708,158,140, highlight => window.ayuCard(api,highlight));
-    pin('map',t('地图','Map'),t('书桌旁的地图，记着阿鱼去过的地方。','The map by the desk shows the places Ayu has visited.'),989,218,78,67,()=>api.revisit(4));
-    pin('compass', t('指南针','Compass'), t('跟着指针，回到工具间。','Follow the needle back to the workshop.'),492,704,109,114, () => api.revisit(5));
-    pin('nest',t('猫窝','Cat basket'),t('求求的窝。','Qiuqiu’s basket.'),1210,751,180,122,() => {
-      fed=!fed;
-      say(fed?t('你给求求添了水和猫粮。','You gave Qiuqiu fresh food and water.'):t('猫粮碗已经满了。','The bowl is full.'));
+    const deskLight=local('desk-lamp',['台灯','Desk lamp'],['点亮书桌上的灯。','Light the desk.'],[173,333,93,116],()=>{
+      deskLamp=!deskLamp;deskLight.setAttribute('aria-pressed',String(deskLamp));
+      room.classList.toggle('desk-lamp-off',!deskLamp);
+      say(deskLamp?t('台灯亮了。','The desk lamp is on.'):t('台灯熄了。','The desk lamp is off.'));
+    });
+    deskLight.setAttribute('aria-pressed','true');
+    passage('sofa',['沙发','Sofa'],['坐下，再玩一局落日飞车。','Settle in for another round of Sunset Rally.'],
+      [1425,557,334,213],3,['想去游戏厅一起玩一局吗？','Want to play a game together in the arcade?']);
+    local('mail',['信箱','Mailbox'],['写一封信，留给阿鱼。','Leave a letter for Ayu.'],[170,403,76,100],()=>window.ayuLetter(api));
+    local('desk',['书桌上的名片','Profile on the desk'],['桌上有一页阿鱼的名片。','Ayu’s card is on the desk.'],[241,446,121,74],highlight=>window.ayuCard(api,highlight));
+    passage('map',['地图','Map'],['地图记着阿鱼去过的地方。','The map shows the places Ayu has visited.'],[257,297,127,119],4,
+      ['地图上还有一些回忆，要去书房看看吗？','There are more memories on the study map. Want to see them?']);
+    passage('compass',['指南针','Compass'],['跟着指针，回到工具间。','Follow the needle back to the workshop.'],[314,432,68,66],5,
+      ['想看看我最近做的小工具吗？','Want to see the little tools I made?']);
+    local('nest',['猫窝','Cat basket'],['求求的窝。','Qiuqiu’s basket.'],[1443,687,189,107],()=>{
+      fed=!fed;say(fed?t('你给求求添了水和猫粮。','You gave Qiuqiu fresh food and water.'):t('猫粮碗已经满了。','The bowl is full.'));
     });
     const greetings = {
       film:t('你看过放映厅啦？感觉怎么样？','You saw the films! What did you think?'),
@@ -438,73 +431,90 @@
       [t('就是路过','Just passing through'),
        t('随便坐。喜多不咬人，就是见了鱼就追。','Make yourself at home. Xiduo doesn’t bite. He just can’t resist chasing fish.')]
     ];
-    const speech = add(scene,'button','hr-speech');
-    const line = add(speech,'span','');
-    line.setAttribute('aria-live','polite');
-    const answers = add(room,'div','hr-answers');
-    answers.setAttribute('role','group');
-    answers.setAttribute('aria-label',welcome[2]);
-    const owner = pin('ayu',t('阿鱼','Ayu'),welcome[0],936,603,105,138, () => greet(2), 'actor');
+    const owner=pin('ayu',t('阿鱼','Ayu'),welcome[0],866,625,148,217,()=>greet(0),'actor');
     owner.append(api.figure('stand'),api.figure('welcome'));
-    let conversation, research=false;
-    function quiet(){
+    function quiet() {
+      clearTimeout(welcomeTimer);
       clearTimeout(conversation);
-      speech.hidden=true;
-      answers.hidden=true;
-      room.classList.remove('hr-waving','hr-asking','hr-teacher','hr-looking');
+      dialogue.hidden=true;
+      answers.replaceChildren();
+      speech.disabled=false;
+      speech.classList.remove('hr-next');
+      room.classList.remove('hr-waving','hr-teacher','hr-asking','hr-deciding');
+      choiceOrigin?.classList.remove('hr-selected');
+      choiceOrigin=null;
+      host.dismiss=null;
       research=false;
+      mode='idle';
     }
-    function speak(text,next,delay){
+    function show(text,next,delay) {
       clearTimeout(conversation);
       clearTimeout(resetCaption);
       subtitle.textContent='';
-      speech.hidden=false;
+      dialogue.hidden=false;
+      answers.replaceChildren();
+      speech.disabled=!next;
       speech.classList.toggle('hr-next',!!next);
-      speech.onclick=next || quiet;
+      speech.onclick=next||null;
       line.textContent=text;
       if(delay)conversation=setTimeout(next||quiet,delay);
+      host.dismiss=quiet;
     }
-    function greet(step){
-      const keyboard=speech.matches(':focus-visible')||owner.matches(':focus-visible');
+    function choose(label,action) {
+      const b=add(answers,'button','',label);
+      b.onclick=action;
+      return b;
+    }
+    function greet(step) {
       quiet();
-      if(pan && zone!==1)look(1);
+      mode='greet';
       room.classList.toggle('hr-waving',step===0);
-      if(step===2){
-        room.classList.add('hr-asking');
-        answers.hidden=false;
-        speak(welcome[step],null);
-        if(keyboard)answers.firstElementChild.focus({preventScroll:true});
-      }else{
-        speak(welcome[step],()=>greet(step+1),step===0?3400:3800);
-        if(keyboard)speech.focus({preventScroll:true});
+      if(step<2){
+        show(welcome[step],()=>greet(step+1),step===0?3800:4400);
+        return;
       }
+      room.classList.add('hr-asking');
+      show(welcome[step]);
+      answers.setAttribute('aria-label',welcome[step]);
+      replies.forEach(([label],index)=>choose(label,()=>answer(index)));
     }
-    function answer(index,keyboard){
+    function answer(index) {
       quiet();
       window.seaMusic?.note?.(index+1);
       const response=replies[index][1];
       if(index===2){
         research=true;
-        look(0);
+        camera.look(.12);
         room.classList.add('hr-teacher');
         say(response,10000);
-        if(keyboard)desk.focus({preventScroll:true});
         return;
       }
-      if(index===3){speak(response,null,5100);if(keyboard)owner.focus({preventScroll:true});return;}
-      const write=()=>{
-        quiet();
-        owner.focus({preventScroll:true});
-        window.ayuLetter(api,index);
-      };
-      speak(response,write,index===0?2400:2800);
-      if(keyboard)speech.focus({preventScroll:true});
+      mode='reply';
+      if(index===3){show(response,null,5000);return;}
+      const write=()=>{quiet();window.ayuLetter(api,index);};
+      show(response,write,3000);
     }
-    replies.forEach(([label],index)=>{
-      const b=add(answers,'button','',label);
-      b.onclick=e=>answer(index,e.detail===0);
-    });
-    greet(0);
+    function askTravel(index,text,button) {
+      mode='travel';
+      choiceOrigin=button;
+      button.classList.add('hr-selected');
+      room.classList.add('hr-deciding');
+      show(text);
+      answers.setAttribute('aria-label',text);
+      const yes=choose(t('好呀，去看看 →','Let’s go →'),()=>{
+        const origin=choiceOrigin;
+        const box=origin.getBoundingClientRect();
+        quiet();
+        api.guest(100*(box.left+box.width/2)/room.clientWidth,85,'walk',Math.max(40,105*scale));
+        api.revisit(index);
+      });
+      choose(t('先坐会儿','Stay a while'),()=>{
+        const origin=choiceOrigin;quiet();origin?.focus({preventScroll:true});
+      });
+      host.dismiss=()=>{quiet();button.focus({preventScroll:true});};
+      if(button.matches(':focus-visible'))yes.focus({preventScroll:true});
+    }
+    welcomeTimer=setTimeout(()=>greet(0),reduced?0:780);
     const actor = (b,x,y,states) => {
       const body=states[0]==='fish'?b:add(b,'span','hr-pose');
       const images = states.map(state => {
@@ -526,14 +536,14 @@
     };
     const dog = actor(pin('dog',t('喜多','Xiduo'),
       t('喜多，柯基。2020 年在深圳来到阿鱼家。','Xiduo, a corgi, joined Ayu in Shenzhen in 2020.'),
-      618,672,137,95,() => {
+      627,772,148,105,() => {
         pause=time+2.4;
         say(t('你揉了揉喜多的头。它坐了一会儿，眼睛还盯着鱼。','You pat Xiduo’s head. The corgi sits still, eyes on the fish.'));
         if (reduced) paint();
-      },'actor'),618,672,['dog','run','run2']);
+      },'actor'),627,772,['dog','run','run2']);
     const cat = actor(pin('cat',t('求求','Qiuqiu'),
       t('求求，银虎斑美短。2016 年从成都抱回来，后来成了疆小猫的原型。','Qiuqiu, a silver tabby from Chengdu, joined Ayu in 2016 and inspired Jiang Xiaomao.'),
-      1212,735,125,81,() => {
+      1442,682,136,87,() => {
         if(catState!=='chase') {
           wake();
           say(t('求求醒了，伸了个懒腰，跳下来一起追鱼。','Qiuqiu stretches, jumps down and joins the chase.'));
@@ -542,19 +552,19 @@
           say(t('你摸了摸求求。它踱回窝里接着睡。','You stroke Qiuqiu. Back to the basket for a nap.'));
         }
         if(reduced) {
-          cat.x=catState==='chase'?803:1212;
-          cat.y=catState==='chase'?742:735;
+          cat.x=catState==='chase'?803:1442;
+          cat.y=catState==='chase'?786:682;
           if(catState==='home')catState='sleep';
           paint();
         }
-      },'actor'),1212,735,['sleep','cat','chase']);
+      },'actor'),1442,682,['sleep','cat','chase']);
     const fish = actor(pin('fish',t('红鱼','Red fish'),t('带你下来的红鱼也跟进了屋。','The fish that carried you here has followed you inside.'),
-      692,423,171,81,() => {
+      650,538,154,78,() => {
         dash=time+2.1;
         say(t('红鱼一甩尾巴窜了出去，喜多追得更起劲了。','The fish darts away. Xiduo gives chase.'));
         if(reduced){fish.x=fish.x>746?633:880;fish.dir*=-1;paint();}
-      },'fish'),692,423,['fish']);
-    fish.level=281;
+      },'fish'),650,538,['fish']);
+    fish.level=470;
     fish.y=fish.level+42*Math.sin(2*phase+.17);
     const fins = add(fish.b,'canvas','');
     fins.width=390;
@@ -567,7 +577,7 @@
       if(!brush || !image.naturalWidth || time-painted<.013) return;
       painted=time;
       image.hidden=true;
-      const dx=260*Math.cos(phase), dy=84*Math.cos(2*phase+.17);
+      const dx=305*Math.cos(phase), dy=84*Math.cos(2*phase+.17);
       const turn=Math.atan2(-dy,-dx);
       fins.style.transform='rotate('+turn+'rad)';
       const n=30, w=image.naturalWidth/n, side=dx>0?-1:1;
@@ -609,18 +619,18 @@
       time+=dt;
       if(fish.hold<=time) {
         phase+=dt*(dash>time?2.25:.79);
-        fish.x=834+260*Math.sin(phase);
-        const altitude=speech.hidden?408:281;
+        fish.x=835+305*Math.sin(phase);
+        const altitude=dialogue.hidden?525:470;
         fish.level+=(altitude-fish.level)*(1-Math.exp(-dt*3));
         fish.y=fish.level+42*Math.sin(2*phase+.17)+9*Math.sin(2.4*time);
         if(Math.abs(Math.cos(phase))>.04)fish.dir=Math.cos(phase)<0?1:-1;
       }
-      const ground=719+19*Math.sin(2*phase+.17);
-      follow(dog,Math.max(610,fish.x-33),ground,dash>time?374:230,dt,time<pause);
+      const ground=772+19*Math.sin(2*phase+.17);
+      follow(dog,Math.max(475,fish.x-33),ground,dash>time?374:230,dt,time<pause);
       if(catState==='sleep' && time>changeAt) wake();
       if(catState==='chase' && time>changeAt)catState='home';
       const chase=catState==='chase';
-      const distance=follow(cat,chase?fish.x+38:1212,chase?ground+76:735,chase?226:178,dt,catState==='sleep'||time<stretchUntil);
+      const distance=follow(cat,chase?fish.x+38:1442,chase?ground+13:682,chase?226:178,dt,catState==='sleep'||time<stretchUntil);
       if(catState==='home' && distance<2 && Math.hypot(cat.vx,cat.vy)<8){
         catState='sleep';
         changeAt=time+12;
@@ -660,20 +670,31 @@
       swim();
     }
     function animate(now) {
-      if(!document.querySelector('dialog[open]')) {
+      if(!document.querySelector('dialog[open]') && !document.hidden) {
         update(Math.min((now-(last||now))/1000,.06));
         paint();
       }
       last=now;
       raf=requestAnimationFrame(animate);
     }
+    scene.addEventListener('click',event=>{
+      if(event.target.closest('button')||mode!=='idle')return;
+      const rect=art.getBoundingClientRect();
+      const x=(event.clientX-rect.left)/rect.width,y=(event.clientY-rect.top)/rect.height;
+      if(y>.69&&y<.96&&x>.23&&x<.79){
+        guestPosition=[x*W,y*H];
+        placeVisitor(camera);
+      }
+    });
     sceneReady=true;paint();
     if(!reduced)raf=requestAnimationFrame(animate);
     return () => {
+      clearTimeout(welcomeTimer);
       clearTimeout(resetCaption);
       clearTimeout(conversation);
       cancelAnimationFrame(raf);
-      resize.disconnect();
+      camera.destroy();
+      host.dismiss=null;
       document.querySelector('dialog.hr-paper[open]')?.close();
       room.remove();
     };

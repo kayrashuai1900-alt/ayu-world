@@ -23,7 +23,14 @@ for(let i=1;i<=count;i++){
  nameButton.dataset.enter=i;nameButton.className='entry';nameButton.textContent=s.name;
  ch.querySelector('h2').append(nameButton);
  const land=document.createElement('div'),b=ch.querySelector('.flask'),info=ch.querySelector('.copy');
- land.className='landmark';land.append(window.AyuReef(i),b);ch.prepend(land);
+ land.className='landmark';
+ // The island itself is a generous hit area; the original bottle stays the keyboard entry.
+ const approach=document.createElement('button');
+ approach.className='land-approach';
+ approach.dataset.enter=i;
+ approach.tabIndex=-1;
+ approach.setAttribute('aria-hidden','true');
+ land.append(window.AyuReef(i),approach,b);ch.prepend(land);
  lands[i]={land,b,info,x:0,y:0,span:0};
  // Keep the description available to screen readers and on pointer pause.
  b.setAttribute('aria-describedby','intro-'+i);info.querySelector('p').id='intro-'+i;
@@ -831,7 +838,7 @@ function parkCamera(){
  camera.classList.add('parked');
  cameraMotion?.cancel();
 }
-function enter(i,intent,trigger,record=true){
+function enter(i,intent,trigger,record=true,portalAnimation=true){
  if(current||!window.AyuRooms[i]||rising)return;
  if(i===6&&doorStep<1&&record){knock(true);return}
  focusBefore=trigger?.closest('.chapter')===chapters[i]?trigger:chapters[i].querySelector('.entry');
@@ -851,19 +858,21 @@ function enter(i,intent,trigger,record=true){
  $('#leave').focus({preventScroll:true});
  host.scrollTop=0;
  cleanup=window.AyuRooms[i](host,{...lib,intent});
+ host.firstElementChild?.append(guest);
  visit(0);
- crossRoom(i,true,from);
- if(reduce.matches)parkCamera();
+ if(portalAnimation)crossRoom(i,true,from);
+ if(reduce.matches||!portalAnimation)parkCamera();
  else{
   const opening=roomMotion;
   opening.onfinish=()=>{if(opening===roomMotion&&current===i)parkCamera()}
  }
 }
-function exitRoom(next=false){
+function exitRoom(next=false,portalAnimation=true){
  if(!current)return;
  const i=current,from=guest.getBoundingClientRect();
  cancelAnimationFrame(guestFrame);guestFrame=0;
  camera.classList.remove('parked');
+ stage.append(guest);
  cleanup?.();cleanup=null;host.dismiss=null;room.hidden=true;room.classList.remove('immersive');host.replaceChildren();
  guest.dataset.pose='';guest.style.opacity='';moveTarget=null;lib.mute(false);
  document.documentElement.classList.remove('reading');
@@ -872,7 +881,7 @@ function exitRoom(next=false){
  measure();
  if(Math.abs(goal-i)>.002)jump(i,true);
  oldP=-2;paint(0);
- crossRoom(i,false,from);
+ if(portalAnimation)crossRoom(i,false,from);
  lastTime=performance.now();
  seaFrame=requestAnimationFrame(loop);
  if(next&&i<count){$('#next').focus({preventScroll:true});jump(i+1)}
@@ -885,39 +894,65 @@ function leave(next=false){
 }
 addEventListener('popstate',e=>{
  if(rising){resetShore();return}
- if(returnHome&&current){backToSea();history.replaceState(null,'');history.pushState({ayu:6},'');return}
+ if(transferring)return;
+ const sheet=document.querySelector('dialog[open]');
+ if(current&&(sheet||host.dismiss)){
+  if(host.dismiss)host.dismiss();
+  else sheet.close();
+  history.pushState({ayu:current},'');return
+ }
+ if(returnHome&&current){switchInterior(6,false,true);return}
  returnHome=false;
  if(current)exitRoom();
  if(e.state?.ayu)enter(e.state.ayu,e.state.intent,null,false)
 });
-let rising=false,rideStart=0,fromDepth,fromX,fromY,fromAngle,breakWater,returnHome=false;
+let rising=false,rideStart=0,fromDepth,fromX,fromY,fromAngle,breakWater,returnHome=false,transferring=false;
 const bye=$('#goodbye');
 const openAgain=()=>{
  const i=current;
  if(!i)return;
- cleanup?.();host.replaceChildren();host.dismiss=null;room.classList.remove('immersive');lib.mute(false);
+ stage.append(guest);cleanup?.();host.replaceChildren();host.dismiss=null;room.classList.remove('immersive');lib.mute(false);
  $('#room-title').textContent=stops[i];moveTarget=null;lib.guest(8,85);
- cleanup=window.AyuRooms[i](host,{...lib});visit(0)
+ cleanup=window.AyuRooms[i](host,{...lib});host.firstElementChild?.append(guest);visit(0)
 };
 $$('[data-locale]').forEach(b=>b.onclick=()=>{
  lib.switch();applyContent();timeMode();soundLabel();oldP=prevGoal=-2;
  if(returnHome)$('#leave').textContent=L('←　回到房间','←  Back to the room');
  if(current)openAgain();else paint(0);
 });
-function backToSea(){
- if(returnHome&&current&&current!==6){
-  returnHome=false;
-  exitRoom();jump(6,true);doorStep=1;paint(0);enter(6,'',gate,false);
-  history.replaceState({ayu:6},'');return
+// Returning through a doorway inside Ayu's home keeps the camera indoors.
+function switchInterior(index, linkedHome, push=false){
+ if(!current||transferring)return;
+ transferring=true;
+ const cover=document.createElement('div');
+ cover.className='room-passage';
+ cover.setAttribute('aria-hidden','true');
+ stage.append(cover);
+ room.inert=true;
+ function swap(){
+  roomMotion?.cancel();cameraMotion?.cancel();guestMotion?.cancel();fishMotion?.cancel();
+  exitRoom(false,false);
+  returnHome=linkedHome;
+  if(index===6)doorStep=1;
+  jump(index,true);paint(0);
+  enter(index,'',lands[index].b,false,false);
+  history[push?'pushState':'replaceState']({ayu:index},'');
+  room.inert=false;$('#leave').focus({preventScroll:true});
+  const done=()=>{cover.remove();transferring=false};
+  if(reduce.matches)done();
+  else cover.animate([{opacity:1},{opacity:0}],{duration:390,easing:'ease-out',fill:'forwards'}).finished.then(done,done);
  }
+ if(reduce.matches){swap();return}
+ cover.animate([{opacity:0},{opacity:1}],{duration:430,easing:'ease-in',fill:'forwards'}).finished.then(swap,swap);
+}
+function backToSea(){
+ if(transferring)return;
+ if(returnHome&&current&&current!==6){switchInterior(6,false);return}
  returnHome=false;leave()
 }
 $('#leave').onclick=backToSea;
 lib.revisit=i=>{
- if(current!==6)return;
- exitRoom();returnHome=true;
- jump(i,true);paint(0);enter(i,'',lands[i].b,false);
- history.replaceState({ayu:i},'')
+ if(current===6)switchInterior(i,true);
 };
 function surface(){
  if(rising)return;
@@ -1002,7 +1037,10 @@ out.addEventListener('click',event=>{
  if(b.id==='drive')startJourney();
  else if(b.id==='shortcut'){if(at>.48)surface();else jump(1,true)}
  else if(b.dataset.direct)window.ayuLetter(lib);
- else if(b.dataset.enter)enter(+b.dataset.enter,'',b);
+ else if(b.dataset.enter){
+  const i=+b.dataset.enter;
+  enter(i,'',b.classList.contains('land-approach')?lands[i].b:b);
+ }
  else if(b.id==='next'&&at>5.77)enter(6,'',b);
  else if(b.dataset.go!==undefined)jump(+b.dataset.go)
 });
@@ -1067,6 +1105,7 @@ reduce.addEventListener?.('change',()=>{interrupt();oldP=prevGoal=-2});
 
 addEventListener('keydown',e=>{
  if(document.querySelector('dialog[open]')||rising||e.altKey||e.metaKey||e.ctrlKey||e.defaultPrevented)return;
+ if(transferring)return;
  if(current){if(e.key==='Escape'){if(host.dismiss)host.dismiss();else backToSea()}return}
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
   if(at>.45){e.preventDefault();callAt(bodyX+W*(e.key==='ArrowLeft'?-.21:.21),bodyY)}
