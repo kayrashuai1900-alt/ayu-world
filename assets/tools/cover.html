@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>有依 · 封面生成器</title>
+<style>
+  :root{
+    --page:#F4F3E9;
+    --layer:#FAFAF8;
+    --ink:#46433D;
+    --ink-2:rgba(70,67,61,.60);
+    --ink-3:rgba(70,67,61,.36);
+    --green:#829E71;
+    --green-d:#6B8459;
+    --green-12:rgba(130,158,113,.12);
+    --green-40:rgba(130,158,113,.40);
+    --sep:rgba(70,67,61,.12);
+    --sans:system-ui,-apple-system,"Segoe UI","PingFang SC","Hiragino Sans GB",sans-serif;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--page);color:var(--ink);font-family:var(--sans);line-height:1.6;
+    -webkit-font-smoothing:antialiased;padding:36px 20px 64px;zoom:.70}
+  .wrap{max-width:1900px;margin:0 auto}
+
+  .eyebrow{font-family:var(--mono);font-size:15.1px;letter-spacing:.18em;text-transform:uppercase;color:var(--green)}
+  .eyebrow em{font-style:normal;color:var(--ink-3);margin-left:4px}
+  h1{font-size:36.0px;font-weight:650;letter-spacing:-.01em;margin:11px 0 5px}
+  .lede{font-size:20.2px;color:var(--ink-2);max-width:46em}
+  header{margin-bottom:40px}
+  .lede b{color:var(--ink);font-weight:600}
+
+  .panel{background:var(--layer);border:1px solid var(--sep);border-radius:12px;padding:26px 32px 24px;margin-bottom:46px}
+  .panel-t{font-size:17.9px;font-weight:600;letter-spacing:.01em;color:var(--green-d);margin-bottom:16px}
+  .ptip{font-family:var(--sans);font-size:15.8px;font-weight:400;color:var(--ink-3);margin-left:9px}
+
+  .types{display:grid;grid-template-columns:repeat(auto-fit,minmax(152px,1fr));gap:14px;margin-bottom:36px}
+  .type{border:1.5px solid var(--sep);border-radius:11px;padding:14px 16px;cursor:pointer;transition:border-color .15s,background .15s;background:var(--layer)}
+  .type:hover{border-color:var(--green-40)}
+  .type.on{border-color:var(--green);background:var(--green-12)}
+  .type[draggable]{cursor:grab}
+  .type.dragging{opacity:.38;cursor:grabbing}
+  .type.over{border-color:var(--green);box-shadow:inset 3px 0 0 var(--green)}
+  .type .tn{font-size:19.5px;font-weight:600;display:flex;align-items:center;gap:7px}
+  .type .code{font-family:var(--mono);font-size:13.7px;color:var(--ink-3);letter-spacing:.04em}
+  .type .ramp{height:15px;border-radius:4px;margin-top:7px}
+  .type .del{position:absolute;top:6px;right:8px;font-size:20.2px;color:var(--ink-3);
+    line-height:1;opacity:0;transition:opacity .15s}
+  .type:hover .del{opacity:1}
+  .type .del:hover{color:#A24B3E}
+  .type.add{display:flex;align-items:center;justify-content:center;border-style:dashed;
+    color:var(--green-d);font-size:17.9px;font-weight:600;min-height:0}
+
+  .newform{background:var(--green-12);border:1px solid var(--green-40);border-radius:10px;
+    padding:22px 26px;margin:0 0 38px}
+  .newform .nf-t{font-size:17.9px;font-weight:600;color:var(--green-d);margin-bottom:12px}
+  .newform .nf-row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+  .newform input[type=text]{padding:8px 11px;border:1px solid var(--sep);border-radius:7px;
+    font-size:18.8px;color:var(--ink);background:var(--layer);font-family:var(--sans)}
+  .newform input[type=text]:focus{outline:none;border-color:var(--green)}
+  .newform .nf-hint{font-size:15.8px;color:var(--ink-3);margin-top:9px}
+
+  .pals{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:12px;margin-bottom:38px}
+  .pal{border:1.5px solid var(--sep);border-radius:10px;padding:10px 12px;cursor:pointer;background:var(--layer);transition:border-color .15s,background .15s}
+  .pal:hover{border-color:var(--green-40)}
+  .pal.on{border-color:var(--green);background:var(--green-12)}
+  .pal .pnm{font-size:15.8px;font-weight:600;margin-bottom:5px;white-space:nowrap}
+  .pal .sw{display:flex;gap:3px}
+  .pal .sw i{flex:1;height:13px;border-radius:3px}
+  .brandtag{font-size:12.3px;font-weight:500;color:#fff;background:var(--green);
+    border-radius:3px;padding:1px 4px;margin-left:5px;vertical-align:1px}
+  .pal{position:relative}
+  .pal .pdel{position:absolute;top:5px;right:7px;font-size:18.8px;color:var(--ink-3);
+    line-height:1;opacity:0;transition:opacity .15s}
+  .pal:hover .pdel{opacity:1}
+  .pal .pdel:hover{color:#A24B3E}
+  .pal.addpal{display:flex;align-items:center;justify-content:center;border-style:dashed;
+    color:var(--green-d);font-size:16.5px;font-weight:600;min-height:42px}
+
+  .histbar{display:flex;align-items:center;gap:18px;margin-bottom:38px}
+  .hlab{font-family:var(--mono);font-size:14.4px;letter-spacing:.1em;
+    color:var(--ink-3);white-space:nowrap}
+  .hist{display:flex;gap:6px;flex-wrap:wrap}
+  .hchip{border:1px solid var(--sep);border-radius:6px;padding:4px 5px;cursor:pointer;
+    background:var(--layer);transition:border-color .15s;display:flex;gap:2px}
+  .hchip:hover{border-color:var(--green)}
+  .hchip i{width:12px;height:12px;border-radius:2px}
+  .hempty{font-size:16.5px;color:var(--ink-3)}
+
+  .palform{background:var(--green-12);border:1px solid var(--green-40);border-radius:10px;
+    padding:22px 26px;margin:0 0 38px}
+  .palform .pf-t{font-size:17.9px;font-weight:600;color:var(--green-d);margin-bottom:14px}
+  .palform .pf-grid{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-end}
+  .palform input[type=text]{padding:8px 11px;border:1px solid var(--sep);border-radius:7px;
+    font-size:18.8px;color:var(--ink);background:var(--layer);font-family:var(--sans);width:140px}
+  .palform input[type=text]:focus{outline:none;border-color:var(--green)}
+  .palform input[type=range]{width:160px;accent-color:var(--green)}
+  .palform #hue{background:linear-gradient(90deg,#f88,#ff8,#8f8,#8ff,#88f,#f8f,#f88);
+    border-radius:4px;height:6px;-webkit-appearance:none;appearance:none}
+  .pf-prev{display:flex;gap:4px;width:160px;margin-bottom:4px}
+  .pf-prev i{flex:1;height:30px;border-radius:5px}
+  .pf-hex{font-family:var(--mono);font-size:13.7px;color:var(--ink-3);letter-spacing:.02em}
+  .pf-lock{font-size:15.8px;color:var(--ink-3);margin-top:12px;line-height:1.6}
+  .pf-lock b{color:var(--green-d);font-weight:600}
+
+  .row{display:flex;gap:26px;align-items:flex-end;flex-wrap:wrap}
+  .field label{display:block;font-size:15.8px;color:var(--ink-3);margin-bottom:6px;font-family:var(--mono);letter-spacing:.05em}
+  .field input[type=number]{width:84px;padding:8px 9px;border:1px solid var(--sep);border-radius:7px;font-size:19.5px;font-family:var(--mono);color:var(--ink);background:var(--page)}
+  .field input[type=number]:focus{outline:none;border-color:var(--green)}
+  .field input[type=range]{width:116px;accent-color:var(--green);cursor:pointer}
+  .field .val{font-family:var(--mono);font-size:15.8px;color:var(--green-d);margin-left:7px}
+
+  .toggle{display:flex;align-items:center;gap:8px;font-size:17.9px;cursor:pointer;padding-bottom:9px}
+  .toggle input{width:15px;height:15px;accent-color:var(--green);cursor:pointer}
+
+  button{border:none;border-radius:9px;padding:10px 18px;font-size:19.5px;font-weight:600;cursor:pointer;font-family:var(--sans);transition:opacity .15s}
+  button:hover{opacity:.86}
+  .btn-main{background:var(--green);color:#fff}
+  .btn-ghost{background:var(--green-12);color:var(--green-d);border:1px solid var(--green-40)}
+  .btn-mini{background:var(--green);color:#fff;border:none;border-radius:8px;
+    padding:7px 15px;font-size:15px;font-weight:600;margin-left:14px;flex-shrink:0}
+
+  .sec-h{display:flex;align-items:baseline;gap:14px;margin:0 0 24px}
+  .sec-h h2{font-size:23.0px;font-weight:600}
+  .sec-h .n{font-family:var(--mono);font-size:15.8px;color:var(--green);letter-spacing:.08em}
+  .sec-h .hint{font-size:16.5px;color:var(--ink-3);margin-left:auto}
+  .palbadge{display:inline-flex;align-items:center;gap:6px;font-size:16.5px;
+    color:var(--green-d);background:var(--green-12);border:1px solid var(--green-40);
+    border-radius:999px;padding:2px 10px;white-space:nowrap}
+  .palbadge i{display:flex;gap:2px}
+  .palbadge i b{width:9px;height:9px;border-radius:2px}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+  .cell{text-align:center}
+  .cell canvas{width:100%;aspect-ratio:1;border-radius:12px;display:block;cursor:pointer;transition:transform .12s,box-shadow .12s}
+  .cell canvas:hover{transform:translateY(-2px);box-shadow:0 4px 14px rgba(70,67,61,.13)}
+  .cell .cap{font-family:var(--mono);font-size:13.7px;color:var(--ink-3);margin-top:6px}
+
+  /* ===== 双栏：左侧控制与网格，右侧常驻预览 ===== */
+  .layout{display:grid;grid-template-columns:991px minmax(0,1fr);gap:40px;align-items:start}
+  .main{min-width:0}
+  .side{min-width:0}
+  .sticky{position:sticky;top:18px}
+  .phones{display:flex;gap:16px}
+  .devwrap{width:320px;height:702px}
+  .devwrap .device{transform:scale(.766);transform-origin:top left}
+  .devwrap{flex-shrink:0}
+  .devcap{font-family:var(--mono);font-size:14.4px;letter-spacing:.08em;color:var(--ink-3);
+    text-align:center;margin-bottom:8px}
+  .devnote{font-size:15.8px;color:var(--ink-3);text-align:center;line-height:1.72;
+    padding-top:9px}
+
+  /* ===== iPhone 16 · 1:1 不缩放，所有数值取自设计稿 SVG 实测坐标 ===== */
+  .devwrap{flex-shrink:0}
+  .devcap{font-family:var(--mono);font-size:14.4px;letter-spacing:.08em;color:var(--ink-3);
+    text-align:center;margin-bottom:9px}
+  .device{
+    width:417px;padding:12px;border-radius:66px;
+    background:linear-gradient(152deg,#40413C,#1C1D1B 44%,#4A4B45);
+    box-shadow:0 14px 40px rgba(70,67,61,.24), inset 0 0 0 1px rgba(255,255,255,.12);
+  }
+  .screen{
+    width:393px;height:852px;border-radius:54px;overflow:hidden;position:relative;
+    background:#F4F3E9;display:flex;flex-direction:column;
+    font-family:'PingFang SC','Hiragino Sans GB',var(--sans);
+  }
+  .island{
+    position:absolute;top:11px;left:50%;transform:translateX(-50%);
+    width:125px;height:36px;border-radius:20px;background:#0B0B0A;z-index:30;
+  }
+  /* 状态栏 50px，内容带 21-43 */
+  .sbar{
+    height:50px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;
+    padding:21px 16px 0;font-size:17px;font-weight:590;color:#000;z-index:20;
+  }
+  .sbar .icons{display:flex;align-items:center;gap:7px}
+  .sbar svg{display:block}
+
+  .scroll{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;
+    -webkit-overflow-scrolling:touch;background:#F4F3E9}
+  .scroll::-webkit-scrollbar{display:none}
+
+  /* 标签栏 84px：padding 8 / 34，图标 24，标签 10px，描边 6% */
+  .tabbar{
+    height:84px;flex-shrink:0;display:flex;padding:8px 0 34px;
+    border-top:1px solid rgba(70,67,61,.06);background:rgba(244,243,233,.94);
+    backdrop-filter:blur(12px);position:relative;z-index:10;
+  }
+  .tabbar .tb{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;
+    font-size:10px;font-weight:500;line-height:1.24;color:rgba(70,67,61,.36)}
+  .tabbar .tb.on{color:#829E71}
+  .tabbar svg{width:24px;height:24px}
+  .homebar{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);
+    width:139px;height:5px;border-radius:3px;background:rgba(70,67,61,.28);z-index:25}
+
+  /* 首页：问候语 x28，字号 28 */
+  .pgreet{padding:24px 28px 0;font-size:28px;font-weight:400;line-height:1.4;color:#46433D}
+
+  /* 探索：顶区 #FFFDF9 高 104 */
+  .ptabwrap{position:sticky;top:0;z-index:5;background:#FFFDF9}
+  .ptab{padding:14px 24px 0;display:flex;gap:26px}
+  .ptab span{font-size:20px;font-weight:600;color:rgba(70,67,61,.36);padding-bottom:11px;position:relative}
+  .ptab span.on{color:#829E71}
+  .ptab span.on::after{content:"";position:absolute;left:3px;right:3px;bottom:0;height:4px;
+    border-radius:2px;background:#829E71}
+  .ptabwrap + .prow{padding-top:36px}
+
+  /* 横幅 353×60 r30，底 #FAFAF8 + 品牌绿 5%，描边 0.6px */
+  .banner{
+    margin:33px 20px 24px;height:60px;border-radius:30px;
+    background:linear-gradient(0deg, rgba(130,158,113,.05), rgba(130,158,113,.05)), #FAFAF8;
+    border:.6px solid #829E71;
+    padding:0 20px 0 20px;display:flex;align-items:center;gap:9px;
+  }
+  .banner .bl{flex:1;min-width:0}
+  .banner .b1{font-size:15px;font-weight:500;color:#829E71;display:flex;align-items:center;gap:9px}
+  .banner .tagnew{font-size:11px;font-weight:400;color:#829E71;
+    background:rgba(125,150,110,.1);border:.5px solid #829E71;
+    border-radius:9px;width:41px;height:18px;display:flex;align-items:center;
+    justify-content:center;flex-shrink:0}
+  .banner .b2{font-size:12px;color:rgba(70,67,61,.6);letter-spacing:.16em;margin-top:4px}
+  .banner .bbtn{font-size:13px;font-weight:400;color:#fff;background:#7D966E;
+    border-radius:13px;height:26px;padding:0 11px;display:flex;align-items:center;
+    gap:5px;white-space:nowrap;flex-shrink:0}
+
+  /* 主卡 353×402 r32，投影 0 4px 20px rgba(0,0,0,.04) */
+  .emptycard{
+    margin:0 20px 44px;height:402px;background:#FAFAF8;border-radius:32px;
+    box-shadow:0 4px 20px rgba(0,0,0,.04);
+    position:relative;overflow:hidden;text-align:center;
+  }
+  .emptycard .glow{position:absolute;border-radius:50%;
+    background:#D7FFBE;opacity:.21;filter:blur(29px);pointer-events:none}
+  .emptycard .g1{left:220px;top:128px;width:174px;height:159px}
+  .emptycard .g2{left:-84px;top:16px;width:206px;height:146px;transform:rotate(14deg)}
+  .emptycard .ring{position:absolute;left:50%;top:80px;transform:translateX(-50%);
+    width:110px;height:110px;border-radius:50%;
+    border:1px solid rgba(130,158,113,.28)}
+  .emptycard .ring2{position:absolute;left:50%;top:96px;transform:translateX(-50%);
+    width:77px;height:77px;border-radius:50%;
+    border:1px solid rgba(130,158,113,.16)}
+  .emptycard .ring::after{content:"";position:absolute;width:9px;height:9px;border-radius:50%;
+    background:#829E71;top:12%;right:2%}
+  .emptycard .ring::before{content:"";position:absolute;width:7px;height:7px;border-radius:50%;
+    background:rgba(130,158,113,.45);top:62%;left:0}
+  .emptycard .et{position:absolute;left:0;right:0;top:121px;
+    font-size:18px;font-weight:400;color:#46433D}
+  .emptycard .ebtn{position:absolute;left:35px;top:182px;width:284px;height:52px;
+    border-radius:26px;background:#829E71;color:#fff;font-size:17px;letter-spacing:.24em;
+    display:flex;align-items:center;justify-content:center}
+  .emptycard .ehelp{position:absolute;left:0;right:0;top:360px;
+    font-size:12px;color:rgba(70,67,61,.36)}
+  .emptycard .ehelp b{color:#829E71;font-weight:400}
+
+  /* 分区：头→卡 17，卡→标题 16，标题→下一头 46 */
+  .prow{margin-bottom:46px}
+  .prow-h{display:flex;align-items:center;padding:0 20px 17px;gap:9px}
+  .prow-h .rec{font-size:11px;font-weight:400;color:#fff;background:#829E71;
+    border-radius:3px;width:30px;height:18px;display:flex;align-items:center;
+    justify-content:center;flex-shrink:0}
+  .prow-h .pt{font-size:19px;font-weight:500;color:#46433D}
+  .prow-h .pmore{margin-left:auto;font-size:14px;color:#829E71;display:flex;
+    align-items:center;gap:6px}
+  .prow-h .pmore i{font-style:normal;color:rgba(70,67,61,.36);font-size:15px}
+
+  /* 封面卡 157×157 r19，间距 22 */
+  .pcards{display:flex;gap:22px;overflow-x:auto;padding:0 20px;scrollbar-width:none}
+  .pcards::-webkit-scrollbar{display:none}
+  .pcard{flex:0 0 157px}
+  .thumb{position:relative;width:157px;height:157px;border-radius:19px;overflow:hidden;
+    cursor:pointer;transition:box-shadow .15s}
+  .thumb:hover{box-shadow:0 0 0 3px rgba(130,158,113,.32)}
+  .thumb.sel{box-shadow:0 0 0 3px #829E71}
+  .thumb.sel::before{content:"";position:absolute;inset:0;z-index:5;
+    border-radius:19px;background:rgba(130,158,113,.10)}
+  .thumb canvas{width:157px;height:157px;display:block}
+  /* 角标 32×18 r9，黑 32%；位置距卡角 12,13 */
+  .thumb .lv{position:absolute;top:13px;left:12px;width:32px;height:18px;border-radius:9px;
+    background:rgba(0,0,0,.32);color:#fff;font-size:11px;
+    display:flex;align-items:center;justify-content:center}
+  .thumb .dur{position:absolute;top:15px;right:11px;font-size:11px;
+    color:rgba(70,67,61,.68)}
+  /* 播放键 32×32 r16，黑 32% + 白色圆角三角 */
+  .thumb .play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.32);
+    display:flex;align-items:center;justify-content:center}
+  .thumb .play svg{width:12px;height:13.5px;margin-left:1.5px;display:block}
+  .pcard .pn{font-size:16px;margin-top:16px;line-height:1.4;color:#46433D}
+
+  .endline{display:flex;align-items:center;gap:14px;padding:0 60px 30px;
+    color:rgba(70,67,61,.2);font-size:12px}
+  .endline::before,.endline::after{content:"";flex:1;height:1px;
+    background:linear-gradient(90deg,#F4F3E9,#E0DECC)}
+  .endline::after{background:linear-gradient(90deg,#E0DECC,#F4F3E9)}
+
+
+  /* ===== 播放器页（与其余两屏同为 393×852） ===== */
+  .plbg{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .plui{position:absolute;inset:0;color:#46433D;
+    font-family:'PingFang SC',var(--ui);pointer-events:none}
+  .plnav{position:absolute;top:56px;left:0;right:0;display:flex;
+    align-items:center;padding:0 18px;gap:8px}
+  .plnav .bk{font-size:26px;color:rgba(70,67,61,.5);width:24px;line-height:1}
+  .plnav .tt{flex:1;text-align:center;font-size:17px;font-weight:600}
+  .plnav .pill{font-size:12px;background:rgba(224,213,180,.55);border-radius:999px;
+    padding:6px 12px;white-space:nowrap;color:#8A7A52;display:flex;align-items:center;gap:4px}
+  .pldisc{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);
+    width:232px;height:232px;border-radius:50%;
+    background:rgba(130,158,113,.055);border:1px solid rgba(130,158,113,.10)}
+  .pldisc::after{content:"";position:absolute;inset:34px;border-radius:50%;
+    background:rgba(130,158,113,.065)}
+  .plmeta{position:absolute;left:26px;right:26px;bottom:196px;
+    display:flex;align-items:center;gap:14px}
+  .plmeta .mt{flex:1;min-width:0}
+  .plmeta .t1{font-size:24px;font-weight:600;letter-spacing:.01em}
+  .plmeta .t2{font-size:14px;color:rgba(70,67,61,.5);margin-top:6px}
+  .plmeta .ls{width:46px;height:46px;border-radius:14px;flex-shrink:0;
+    background:rgba(250,250,244,.72);border:1px solid rgba(130,158,113,.28);
+    display:flex;align-items:center;justify-content:center}
+  .plbar{position:absolute;left:26px;right:26px;bottom:140px}
+  .plbar .tk{height:3px;border-radius:2px;background:rgba(130,158,113,.26)}
+  .plbar .tk i{display:block;width:9px;height:9px;border-radius:50%;
+    background:#829E71;margin-top:-3px}
+  .plbar .tm{display:flex;justify-content:space-between;
+    font-size:13px;color:rgba(70,67,61,.42);margin-top:11px}
+  .plctrl{position:absolute;left:0;right:0;bottom:46px;display:flex;
+    align-items:center;justify-content:center;gap:52px}
+  .plctrl .pp{width:72px;height:72px;border-radius:50%;background:#829E71;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 4px 14px rgba(130,158,113,.32)}
+  .plctrl svg{display:block}
+
+  /* 播放器底图切换条 */
+  .plbar-ctl{display:flex;gap:10px}
+  .plbar-ctl button{flex:1;font-size:15px;font-weight:600;padding:9px 0;border-radius:9px}
+  .plswitch{background:var(--green-12);color:var(--green-d);border:1px solid var(--green-40)}
+  .plexport{background:var(--green);color:#fff;border:none}
+  .plname{font-family:var(--mono);font-size:12px;letter-spacing:.05em;
+    color:var(--ink-3);text-align:center;margin-top:9px}
+
+  .rules{background:var(--layer);border:1px solid var(--sep);border-radius:12px;
+    padding:0 26px;margin-top:32px}
+  .rules summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:16px;
+    padding:24px 0;user-select:none}
+  .rules summary::-webkit-details-marker{display:none}
+  .rules .rt{font-size:21.6px;font-weight:600}
+  .rules .chev{margin-left:auto;color:var(--ink-3);font-size:23.0px;transition:transform .18s}
+  .rules[open] .chev{transform:rotate(90deg)}
+  .rules[open] summary{border-bottom:1px solid var(--sep);margin-bottom:18px}
+  .rules > *:last-child{padding-bottom:24px}
+  .rules .rsub{font-size:17.2px;color:var(--ink-3)}
+  .rules table{width:100%;border-collapse:collapse;font-size:17.9px;margin-bottom:20px}
+  .rules th{text-align:left;font-family:var(--mono);font-size:13.7px;letter-spacing:.07em;text-transform:uppercase;color:var(--green);font-weight:500;padding:0 10px 8px 0;border-bottom:1px solid var(--sep)}
+  .rules td{padding:9px 10px 9px 0;border-bottom:1px solid var(--sep);vertical-align:middle}
+  .rules td.m{font-family:var(--mono);font-size:15.8px;color:var(--ink-2)}
+  .rules tr:last-child td{border-bottom:none}
+  .rules .rampcell{width:96px;height:20px;border-radius:4px}
+  .rules ol{padding-left:18px;font-size:17.9px;line-height:1.8}
+  .rules ol li{margin-bottom:8px}
+  .rules ol li b{font-weight:600}
+  .rules code{font-family:var(--mono);font-size:16.5px;background:var(--green-12);padding:1px 5px;border-radius:4px}
+
+  .status{font-size:16.5px;color:var(--green-d);font-family:var(--mono);margin-top:9px;min-height:0}
+
+  @media(max-width:1080px){
+    .layout{grid-template-columns:1fr}
+    .sticky{position:static}
+    .phones{flex-wrap:wrap}
+  }
+  @media(max-width:640px){
+    body{padding:26px 14px 48px}
+    .types{grid-template-columns:1fr}
+    .device{transform:scale(.88);transform-origin:top left;margin-bottom:-70px}
+  }
+/* Embedded workshop: keep the cover controls and every phone reachable. */
+  .devwrap{overflow:clip}
+  .tn,.pal .pnm{white-space:normal;overflow-wrap:anywhere}
+  @media(max-width:1079px){
+    .layout{grid-template-columns:minmax(0,1fr)}
+    .sticky{position:static}
+    .phones{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:8px}
+    .devwrap{scroll-snap-align:start}
+  }
+  @media(max-width:640px){
+    body{padding-top:18px}
+    .sec-h{flex-wrap:wrap;align-items:center;gap:8px}.sec-h h2{white-space:nowrap}.sec-h .hint{flex-basis:100%}.palbadge{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+    .types,.pals{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:20px}
+    .row{gap:14px}
+    .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .phones{gap:12px}
+    .rules{overflow-x:auto}
+  }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <span class="eyebrow">探索模块 · by 阿鱼 <em>v1.2</em></span>
+    <h1>有依 · 封面生成器</h1>
+    <p class="lede"><b>多层色雾</b>叠出一个<b>带浓度重心的形体</b>，批量生成封面与播放器底图。</p>
+  </header>
+
+  <div class="panel">
+    <div class="panel-t">第一步：配置主题<span class="ptip">拖动可调整顺序</span></div>
+    <div class="types" id="types"></div>
+
+    <div class="newform" id="newform" hidden>
+      <div class="nf-t">新增主题</div>
+      <div class="nf-row">
+        <input type="text" id="ntName" placeholder="主题名称，如「自然疗愈」" style="width:190px">
+        <input type="text" id="ntDesc" placeholder="描述，如「雨声 · 风铃」" style="width:210px">
+        <button class="btn-main" id="ntOk">确认新增</button>
+        <button class="btn-ghost" id="ntCancel">取消</button>
+      </div>
+      <div class="nf-hint">新增后会自动分配一组未被占用的配色，之后可在下方配色库中更换。</div>
+    </div>
+
+    <div class="panel-t">第二步：为主题配色<span class="ptip">点选即应用到当前主题</span></div>
+    <div class="pals" id="pals"></div>
+
+    <div class="palform" id="palform" hidden>
+      <div class="pf-t">自定义配色</div>
+      <div class="pf-grid">
+        <div class="field">
+          <label>名称</label>
+          <input type="text" id="npName" placeholder="如「竹青」">
+        </div>
+        <div class="field">
+          <label>色相 <span class="val" id="vHue">200</span>°</label>
+          <input type="range" id="hue" min="0" max="359" value="200">
+        </div>
+        <div class="field">
+          <label>浓度 <span class="val" id="vSat">38</span></label>
+          <input type="range" id="sat" min="28" max="48" value="38">
+        </div>
+        <div class="field">
+          <label>预览</label>
+          <div class="pf-prev" id="pfPrev"></div>
+          <div class="pf-hex" id="pfHex"></div>
+        </div>
+        <button class="btn-main" id="npOk">确认新增</button>
+        <button class="btn-ghost" id="npCancel">取消</button>
+      </div>
+      <div class="pf-lock">
+        四档色值由系统按规则派生，明度锁定 <b>74–93%</b>、饱和度锁定 <b>28–48%</b>、色相跨度 <b>≤ 26°</b>。
+        滑块范围即安全区，拖到两端也不会超出品牌调性。
+      </div>
+    </div>
+
+    <div class="histbar" id="histT" hidden>
+      <span class="hlab">最近自定义</span>
+      <div class="hist" id="hist"></div>
+    </div>
+
+    <div class="panel-t">第三步：微调配色方案<span class="ptip">仅作用于当前主题 · 左侧预览实时更新</span></div>
+    <div class="row">
+      <div class="field">
+        <label>色雾范围 <span class="val" id="vSpread">128</span></label>
+        <input type="range" id="spread" min="78" max="178" value="128" autocomplete="off">
+      </div>
+      <div class="field">
+        <label>色彩层数 <span class="val" id="vLayers">7</span></label>
+        <input type="range" id="layers" min="4" max="10" value="7" autocomplete="off">
+      </div>
+      <div class="field">
+        <label>形体清晰度 <span class="val" id="vForm">68</span></label>
+        <input type="range" id="form" min="36" max="100" value="68" autocomplete="off">
+      </div>
+      <div class="field">
+        <label>重心浓度 <span class="val" id="vCore">62</span></label>
+        <input type="range" id="core" min="24" max="100" value="62" autocomplete="off">
+      </div>
+      <div class="field">
+        <label>色彩浓度 <span class="val" id="vDense">61</span></label>
+        <input type="range" id="dense" min="22" max="100" value="61" autocomplete="off">
+      </div>
+      <div class="field">
+        <label>生成数量</label>
+        <input type="number" id="count" value="20" min="1" max="60" autocomplete="off">
+      </div>
+      <div class="field">
+        <label>种子偏移</label>
+        <input type="number" id="start" value="0" min="0" autocomplete="off">
+      </div>
+      <div class="field">
+        <label>导出尺寸 px</label>
+        <input type="number" id="size" value="300" min="50" max="2000" step="50" autocomplete="off">
+      </div>
+      <label class="toggle"><input type="checkbox" id="rounded"> 导出带圆角</label>
+      <button class="btn-ghost" id="dlAll">导出全部 PNG</button>
+    </div>
+    <div class="status" id="status"></div>
+  </div>
+
+
+  <div class="layout">
+  <aside class="side">
+    <div class="sticky">
+      <div class="sec-h">
+        <span class="n">01</span><h2>实时预览</h2>
+      </div>
+      <div class="phones">
+        <div class="devwrap" style="height:auto">
+          <div class="devcap">首页</div>
+          <div class="device"><div class="screen" id="screenHome"></div></div>
+          <div class="devnote" style="width:417px;transform:scale(.766);transform-origin:top left;margin-top:-182px">
+            iPhone 16 · 393 × 852<br>
+            参数改动即时生效 · 可上下滑动<br>
+            点任意封面可在播放器中预览
+          </div>
+        </div>
+        <div class="devwrap">
+          <div class="devcap">探索</div>
+          <div class="device"><div class="screen" id="screenExplore"></div></div>
+        </div>
+        <div class="devwrap" style="height:auto">
+          <div class="devcap">播放器</div>
+          <div class="device"><div class="screen" id="screenPlayer"></div></div>
+          <div class="plbar-ctl" style="width:417px;transform:scale(.766);transform-origin:top left;margin-top:-182px">
+            <button class="plswitch" id="plSwitch">换一种底图</button>
+            <button class="plexport" id="plExport">导出 @3x</button>
+          </div>
+          <div class="plname" id="plName" style="width:417px;transform:scale(.766);transform-origin:top left"></div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main">
+  <div class="sec-h">
+    <span class="n">02</span><h2>封面预览</h2>
+    <span class="palbadge" id="palBadge"></span>
+    <button class="btn-mini" id="gen">换一批</button>
+    <span class="hint" id="sizeHint">点封面单独导出 · 300×300</span>
+  </div>
+  <div class="grid" id="grid"></div>
+  </div><!-- /main -->
+
+  </div><!-- /layout -->
+
+
+
+
+  <details class="rules">
+    <summary>
+      <span class="rt">扩展规则</span>
+      <span class="rsub">新增主题时按此执行，无需重新做审美判断</span>
+      <span class="chev">›</span>
+    </summary>
+    <table>
+      <tr><th>主题</th><th>代号</th><th>配色</th><th>色值</th><th>色带</th></tr>
+      <tbody id="ruleRows"></tbody>
+    </table>
+    <ol>
+      <li><b>新增主题两步</b>：① 从上方配色库挑一组未被相邻主题占用的 ② 在 THEMES 里加一行、指定 <code>pal</code> 即可，其余全自动。</li>
+      <li><b>留白是干净感的来源</b>。色雾必须收在一块受控区域内，四周保留底色 —— 铺满画布的多层叠加必然发浑，这是最容易踩的坑。</li>
+      <li><b>配色库锁在低饱和高明度区间</b>。新增配色时明度 58-88%、饱和度 26-50%，超出范围会与临床端调性冲突。</li>
+      <li><b>同一色板内色相跨度不超过 40°</b>，跨度过大时叠加会在重叠处混出灰调。</li>
+      <li><b>五种姿态轮换</b>：居中 / 靠角 / 横展 / 竖立 / 双团。同一排三张必定是三种不同姿态。</li>
+      <li><b>同主题内不改参数</b>，仅靠种子产生姿态、位置、色序的差异 —— 这是「同组感」的来源。</li>
+      <li><b>可复现</b>：编号即种子。同一类型同一编号永远生成同一张图，改版重出不会变样。</li>
+      <li><b>命名</b>：<code>C-类型-序号-P.png</code>，与内容表代号一一对应，可直接交付录入。</li>
+    </ol>
+  </details>
+
+</div>
+
+<script>
+// User-defined theme names are text, including in the phone previews.
+const labelText=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+// ============ 设计规范色 ============
+const PAGE  = '#F4F3E9';
+const LAYER = '#FAFAF8';
+
+// ============ 色板库 · 全部低饱和高明度，与品牌调性兼容 ============
+// 十组内置配色 —— 手挑色值。饱和度与明度刻意不统一，
+// 参差才让它们读起来像十种颜色，而非同一规则的十个变体。
+const PALETTES = {
+  chenwu:  { name:'晨雾', colors:['#AFD4DE','#CDE1E5','#E0EBEB','#EEF2F1'] },
+  taihen:  { name:'苔痕', colors:['#A2C288','#C2DFA6','#D6E5C0','#E9F1DC'], brand:true },
+  yuanshan:{ name:'远山', colors:['#ADD7C7','#C6DCD2','#D9E3DD','#E9ECEA'] },
+  taotu:   { name:'陶土', colors:['#DCB5A8','#E5D1CD','#EBE1E0','#F2EEEE'] },
+  songyue: { name:'松月', colors:['#8D97C8','#B2BAD2','#CCD2DB','#E0E3E6'] },
+  qingci:  { name:'青瓷', colors:['#7DCAB4','#A5CFC0','#C2D6CC','#D7E0DA'] },
+  muguang: { name:'暮光', colors:['#CCB8C9','#DDD4DD','#E7E3E8','#F0EFF0'] },
+  xishi:   { name:'溪石', colors:['#BDCCEA','#D9E1ED','#E9EEF1','#F0F3F4'] },
+  miguang: { name:'蜜光', colors:['#E2CD9D','#E7DAC6','#ECE5DF','#F2EFED'] },
+  chunqian:{ name:'春浅', colors:['#E5E1C3','#EBE8DB','#F0EEEA','#F4F2F1'] }
+};
+
+// ============ 主题 · 引用一组色板 ============
+const THEMES = {
+  'C-5': { name:'五行音频',   desc:'金 · 木 · 水 · 火 · 土',   pal:'taihen'   },
+  'C-1': { name:'自然白噪音', desc:'风声 · 海浪 · 森林 · 溪水', pal:'chenwu'   },
+  'C-2': { name:'疗愈音乐',   desc:'钵音 · 禅音 · 自然意象',   pal:'yuanshan' },
+  'C-3': { name:'脑波音频',   desc:'δ / θ / α / β / γ 波',     pal:'songyue'  },
+  'C-4': { name:'ASMR',       desc:'细微触感音效',             pal:'taotu'    }
+};
+
+let current = 'C-5';
+// 默认值 —— 同时是各滑块区间的中点
+const DEFAULTS = { spread:128, layers:7, form:68, core:62, dense:61,
+                   count:20, start:0, size:300, rounded:false };
+let P = { layers:DEFAULTS.layers, form:DEFAULTS.form/100, dense:DEFAULTS.dense/100,
+          spread:DEFAULTS.spread/100, core:DEFAULTS.core/100 };
+
+// 浏览器会记忆表单值，进页面时强制回到默认
+function resetToDefaults(){
+  const set=(id,v)=>{ const el=document.getElementById(id); if(el) el.value=v; };
+  set('spread',DEFAULTS.spread); set('layers',DEFAULTS.layers);
+  set('form',DEFAULTS.form);     set('core',DEFAULTS.core);
+  set('dense',DEFAULTS.dense);
+  set('count',DEFAULTS.count);   set('start',DEFAULTS.start);
+  set('size',DEFAULTS.size);
+  const r=document.getElementById('rounded'); if(r) r.checked=DEFAULTS.rounded;
+  document.getElementById('vSpread').textContent=DEFAULTS.spread;
+  document.getElementById('vLayers').textContent=DEFAULTS.layers;
+  document.getElementById('vForm').textContent  =DEFAULTS.form;
+  document.getElementById('vCore').textContent  =DEFAULTS.core;
+  document.getElementById('vDense').textContent =DEFAULTS.dense;
+  document.getElementById('sizeHint').textContent=`点封面单独导出 · ${DEFAULTS.size}×${DEFAULTS.size}`;
+  Object.keys(themeSeed).forEach(k=>delete themeSeed[k]);
+  Object.keys(themeP).forEach(k=>delete themeP[k]);
+  P = { layers:DEFAULTS.layers, form:DEFAULTS.form/100, dense:DEFAULTS.dense/100,
+        spread:DEFAULTS.spread/100, core:DEFAULTS.core/100 };
+}
+
+// ============ 种子随机 ============
+function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+function hexA(hex,a){
+  const n=parseInt(hex.slice(1),16);
+  return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;
+}
+
+// hex → HSL，用于派生重心色
+function hexToHsl(hex){
+  const n=parseInt(hex.slice(1),16);
+  const r=((n>>16)&255)/255, g=((n>>8)&255)/255, b=(n&255)/255;
+  const mx=Math.max(r,g,b), mn=Math.min(r,g,b), l=(mx+mn)/2, dd=mx-mn;
+  let h=0, s=0;
+  if(dd){
+    s = l>0.5 ? dd/(2-mx-mn) : dd/(mx+mn);
+    if(mx===r)      h=((g-b)/dd + (g<b?6:0));
+    else if(mx===g) h=((b-r)/dd + 2);
+    else            h=((r-g)/dd + 4);
+    h*=60;
+  }
+  return {h, s:s*100, l:l*100};
+}
+const hslA=(c,a)=>`hsla(${c.h.toFixed(1)},${c.s.toFixed(1)}%,${c.l.toFixed(1)}%,${a})`;
+
+// 重心色 —— 比基色更浓一档，但仍锁在明亮区间
+function deepen(hex, k){
+  const c = hexToHsl(hex);
+  return {
+    h: c.h,
+    s: Math.min(66, c.s*(1 + 0.72*k)),
+    l: Math.max(52, c.l - 17*k)
+  };
+}
+
+// 从主题色板取一组颜色（打乱顺序增加变化）
+function sampleColors(type, n, rng){
+  const src = PALETTES[THEMES[type].pal].colors;
+  const pool = [...src].sort(()=>rng()-0.5);
+  const out = [];
+  for(let i=0;i<n;i++) out.push(pool[i % pool.length]);
+  return out;
+}
+
+// ============ 有机形体 · 形从轮廓来 ============
+function blobPath(ctx, cx, cy, rx, ry, rng){
+  const n = 6 + Math.floor(rng()*3);
+  const pts = [];
+  for(let i=0;i<n;i++){
+    const a = (i/n)*Math.PI*2 + rng()*0.22;
+    const k = 0.74 + rng()*0.52;
+    pts.push([cx+Math.cos(a)*rx*k, cy+Math.sin(a)*ry*k]);
+  }
+  const mid=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2];
+  ctx.beginPath();
+  const m0 = mid(pts[n-1], pts[0]);
+  ctx.moveTo(m0[0], m0[1]);
+  for(let i=0;i<n;i++){
+    const cur=pts[i], nxt=pts[(i+1)%n], m=mid(cur,nxt);
+    ctx.quadraticCurveTo(cur[0], cur[1], m[0], m[1]);
+  }
+  ctx.closePath();
+}
+
+// 五种姿态 —— 在保持留白的前提下制造结构差异
+const POSTURES = ['center','corner','wide','tall','duo'];
+function postureFor(type, index){
+  const order=[...POSTURES], r=mulberry32(hashStr(type));
+  for(let i=order.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [order[i],order[j]]=[order[j],order[i]]; }
+  return order[((index-1)%order.length+order.length)%order.length];
+}
+
+function layout(S, R, posture, rng){
+  switch(posture){
+    case 'corner': {
+      const lx = rng()<0.5, ly = rng()<0.5;
+      return [{ x:S*(lx?0.24:0.76), y:S*(ly?0.24:0.76), rx:R*1.05, ry:R*1.05 }];
+    }
+    case 'wide':
+      return [{ x:S*0.5+(rng()-0.5)*S*0.10, y:S*(0.40+rng()*0.20), rx:R*1.34, ry:R*0.72 }];
+    case 'tall':
+      return [{ x:S*(0.40+rng()*0.20), y:S*0.5+(rng()-0.5)*S*0.10, rx:R*0.72, ry:R*1.34 }];
+    case 'duo':
+      return [
+        { x:S*(0.30+rng()*0.10), y:S*(0.34+rng()*0.14), rx:R*0.74, ry:R*0.74 },
+        { x:S*(0.62+rng()*0.12), y:S*(0.58+rng()*0.14), rx:R*0.58, ry:R*0.58 }
+      ];
+    default:
+      return [{ x:S*0.5+(rng()-0.5)*S*0.16, y:S*0.5+(rng()-0.5)*S*0.16, rx:R, ry:R }];
+  }
+}
+
+// ============ 核心绘制 ============
+function drawCover(canvas, type, index, rounded, size){
+  const S = size || 300;
+  canvas.width = S; canvas.height = S;
+  const ctx = canvas.getContext('2d');
+  const rng = mulberry32(hashStr(type+'#'+index));
+
+  ctx.clearRect(0,0,S,S);
+  ctx.save();
+  if(rounded){
+    const r = 16 * S/300;
+    ctx.beginPath();
+    ctx.moveTo(r,0); ctx.lineTo(S-r,0); ctx.quadraticCurveTo(S,0,S,r);
+    ctx.lineTo(S,S-r); ctx.quadraticCurveTo(S,S,S-r,S);
+    ctx.lineTo(r,S); ctx.quadraticCurveTo(0,S,0,S-r);
+    ctx.lineTo(0,r); ctx.quadraticCurveTo(0,0,r,0);
+    ctx.closePath(); ctx.clip();
+  }
+
+  ctx.fillStyle = LAYER;
+  ctx.fillRect(0,0,S,S);
+
+  const cols = sampleColors(type, P.layers, rng);
+  const d    = P.dense;
+  const R    = S*(0.17 + 0.30*P.spread);          // 色雾区域半径 —— 越小留白越多
+  const shapes = layout(S, R, postureFor(type,index), rng);
+
+  shapes.forEach((sh, si)=>{
+    const scale = si===0 ? 1 : 0.86;
+    const rr   = Math.max(sh.rx, sh.ry);
+    const rmin = Math.min(sh.rx, sh.ry);
+
+    // 重心点 —— 偏离形体几何中心，让色雾有方向感
+    const gx = sh.x + (rng()-0.5)*sh.rx*0.44;
+    const gy = sh.y + (rng()-0.5)*sh.ry*0.44;
+
+    // 1 · 形体底 —— 模糊只作用在这一层，负责柔化轮廓
+    ctx.save();
+    ctx.filter = `blur(${Math.max(3, R*(0.26 - 0.20*P.form)).toFixed(1)}px)`;
+    const gb = ctx.createRadialGradient(gx, gy, rr*0.10, gx, gy, rr*1.20);
+    gb.addColorStop(0.00, hexA(cols[0], 0.74*d*scale));
+    gb.addColorStop(0.46, hexA(cols[1%cols.length], 0.58*d*scale));
+    gb.addColorStop(0.78, hexA(cols[2%cols.length], 0.30*d*scale));
+    gb.addColorStop(1.00, hexA(cols[3%cols.length], 0.05*d*scale));
+    ctx.fillStyle = gb;
+    blobPath(ctx, sh.x, sh.y, sh.rx, sh.ry, rng);
+    ctx.fill();
+    ctx.restore();
+
+    // 2 · 重心 —— 不加模糊（径向本身就柔和），浓度平台占半径的 26%
+    if(P.core > 0.02){
+      const deep  = deepen(cols[0], P.core);
+      const coreR = rr*(0.50 + 0.22*P.core);
+      const gc = ctx.createRadialGradient(gx, gy, coreR*0.02, gx, gy, coreR);
+      gc.addColorStop(0.00, hslA(deep, 1.00*d*scale));
+      gc.addColorStop(0.26, hslA(deep, 0.90*d*scale));   // 浓度平台
+      gc.addColorStop(0.55, hslA(deep, 0.48*d*scale));
+      gc.addColorStop(0.80, hslA(deep, 0.16*d*scale));
+      gc.addColorStop(1.00, hslA(deep, 0));
+      ctx.fillStyle = gc;
+      ctx.fillRect(0,0,S,S);
+    }
+
+    // 3 · 次重心 —— 更小的浓度中心，让色雾有层次
+    const a2  = rng()*Math.PI*2;
+    const dd2 = rmin*0.42*Math.sqrt(rng());
+    const sx  = sh.x + Math.cos(a2)*dd2, sy = sh.y + Math.sin(a2)*dd2;
+    const r2  = rmin*(0.38 + rng()*0.18);
+    const c2  = deepen(cols[1%cols.length], P.core*0.66);
+    const g2  = ctx.createRadialGradient(sx, sy, r2*0.02, sx, sy, r2);
+    g2.addColorStop(0.00, hslA(c2, 0.46*d*scale));
+    g2.addColorStop(0.34, hslA(c2, 0.30*d*scale));
+    g2.addColorStop(1.00, hslA(c2, 0));
+    ctx.fillStyle = g2;
+    ctx.fillRect(0,0,S,S);
+
+    // 4 · 高光 —— 移到重心反侧的边缘，且大幅降低强度，避免冲淡重心
+    const hx = sh.x - (gx-sh.x)*1.5;
+    const hy = sh.y - (gy-sh.y)*1.5 - sh.ry*0.30;
+    const gh = ctx.createRadialGradient(hx, hy, 0, hx, hy, rmin*0.52);
+    gh.addColorStop(0.00, 'rgba(255,255,255,0.20)');
+    gh.addColorStop(0.55, 'rgba(255,255,255,0.09)');
+    gh.addColorStop(1.00, 'rgba(255,255,255,0)');
+    ctx.fillStyle = gh;
+    ctx.fillRect(0,0,S,S);
+  });
+
+  ctx.restore();
+}
+
+function padNum(n){return String(n).padStart(3,'0')}
+function fileName(t,i){return `${t}-${padNum(i)}-P.png`}
+function rampCSS(type){
+  return `linear-gradient(90deg, ${PALETTES[THEMES[type].pal].colors.join(',')})`;
+}
+
+// ============ UI ============
+function renderTypes(){
+  const el = document.getElementById('types'); el.innerHTML='';
+  Object.entries(THEMES).forEach(([code,p])=>{
+    const d=document.createElement('div');
+    d.className='type'+(code===current?' on':'');
+    d.style.position='relative';
+    d.title = (p.desc? p.desc+' · ':'') + PALETTES[p.pal].name + ' —— 可拖动调整顺序';
+    d.draggable = true;
+    d.ondragstart = e=>{ dragKey=code; d.classList.add('dragging');
+                         e.dataTransfer.effectAllowed='move'; e.dataTransfer.setData('text/plain',code); };
+    d.ondragend   = ()=>{ dragKey=null; d.classList.remove('dragging');
+                          document.querySelectorAll('.type').forEach(x=>x.classList.remove('over')); };
+    d.ondragover  = e=>{ if(!dragKey||dragKey===code) return; e.preventDefault();
+                         e.dataTransfer.dropEffect='move'; d.classList.add('over'); };
+    d.ondragleave = ()=> d.classList.remove('over');
+    d.ondrop      = e=>{ e.preventDefault(); d.classList.remove('over');
+                         if(dragKey && dragKey!==code) reorderThemes(dragKey, code); };
+    d.innerHTML=`${p.custom?'<span class="del" title="删除">×</span>':''}
+      <div class="tn">${labelText(p.name)}<span class="code">${code}</span></div>
+      <div class="ramp" style="background:${rampCSS(code)}"></div>`;
+    d.onclick=(e)=>{
+      if(e.target.classList.contains('del')){ removeTheme(code); return; }
+      current=code; loadThemeP(code); renderTypes(); renderPals(); regen();
+    };
+    el.appendChild(d);
+  });
+
+  const add=document.createElement('div');
+  add.className='type add';
+  add.textContent='＋ 新增主题';
+  add.onclick=()=>{
+    const f=document.getElementById('newform');
+    f.hidden=false;
+    document.getElementById('ntName').focus();
+  };
+  el.appendChild(add);
+}
+
+let dragKey = null;
+
+// 按拖放结果重排主题 —— 顺序直接决定探索页与首页推荐位的展示次序
+function reorderThemes(from, to){
+  const keys = Object.keys(THEMES);
+  const fi = keys.indexOf(from);
+  if(fi < 0) return;
+  keys.splice(fi, 1);
+  keys.splice(keys.indexOf(to), 0, from);
+  const next = {};
+  keys.forEach(k => next[k] = THEMES[k]);
+  Object.keys(THEMES).forEach(k => delete THEMES[k]);
+  Object.assign(THEMES, next);
+  renderTypes(); renderRules(); regen();
+}
+
+// 分配一组尽量未被占用的配色
+function freePalette(){
+  const used = new Set(Object.values(THEMES).map(t=>t.pal));
+  const free = Object.keys(PALETTES).filter(k=>!used.has(k));
+  return free.length ? free[0] : Object.keys(PALETTES)[Object.keys(THEMES).length % 10];
+}
+
+function addTheme(name, desc){
+  const nums = Object.keys(THEMES).map(c=>parseInt(c.split('-')[1])||0);
+  const code = 'C-' + (Math.max(0,...nums) + 1);
+  THEMES[code] = { name, desc, pal:freePalette(), custom:true };
+  themeP[code] = defaultP();
+  current = code;
+  renderTypes(); renderPals(); renderRules(); regen();
+}
+
+function removeTheme(code){
+  if(Object.keys(THEMES).length <= 1) return;
+  delete THEMES[code];
+  if(current===code) current = Object.keys(THEMES)[0];
+  renderTypes(); renderPals(); renderRules(); regen();
+}
+
+// ============ 配色派生 · 运营只调两个参数，四档色由规则生成 ============
+function hslToHex(h,s,l){
+  h=((h%360)+360)%360; s/=100; l/=100;
+  const k=n=>(n+h/30)%12;
+  const a=s*Math.min(l,1-l);
+  const f=n=>{const v=l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));
+    return Math.round(v*255).toString(16).padStart(2,'0');};
+  return '#'+(f(0)+f(8)+f(4)).toUpperCase();
+}
+
+// 由色相与浓度派生四档 —— 明度递增、饱和度递减、色相小幅漂移
+function derivePalette(hue, sat){
+  const s = Math.max(28, Math.min(48, sat));      // 浓度硬夹
+  const l = 74;                                    // 基准明度
+  return [
+    hslToHex(hue,      s,       l),
+    hslToHex(hue - 5,  s*0.92,  Math.min(88, l+8)),
+    hslToHex(hue - 14, s*0.58,  Math.min(91, l+14)),
+    hslToHex(hue - 26, s*0.34,  Math.min(93, l+19))
+  ];
+}
+
+function renderPals(){
+  const el=document.getElementById('pals'); el.innerHTML='';
+  Object.entries(PALETTES).forEach(([key,p])=>{
+    const d=document.createElement('div');
+    d.className='pal'+(THEMES[current].pal===key?' on':'');
+    d.innerHTML=`${p.custom?'<span class="pdel" title="删除">×</span>':''}
+      <div class="pnm">${labelText(p.name)}${p.brand?'<span class="brandtag">品牌色相</span>':''}</div>
+      <div class="sw">${p.colors.map(c=>`<i style="background:${c}"></i>`).join('')}</div>`;
+    d.onclick=(e)=>{
+      if(e.target.classList.contains('pdel')){ removePalette(key); return; }
+      THEMES[current].pal=key; renderPals(); renderTypes(); renderRules(); regen();
+    };
+    el.appendChild(d);
+  });
+
+  const add=document.createElement('div');
+  add.className='pal addpal';
+  add.textContent='＋ 自定义配色';
+  add.onclick=()=>{ document.getElementById('palform').hidden=false; updatePalPreview(); };
+  el.appendChild(add);
+}
+
+function updatePalPreview(){
+  const h=parseInt(document.getElementById('hue').value);
+  const s=parseInt(document.getElementById('sat').value);
+  const cols=derivePalette(h,s);
+  document.getElementById('vHue').textContent=h;
+  document.getElementById('vSat').textContent=s;
+  document.getElementById('pfPrev').innerHTML=cols.map(c=>`<i style="background:${c}"></i>`).join('');
+  document.getElementById('pfHex').textContent=cols.join(' ');
+  return cols;
+}
+
+// ============ 自定义配色历史 · 仅本次会话有效 ============
+let PAL_HISTORY = [];
+
+function pushHistory(name, hue, sat){
+  PAL_HISTORY = PAL_HISTORY.filter(x=>!(x.hue===hue && x.sat===sat && x.name===name));
+  PAL_HISTORY.unshift({ name, hue, sat, colors:derivePalette(hue,sat) });
+  if(PAL_HISTORY.length>10) PAL_HISTORY.length=10;
+  renderHist();
+}
+
+function renderHist(){
+  const t=document.getElementById('histT'), el=document.getElementById('hist');
+  if(!PAL_HISTORY.length){ t.hidden=true; return; }
+  t.hidden=false;
+  el.innerHTML='';
+  PAL_HISTORY.forEach(hitem=>{
+    const d=document.createElement('div');
+    d.className='hchip';
+    d.title=`${hitem.name} · H${hitem.hue}° / 浓度 ${hitem.sat} —— 点选恢复`;
+    d.innerHTML=hitem.colors.map(c=>`<i style="background:${c}"></i>`).join('');
+    d.onclick=()=>restoreFromHistory(hitem);
+    el.appendChild(d);
+  });
+}
+
+// 恢复：已存在则直接应用，已删除则重新建入
+function restoreFromHistory(hitem){
+  let key = Object.keys(PALETTES).find(k=>
+    PALETTES[k].custom && PALETTES[k].name===hitem.name &&
+    PALETTES[k].hue===hitem.hue && PALETTES[k].sat===hitem.sat);
+  if(!key){
+    key='p'+Date.now().toString(36);
+    PALETTES[key]={ name:hitem.name, hue:hitem.hue, sat:hitem.sat,
+                    colors:hitem.colors, custom:true };
+  }
+  THEMES[current].pal=key;
+  renderPals(); renderTypes(); renderRules(); regen();
+}
+
+function addPalette(name, hue, sat){
+  const key='p'+Date.now().toString(36);
+  PALETTES[key]={ name, hue, sat, colors:derivePalette(hue,sat), custom:true };
+  THEMES[current].pal=key;
+  pushHistory(name, hue, sat);
+  renderPals(); renderTypes(); renderRules(); regen();
+}
+
+function removePalette(key){
+  if(!PALETTES[key] || !PALETTES[key].custom) return;
+  const fallback=Object.keys(PALETTES).find(k=>k!==key);
+  Object.values(THEMES).forEach(t=>{ if(t.pal===key) t.pal=fallback; });
+  delete PALETTES[key];
+  renderPals(); renderTypes(); renderRules(); regen();
+}
+
+
+// ══════════ 播放器底图 ══════════
+// 浅底，与产品界面同一明度层级；色雾取主题色相，避免从列表页进来时的断层
+
+const PB_VARIANTS = [
+  { n:'对角双心', d:'右上与左下各一团，中心与文字区留净，最接近现有设计稿' },
+  { n:'顶部环抱', d:'色雾横贯上方，圆形封面区被托住，下半屏最干净' },
+  { n:'中心晕开', d:'一团柔和光晕居中，圆形封面区自带底衬，整体最含蓄' }
+];
+
+function drawPlayerBG(canvas, type, index, W, H, variant){
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  const pal = PALETTES[THEMES[type].pal];
+  const h0 = hexToHsl(pal.colors[0]).h;
+  const rng = mulberry32(hashStr(type + '#pb' + variant + '#' + index));
+
+  // 底色取主题色相的极浅色，而非固定米色。
+  // 米色偏黄（约 55°），遇上青蓝系光晕会互补相消，混出灰浊 —— 这是之前发脏的原因。
+  const BASE = `hsl(${h0.toFixed(1)}, 16%, 95.5%)`;
+  ctx.fillStyle = BASE;
+  ctx.fillRect(0, 0, W, H);
+
+  // [相对x, 相对y, 相对半径, 色相偏移, 明度]
+  const LAY = [
+    [[0.86, 0.20, 0.62, 0, 85], [0.10, 0.74, 0.58, 10, 87]],
+    [[0.50, 0.10, 0.92, 0, 86], [0.82, 0.30, 0.44, 12, 88]],
+    [[0.50, 0.34, 0.78, 0, 86], [0.24, 0.66, 0.40, 10, 89]]
+  ][variant];
+
+  LAY.forEach(([cx, cy, r, dh, L]) => {
+    const jx = (rng() - 0.5) * 0.05, jy = (rng() - 0.5) * 0.04;
+    const X = W * (cx + jx), Y = H * (cy + jy), R = W * r * 1.5;
+    const g = ctx.createRadialGradient(X, Y, 0, X, Y, R);
+    g.addColorStop(0.00, `hsla(${(h0 + dh).toFixed(1)}, 36%, ${L}%, .80)`);
+    g.addColorStop(0.38, `hsla(${(h0 + dh * .6).toFixed(1)}, 29%, ${(L + 3).toFixed(1)}%, .48)`);
+    g.addColorStop(0.76, `hsla(${h0.toFixed(1)}, 21%, ${(L + 6).toFixed(1)}%, .15)`);
+    g.addColorStop(1.00, `hsla(${h0.toFixed(1)}, 16%, 95.5%, 0)`);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  });
+
+  // 提亮层同样取主题色相的白，不用暖白，避免二次混浊
+  const gd = ctx.createLinearGradient(0, H * 0.58, 0, H);
+  gd.addColorStop(0, `hsla(${h0.toFixed(1)}, 22%, 98%, 0)`);
+  gd.addColorStop(1, `hsla(${h0.toFixed(1)}, 22%, 98%, .50)`);
+  ctx.fillStyle = gd; ctx.fillRect(0, 0, W, H);
+
+  const gt = ctx.createLinearGradient(0, 0, 0, H * 0.16);
+  gt.addColorStop(0, `hsla(${h0.toFixed(1)}, 22%, 98%, .40)`);
+  gt.addColorStop(1, `hsla(${h0.toFixed(1)}, 22%, 98%, 0)`);
+  ctx.fillStyle = gt; ctx.fillRect(0, 0, W, H);
+}
+
+const PL_ICON = {
+  prev:'<svg width="30" height="30" viewBox="0 0 24 24" fill="#9BAF8C"><path d="M6 6h2.2v12H6zM20 6v12l-9-6z"/></svg>',
+  next:'<svg width="30" height="30" viewBox="0 0 24 24" fill="#9BAF8C"><path d="M15.8 6H18v12h-2.2zM4 6l9 6-9 6z"/></svg>',
+  pause:'<svg width="27" height="27" viewBox="0 0 24 24" fill="#fff"><rect x="6.5" y="5" width="4" height="14" rx="1.4"/><rect x="13.5" y="5" width="4" height="14" rx="1.4"/></svg>',
+  list:'<svg width="22" height="22" viewBox="0 0 24 24" fill="#829E71"><rect x="3" y="5" width="4" height="2.4" rx="1"/><rect x="9" y="5" width="12" height="2.4" rx="1.2"/><rect x="3" y="10.8" width="4" height="2.4" rx="1"/><rect x="9" y="10.8" width="12" height="2.4" rx="1.2"/><rect x="3" y="16.6" width="4" height="2.4" rx="1"/><rect x="9" y="16.6" width="12" height="2.4" rx="1.2"/></svg>'
+};
+
+// 默认「顶部环抱」，运营可循环切换
+let plVariant = 1;
+
+// 当前在播放器里预览的曲目：记录主题与位次，换一批时自动跟随
+let plTrack = null;
+function currentTrack(){
+  if(plTrack && THEMES[plTrack.code]) return plTrack;
+  return { code: Object.keys(THEMES)[0], pos: 1 };
+}
+function trackInfo(t){
+  const L = LABELS[t.code] || FALLBACK;
+  const [nm, lv, du] = L[(t.pos - 1) % L.length];
+  return { nm, lv, du, idx: seedFor(t.code) + t.pos - 1, theme: THEMES[t.code].name };
+}
+
+// 每个主题各自的批次偏移 —— 换一批只重掷当前主题
+const themeSeed = {};
+
+// 每个主题各自的微调参数 —— 切主题时一并切换，互不影响
+const themeP = {};
+function defaultP(){
+  return { layers:DEFAULTS.layers, form:DEFAULTS.form/100, dense:DEFAULTS.dense/100,
+           spread:DEFAULTS.spread/100, core:DEFAULTS.core/100 };
+}
+function saveThemeP(){ themeP[current] = { ...P }; }
+function loadThemeP(code){
+  P = themeP[code] ? { ...themeP[code] } : defaultP();
+  const put = (id, v, lab) => {
+    const el = document.getElementById(id); if(el) el.value = v;
+    const t = document.getElementById(lab); if(t) t.textContent = v;
+  };
+  put('spread', Math.round(P.spread*100), 'vSpread');
+  put('layers', P.layers,                 'vLayers');
+  put('form',   Math.round(P.form*100),   'vForm');
+  put('core',   Math.round(P.core*100),   'vCore');
+  put('dense',  Math.round(P.dense*100),  'vDense');
+}
+function seedFor(code){
+  const base = Math.max(0, parseInt(document.getElementById('start').value) || 0);
+  return base + (themeSeed[code] || 0);
+}
+
+function renderPlayerScreen(){
+  const el = document.getElementById('screenPlayer');
+  if(!el) return;
+  const t = currentTrack();
+  const info = trackInfo(t);
+
+  el.innerHTML = statusBar() + `
+    <canvas class="plbg"></canvas>
+    <div class="plui">
+      <div class="plnav">
+        <span class="bk">‹</span>
+        <span class="tt">${labelText(info.theme)}</span>
+        <span class="pill">! 我感到不适</span>
+      </div>
+      <div class="pldisc"></div>
+      <div class="plmeta">
+        <div class="mt">
+          <div class="t1">${labelText(info.nm)}</div>
+          <div class="t2">${labelText(info.theme)}</div>
+        </div>
+        <span class="ls">${PL_ICON.list}</span>
+      </div>
+      <div class="plbar"><div class="tk"><i></i></div>
+        <div class="tm"><span>00:00</span><span>${info.du}</span></div></div>
+      <div class="plctrl">${PL_ICON.prev}<span class="pp">${PL_ICON.pause}</span>${PL_ICON.next}</div>
+    </div>
+    <div class="homebar"></div>`;
+
+  const cv = el.querySelector('.plbg');
+  drawPlayerBG(cv, t.code, info.idx, 786, 1704, plVariant);
+  cv.style.zIndex = '0';
+  el.querySelector('.plui').style.zIndex = '2';
+  const sb = el.querySelector('.sbar');
+  sb.style.zIndex = '3'; sb.style.background = 'transparent';
+
+  const nm = document.getElementById('plName');
+  if(nm) nm.textContent = (plVariant+1) + ' / 3 · ' + PB_VARIANTS[plVariant].n
+                        + ' · ' + fileName(t.code, info.idx).replace('.png','');
+  markSelected();
+}
+
+// 在两台手机里高亮当前正在播放器预览的那张封面
+function markSelected(){
+  const t = currentTrack();
+  document.querySelectorAll('.thumb').forEach(el => el.classList.remove('sel'));
+  document.querySelectorAll('.thumb canvas').forEach(cv => {
+    if(cv.dataset.code === t.code && +cv.dataset.pos === t.pos)
+      cv.parentElement.classList.add('sel');
+  });
+}
+
+function regen(){
+  const n = Math.max(1,Math.min(60,parseInt(document.getElementById('count').value)||20));
+  const start = seedFor(current);
+  const rounded = document.getElementById('rounded').checked;
+
+  const grid=document.getElementById('grid'); grid.innerHTML='';
+  for(let i=0;i<n;i++){
+    const idx=start+i;
+    const cell=document.createElement('div'); cell.className='cell';
+    const cv=document.createElement('canvas');
+    cv.title='点击下载 '+fileName(current,idx);
+    cv.onclick=()=>downloadCover(current, idx);
+    cell.appendChild(cv);
+    const cap=document.createElement('div'); cap.className='cap';
+    cap.textContent=fileName(current,idx).replace('.png',''); cell.appendChild(cap);
+    grid.appendChild(cell);
+    drawCover(cv,current,idx,rounded);
+  }
+  renderPhone(rounded);
+  const pal = PALETTES[THEMES[current].pal];
+  document.getElementById('palBadge').innerHTML =
+    `<i>${pal.colors.map(c=>`<b style="background:${c}"></b>`).join('')}</i>` +
+    `${labelText(THEMES[current].name)} · ${labelText(pal.name)}`;
+  renderPlayerScreen();
+  document.getElementById('status').textContent='';
+}
+
+// ============ 原型预览 ============
+const LABELS = {
+  'C-1':[['海边的午后','入门','28:00'],['林间落雨','进阶','45:00'],['溪水与石','入门','30:00'],['森林清晨','入门','35:00']],
+  'C-2':[['钵音清晨','入门','18:00'],['一盏茶的时间','熟练','12:00'],['远山','入门','25:00'],['寂静心安','进阶','20:00']],
+  'C-3':[['θ 波 · 入睡前','进阶','40:00'],['α 波 · 静息','入门','20:00'],['δ 波 · 深眠','熟练','60:00'],['γ 波 · 聚焦','挑战','15:00']],
+  'C-4':[['轻拍水面','入门','08:00'],['纸张展开','入门','06:00'],['布料摩擦','进阶','10:00'],['持续喝水','入门','07:00']],
+  'C-5':[['木音 · 肝','熟练','22:00'],['水音 · 肾','入门','22:00'],['土音 · 脾','进阶','22:00'],['火音 · 心','熟练','22:00']]
+};
+const FALLBACK = [['内容一','入门','15:00'],['内容二','进阶','20:00'],['内容三','熟练','25:00'],['内容四','入门','18:00']];
+
+const ICON = {
+  sig:'<svg width="20" height="13" viewBox="0 0 18 12" fill="#46433D"><rect x="0" y="8" width="3.2" height="4" rx="1"/><rect x="4.9" y="5.4" width="3.2" height="6.6" rx="1"/><rect x="9.8" y="2.7" width="3.2" height="9.3" rx="1"/><rect x="14.7" y="0" width="3.2" height="12" rx="1"/></svg>',
+  wifi:'<svg width="18" height="13" viewBox="0 0 17 12" fill="none" stroke="#46433D" stroke-width="1.7" stroke-linecap="round"><path d="M1 3.6a11 11 0 0 1 15 0"/><path d="M3.8 6.6a7.2 7.2 0 0 1 9.4 0"/><path d="M6.6 9.5a3.2 3.2 0 0 1 3.8 0"/></svg>',
+  bat:'<svg width="29" height="14" viewBox="0 0 27 13" fill="none"><rect x=".6" y=".6" width="23" height="11.8" rx="3.4" stroke="#46433D" stroke-opacity=".36"/><rect x="2.3" y="2.3" width="19.6" height="8.4" rx="2" fill="#46433D"/><path d="M25 4.6v3.8a2.1 2.1 0 0 0 0-3.8z" fill="#46433D" fill-opacity=".38"/></svg>',
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/></svg>',
+  book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/></svg>',
+  me:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 21c1.6-4.2 4.4-6.2 7.5-6.2s5.9 2 7.5 6.2"/></svg>'
+};
+
+function statusBar(bg){
+  return `<div class="island"></div>
+    <div class="sbar"${bg?` style="background:${bg}"`:''}><span>9:41</span>
+      <span class="icons">${ICON.sig}${ICON.wifi}${ICON.bat}</span></div>`;
+}
+function tabBar(active){
+  const t=(k,n,on)=>`<div class="tb${on?' on':''}">${ICON[k]}<span>${n}</span></div>`;
+  return `<div class="tabbar">
+    ${t('home','首页',active==='home')}${t('book','课程',active==='book')}${t('me','我的',false)}
+  </div><div class="homebar"></div>`;
+}
+function coverRow(code, rec){
+  const p = THEMES[code], L = LABELS[code] || FALLBACK;
+  let cards='';
+  for(let i=1;i<=4;i++){
+    const idx = seedFor(code) + i - 1;
+    const [nm,lv,du] = L[(i-1) % L.length];
+    cards+=`<div class="pcard">
+      <div class="thumb">
+        <canvas data-code="${code}" data-idx="${idx}" data-pos="${i}"></canvas>
+        <span class="lv">${lv}</span><span class="dur">${du}</span><span class="play"><svg viewBox="0 0 12 13.5" fill="#fff"><path d="M3.08 13.03l7.61-4.54c1.3-.84 1.3-2.86 0-3.7L3.08.26C1.7-.5 0 .51 0 2.11v9.07c0 1.69 1.7 2.7 3.08 1.85z"/></svg>
+      </div>
+      <div class="pn">${nm}</div>
+    </div>`;
+  }
+  return `<div class="prow">
+    <div class="prow-h">${rec?'<span class="rec">推荐</span>':''}<span class="pt">${labelText(p.name)}</span>
+      <span class="pmore">共12个<i>›</i></span></div>
+    <div class="pcards">${cards}</div>
+  </div>`;
+}
+
+function renderPhone(rounded){
+  const codes = Object.keys(THEMES);
+  const first = codes[0];          // 首页推荐位与探索页第一组保持一致
+
+  document.getElementById('screenHome').innerHTML = statusBar() + `
+    <div class="scroll">
+      <div class="pgreet">早上好，杰伦</div>
+      <div class="banner">
+        <div class="bl">
+          <div class="b1">全新上架 ASMR 课程啦<span class="tagnew">上新</span></div>
+          <div class="b2">36 个内容随心练</div>
+        </div>
+        <div class="bbtn">去看看 ›</div>
+      </div>
+      <div class="emptycard">
+        <span class="glow g1"></span>
+        <span class="glow g2"></span>
+        <div class="ring"></div>
+        <div class="ring2"></div>
+        <div class="et">您还没有加入任何正念练习</div>
+        <div class="ebtn">探索其他课程</div>
+        <div class="ehelp">如需帮助<b>可联系工作人员</b></div>
+      </div>
+      ${coverRow(first, true)}
+      <div class="endline">到底啦</div>
+    </div>` + tabBar('home');
+
+  document.getElementById('screenExplore').innerHTML = statusBar('#FFFDF8') + `
+    <div class="scroll">
+      <div class="ptabwrap">
+        <div class="ptab"><span>八周正念</span><span class="on">探索</span></div>
+      </div>
+      ${codes.map((c,i)=>coverRow(c, i===0)).join('')}
+      <div class="endline">到底啦</div>
+    </div>` + tabBar('book');
+
+  document.querySelectorAll('.thumb canvas').forEach(cv=>{
+    drawCover(cv, cv.dataset.code, parseInt(cv.dataset.idx), rounded);
+    cv.parentElement.title = '点击在播放器中预览';
+    cv.parentElement.onclick = () => {
+      plTrack = { code: cv.dataset.code, pos: +cv.dataset.pos };
+      renderPlayerScreen();
+    };
+  });
+}
+
+function renderRules(){
+  const tb=document.getElementById('ruleRows'); tb.innerHTML='';
+  Object.entries(THEMES).forEach(([code,p])=>{
+    const pal = PALETTES[p.pal];
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${labelText(p.name)}</td><td class="m">${code}</td>
+      <td>${labelText(pal.name)}</td>
+      <td class="m">${pal.colors.join(' · ')}</td>
+      <td><div class="rampcell" style="background:${rampCSS(code)}"></div></td>`;
+    tb.appendChild(tr);
+  });
+}
+
+function exportSize(){
+  const v = parseInt(document.getElementById('size').value);
+  return Math.max(50, Math.min(2000, isNaN(v) ? 300 : v));
+}
+
+// 按导出尺寸重新绘制后下载（预览始终 300，导出用设定值）
+function downloadCover(type, idx){
+  const tmp = document.createElement('canvas');
+  drawCover(tmp, type, idx, document.getElementById('rounded').checked, exportSize());
+  downloadOne(tmp, fileName(type, idx));
+}
+
+function downloadOne(canvas,name){
+  const a=document.createElement('a'); a.download=name;
+  a.href=canvas.toDataURL('image/png'); a.click();
+}
+
+async function downloadAll(){
+  const n=Math.max(1,Math.min(60,parseInt(document.getElementById('count').value)||20));
+  const start=seedFor(current);
+  const rounded=document.getElementById('rounded').checked;
+  const px=exportSize();
+  const st=document.getElementById('status'), tmp=document.createElement('canvas');
+  for(let i=0;i<n;i++){
+    const idx=start+i;
+    drawCover(tmp,current,idx,rounded,px);
+    downloadOne(tmp,fileName(current,idx));
+    st.textContent=`导出中 ${i+1} / ${n}`;
+    await new Promise(r=>setTimeout(r,260));
+  }
+  st.textContent=`已导出 ${n} 张 · ${THEMES[current].name} · ${px}×${px}`;
+}
+
+// 绑定
+const bindRange=(id,key,valId,scale)=>{
+  const el=document.getElementById(id);
+  el.oninput=()=>{
+    P[key]= scale ? el.value/100 : parseInt(el.value);
+    document.getElementById(valId).textContent=el.value;
+    saveThemeP();
+    regen();
+  };
+};
+bindRange('spread','spread','vSpread',true);
+bindRange('layers','layers','vLayers',false);
+bindRange('form','form','vForm',true);
+bindRange('core','core','vCore',true);
+bindRange('dense','dense','vDense',true);
+
+document.getElementById('gen').onclick=()=>{
+  themeSeed[current] = (themeSeed[current] || 0) + 1000;
+  regen();
+};
+document.getElementById('count').onchange=regen;
+document.getElementById('start').onchange=regen;
+document.getElementById('rounded').onchange=regen;
+document.getElementById('size').oninput=()=>{
+  const px=exportSize();
+  document.getElementById('sizeHint').textContent=`点封面单独导出 · ${px}×${px}`;
+};
+document.getElementById('dlAll').onclick=downloadAll;
+
+document.getElementById('ntOk').onclick=()=>{
+  const n=document.getElementById('ntName').value.trim();
+  if(!n){ document.getElementById('ntName').focus(); return; }
+  const d=document.getElementById('ntDesc').value.trim();
+  addTheme(n, d);
+  document.getElementById('ntName').value='';
+  document.getElementById('ntDesc').value='';
+  document.getElementById('newform').hidden=true;
+};
+document.getElementById('ntCancel').onclick=()=>{
+  document.getElementById('newform').hidden=true;
+};
+['ntName','ntDesc'].forEach(id=>{
+  document.getElementById(id).onkeydown=e=>{ if(e.key==='Enter') document.getElementById('ntOk').click(); };
+});
+
+document.getElementById('hue').oninput = updatePalPreview;
+document.getElementById('sat').oninput = updatePalPreview;
+document.getElementById('npOk').onclick=()=>{
+  const nm=document.getElementById('npName').value.trim();
+  if(!nm){ document.getElementById('npName').focus(); return; }
+  addPalette(nm,
+    parseInt(document.getElementById('hue').value),
+    parseInt(document.getElementById('sat').value));
+  document.getElementById('npName').value='';
+  document.getElementById('palform').hidden=true;
+};
+document.getElementById('npCancel').onclick=()=>{ document.getElementById('palform').hidden=true; };
+document.getElementById('npName').onkeydown=e=>{ if(e.key==='Enter') document.getElementById('npOk').click(); };
+
+resetToDefaults();
+document.getElementById('plSwitch').onclick = () => {
+  plVariant = (plVariant + 1) % PB_VARIANTS.length;
+  const start = Math.max(0, parseInt(document.getElementById('start').value) || 0);
+  renderPlayerScreen();
+};
+document.getElementById('plExport').onclick = () => {
+  const t = currentTrack(), info = trackInfo(t);
+  const tmp = document.createElement('canvas');
+  drawPlayerBG(tmp, t.code, info.idx, 1179, 2556, plVariant);
+  downloadOne(tmp, `${t.code}-${padNum(info.idx)}-player-${plVariant+1}-BG.png`);
+};
+
+renderTypes();
+renderPals();
+renderHist();
+renderRules();
+regen();
+
+// 从后退/前进缓存恢复时也重置
+window.addEventListener('pageshow', e=>{ if(e.persisted){ resetToDefaults(); regen(); } });
+if(parent!==window){
+  parent.postMessage({ayuTool:'ready',width:innerWidth,height:innerHeight},'*');
+  addEventListener('keydown',e=>{
+    if(e.key!=='Escape'||e.isComposing||e.repeat||e.defaultPrevented)return;
+    const open=document.querySelector('#newform:not([hidden]),#palform:not([hidden])');
+    if(open)open.hidden=true;
+    else parent.postMessage({ayuTool:'escape'},'*');
+  });
+}
+</script>
+</body>
+</html>

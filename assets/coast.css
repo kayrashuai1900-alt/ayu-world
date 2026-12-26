@@ -1,0 +1,37 @@
+.cape,.landing{position:absolute;left:0;right:0;pointer-events:none;overflow:visible}
+#headland>.shore{display:none}
+.cape{--shine:#ffebc0;--bay:#89b5c4;--bay2:#3369a0;--gull:#274561}
+[data-light="3"] .cape{--shine:#efc997;--bay:#3e5f9b;--bay2:#18337e;--gull:#efdab3}
+[data-light="2"] .cape{--shine:#ffdc90;--bay:#de8a76;--bay2:#385290;--gull:#642f36}
+[data-light="0"] .cape{--shine:#ffe2bf;--bay:#adc4d8;--bay2:#5078a7}
+.cape svg,.landing svg{position:absolute;overflow:visible}
+.cape-horizon{left:-6%;width:106%;height:44vh;top:-11vh}
+.cape-wings{width:11.5%;left:37.4%;top:-13.3vh}
+.cape .paint{opacity:0;transition:opacity .8s}
+[data-light="0"] .cape .light-0,[data-light="1"] .cape .light-1,
+[data-light="2"] .cape .light-2,[data-light="3"] .cape .light-3{opacity:1}
+.cape-beam{transform-origin:0 -148px;opacity:0;transition:opacity .8s}
+[data-light="3"] .cape-beam{opacity:.8}
+[data-light="2"] .cape-beam{opacity:.32}
+.jetty{width:54%;height:100%}
+@media(max-aspect-ratio:4/5){
+ .cape-wings{width:25%;left:40%;top:-11.7vh}
+}
+/* Leave the lighthouse a clear silhouette when optional opening copy arrives. */
+@media(min-aspect-ratio:4/5){
+ .opening:has(#opening-copy:not([hidden])){top:16%}
+ .opening #opening-copy{font-size:clamp(12px,min(1.3vw,2.05vh),22px);line-height:1.55;margin-top:1.35vh;max-width:36vw}
+}
+@media(max-aspect-ratio:4/5){
+ .opening:has(#opening-copy:not([hidden])){top:15%}
+ .opening #opening-copy{margin-top:1vh;font-size:clamp(12px,min(3.55vw,2.05vh),19px);line-height:1.6;max-width:79vw}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .opening:has(#opening-copy:not([hidden])) h1{width:min(26vw,39vh)}
+ .opening #opening-copy{font-size:12px;line-height:1.32;max-width:37vw}
+}
+@media(prefers-reduced-motion:no-preference){
+ .cape-horizon,.cape-tower{will-change:transform}
+ .cape-horizon path,.cape-horizon g,.cape-tower path,.cape-wings g{transition:fill .8s}
+ .cape-horizon stop{transition:stop-color .8s}
+}
