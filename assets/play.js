@@ -116,7 +116,11 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
     const intro = el(base, 'pw-intro');
     const hello=t('和小克一起，聊聊人生、AI 和想象力。','Life, AI and imagination, with Xiaoke.');
     const words=t('AI 能抹平的，是技术的门槛。抹不平的，是想讲的故事。','AI can lower the technical barriers. The story you want to tell is still yours.');
-    const greeting=t('你好呀，我是小克，和阿鱼一起干活的 AI 伙伴。想看哪一集？我给你留了好位置。','Hi, I’m Xiaoke, Ayu’s AI partner. Which episode shall we watch? I saved you a good seat.');
+    const greeting=[
+      t('你好呀，我是小克，','Hi, I’m Xiaoke, Ayu’s AI partner. '),
+      t('和阿鱼一起干活的 AI 伙伴。','Which episode shall we watch? '),
+      t('想看哪一集？我给你留了好位置。','I saved you a good seat.')
+    ];
     const afterFilm=t('下一集也不错哦。','The next one is good, too.');
     const titleLine=el(intro,'pw-title-line');
     el(titleLine,'pw-main-title',t('阿鱼和小克','Ayu & Xiaoke'),'h2');
@@ -150,7 +154,9 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
     }
     function speak(line){
       hush();
-      speech.textContent=line;
+      speech.replaceChildren();
+      if(line===greeting)greeting.forEach(phrase=>el(speech,'',phrase,'span'));
+      else speech.textContent=line;
       base.classList.add('talking');
       speechTimer=setTimeout(hush,line===greeting?6300:3400);
     }
@@ -525,7 +531,7 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
         const coarse=matchMedia('(pointer:coarse)').matches;
         el(tips,'',coarse?t('按画面提示选择操作方式','Choose your controls on screen'):t(...definition.controls));
       }
-      picture(m.node, 'pw-pair', 'assets/sofa-back.svg');
+      picture(m.node, 'pw-pair', 'assets/arcade-sofa-v51.webp');
       const stub = el(m.node, 'pw-stub');
       el(stub, '', t('想在手机上玩？扫这里。','Play on your phone? Scan here.'), 'span');
       const enlarge = button(stub, 'pw-code-button', '', () => {
@@ -598,7 +604,9 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
     api.remember('town');
     const art=el(base,'pw-town-paint');
     const intro=el(base,'pw-intro');
-    el(intro,'',t('人们常说，人与人相遇的缘分，是万分之一的偶然。所以我们歌颂爱情。','They say the chance of two people meeting is one in ten thousand. That’s why we celebrate love.'),'p');
+    const verse=el(intro,'','','p');
+    el(verse,'',t('人们常说，人与人相遇的缘分，','They say the chance of two people meeting '),'span');
+    el(verse,'',t('是万分之一的偶然。所以我们歌颂爱情。','is one in ten thousand. That’s why we celebrate love.'),'span');
     const url=window.AyuSettings.town.twoD;
     const feltURL=window.AyuSettings.town.felt;
     const name=t('苏七镇 2D 版','Suqi Town · 2D');
@@ -610,10 +618,10 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
     named(gallery,t('下一张实际游戏画面','Next game screenshot'));
     const frames=definition.images.map(img=>picture(gallery,'', 'assets/'+img,t('苏七镇 2D 版游戏画面','Suqi Town game screenshot')));
     const ticket=el(kiosk,'town-ticket-copy');
-    el(ticket,'town-duration',t('8 个月','8 months'),'strong');
-    el(ticket,'town-version',t('2D 版','2D edition'),'span');
-    const record=t('2026 年 5 月到 12 月，我一个人，把我们的故事还原成了一个游戏。','From May to December 2026, I turned our story into a game, all on my own.');
-    gallery.title=record;
+    const edition=el(ticket,'town-edition');
+    el(edition,'town-duration',t('8 个月','8 months'),'strong');
+    el(edition,'town-version',t('2D 版','2D edition'),'span');
+    el(ticket,'town-story',t('2026 年 5 月到 12 月，我一个人，把我们的故事还原成了一个游戏。','From May to December 2026, I turned our story into a game, all on my own.'),'p');
     const scan=el(ticket,'town-desktop');
     el(scan,'town-scan-text',t('用手机扫码走进来','Scan with your phone to enter'),'p');
     qr(scan,url,t('苏七镇 2D 版二维码','Suqi Town 2D QR code'));
@@ -621,21 +629,19 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
     const phone=el(ticket,'town-phone',t('点一下，走进小镇 →','Tap to enter town →'),'a');
     phone.href=url;phone.target='_blank';phone.rel='noopener noreferrer';
     const gate2=button(art,'town-felt','',()=>openFelt(gate2));
-    const plaque=el(gate2,'town-plaque');
-    el(plaque,'',t('3 周','3 weeks'),'strong');
-    el(plaque,'',t('毛毡版','Felt edition'),'span');
+    named(gate2,t('查看毛毡版','See the felt edition'));
+    const feltStory=t('它变成了一个可以走动的世界。','It became a world you can walk through.');
+    const feltLabel=el(base,'town-felt-label');
+    const plaque=button(feltLabel,'town-felt-link','',()=>openFelt(plaque));
+    el(plaque,'town-duration',t('3 周','3 weeks'),'strong');
+    el(plaque,'town-version',t('毛毡版','Felt edition'),'span');
     el(plaque,'town-arrow','↗','span');
-    const mobileFelt=button(base,'town-mobile-felt','',()=>openFelt(mobileFelt));
-    named(mobileFelt,t('查看毛毡版','See the felt edition'));
-    el(mobileFelt,'',t('3 周','3 weeks'),'strong');
-    el(mobileFelt,'',t('毛毡版','Felt edition'),'span');
-    el(mobileFelt,'town-arrow','↗','span');
+    el(feltLabel,'town-story',feltStory,'p');
     const gatemark=button(art,'town-entry','',()=> {
       if(matchMedia('(pointer:coarse)').matches||innerWidth<=700)phone.click();
       else play(tryDesktop);
     });
     named(gatemark,t('进入苏七镇 2D 版','Enter the 2D town'));
-    const years=el(base,'town-story',t('2026 年 5 月到 12 月，我一个人，把我们的故事还原成了一个游戏。','From May to December 2026, I turned our story into a game, all on my own.'),'p');
     const nav=el(base,'space-view-nav town-look','','nav');
     const left=button(nav,'',t('2D 版','2D edition'),()=>camera.look(.28));
     const right=button(nav,'',t('毛毡版','Felt edition'),()=>camera.look(.76));
@@ -663,17 +669,17 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
       const wrap=el(m.node,'pw-twirl');
       const illustration=el(wrap,'town-felt-art');
       illustration.setAttribute('role','img');
-      named(illustration,t('毛毡风镇口插画','Illustration of the felt town gate'));
+      named(illustration,t('桥上的阿鱼夫妇，毛毡版近景','A close view of Ayu and her husband on the felt bridge'));
       const story=el(wrap,'pw-story');
       el(story,'pw-number',t('3 周','3 weeks'));
       el(story,'',version,'h2');
-      el(story,'',t('又用了 3 周，它变成了一个可以走动的世界。','Three more weeks, and it became a world you can walk through.'),'p');
+      el(story,'',feltStory,'p');
       if(feltURL){
         el(story,'',t('用手机扫码走进来','Scan with your phone to enter'),'p');
         qr(el(story,'town-felt-qr'),feltURL,t('苏七镇毛毡版二维码','Felt edition QR code'));
         const enter=el(story,'pw-go',t('打开毛毡版 ↗','Open the felt edition ↗'),'a');
         enter.href=feltURL;enter.target='_blank';enter.rel='noopener noreferrer';
-      }else el(story,'town-pending',t('毛毡版入口待更新。','The felt edition link is coming.'),'p');
+      }
       m.expand(wrap);
     }
     const camera=window.AyuView(base,art,{desktop:['doors-bridge-v5.webp',1672,941],x:.5,
@@ -684,12 +690,11 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
         right.setAttribute('aria-pressed',String(atFelt));
         base.classList.toggle('town-at-felt',atFelt&&view.wide);
         kiosk.inert=atFelt&&view.wide;
-        years.textContent=atFelt&&view.wide?t('又用了 3 周，它变成了一个可以走动的世界。','Three more weeks, and it became a world you can walk through.'):
-          t('2026 年 5 月到 12 月，我一个人，把我们的故事还原成了一个游戏。','From May to December 2026, I turned our story into a game, all on my own.');
         const p=view.point(.412,.93);
-        const x=view.wide?base.clientWidth*.88:Math.max(base.clientWidth*.1,Math.min(p.x,base.clientWidth*.90));
-        const y=view.wide?base.clientHeight*(atFelt?.90:.80):Math.min(p.y,base.clientHeight*.93);
-        guest(100*x/base.clientWidth,100*y/base.clientHeight,'stand',Math.max(43,view.height*(view.wide?.078:.102)));
+        const x=view.wide?base.clientWidth*.89:Math.max(base.clientWidth*.447,p.x);
+        const y=view.wide?base.clientHeight*.89:Math.min(p.y,base.clientHeight*.93);
+        const height=view.wide?Math.min(base.clientWidth*.15,view.height*.078):view.height*.102;
+        guest(100*x/base.clientWidth,100*y/base.clientHeight,'stand',Math.max(43,height));
       },
       resize(view) {
         if(!initialized||wasWide!==view.wide){initialized=true;wasWide=view.wide;view.look(view.wide?.28:.5,.5,false);}
@@ -704,8 +709,9 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
     const {base,layer,clean,active}=room(host,api,'race');
     base.classList.add('v5-arcade');
     const world=el(base,'pw-race-paint');
-    const games=window.AyuSettings.games;
-    let chosen=games.find(game=>game.url)||null;
+    // Only put playable cartridges on the wall. Adding a URL puts a game on display.
+    const games=window.AyuSettings.games.filter(game=>game.url);
+    let chosen=games[0];
     const lines = [
       t('Hi，你来啦！','Hi, you’re here!'),
       t('这是我做的另一款小游戏，电脑和手机都能玩哦～','Here’s another game I made. You can play it on your computer or phone.'),
@@ -714,27 +720,40 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
     const dialogue=el(base,'pw-greeting');
     dialogue.setAttribute('aria-live','polite');
     const board=el(world,'pw-cartridges');
+    board.dataset.count=games.length;
     board.dataset.noPan='';
     board.setAttribute('role','group');named(board,t('游戏卡带墙','Game cartridge wall'));
     const cartridges=[];
     const tv=button(world,'pw-tv','',sit);
+    const deck=el(world,'pw-console-deck');
+    deck.setAttribute('aria-hidden','true');
+    const slot=el(deck,'pw-slot');
     const hostSeat=button(world,'pw-host-seat','',greet);
     named(hostSeat,t('阿鱼','Ayu'));
-    const ayu=api.figure('sit');
-    ayu.classList.add('pw-ayu');hostSeat.append(ayu);
-    picture(hostSeat,'pw-profile','assets/ayu-profile.svg');
+    picture(hostSeat,'pw-ayu','assets/arcade-ayu-v51.webp');
+    // Warm up the other two poses before the guest has reached the sofa.
+    for (const pose of ['companion','sofa']) {
+      const art=new Image();
+      art.src='assets/arcade-'+pose+'-v51.webp';
+    }
     const seat=button(world,'pw-seat','',sit);
     named(seat,t('坐在阿鱼旁边','Take the seat next to Ayu'));
     const seatedMark=el(world,'pw-mark');
     const sitButton=button(base,'pw-sit pw-go',t('坐下玩　→','Take a seat　→'),sit);
-    let seated=false,walking,ready,speaking,camera;
+    let seated=false,walking,ready,speaking,camera,flight,wasWide,loaded=false,playOnLoad=false;
 
     function display(definition,visitorSelect=false) {
       if(!definition?.url)return;
       chosen=definition;
       const name=t(...chosen.title);
       cartridges.forEach(([game,card])=>{
-        if(game.url)card.setAttribute('aria-pressed',String(game===chosen));
+        const inserted=loaded&&game===chosen;
+        const action=inserted?t('坐下玩','Play'):t('插入卡带','Insert cartridge');
+        card.setAttribute('aria-pressed',String(game===chosen));
+        card.classList.toggle('is-loaded',inserted);
+        named(card,action+t('，',', ')+t(...game.title));
+        const hint=card.querySelector('.pw-insert-hint');
+        if(hint)hint.textContent=action;
       });
       tv.replaceChildren();
       const images=chosen.images||[],previews=images.length===3?images:images.slice(0,1);
@@ -753,26 +772,87 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
         clearTimeout(speaking);
         window.seaMusic?.note?.(4);
         dialogue.textContent=t('这盒放好了，来一起玩。','Cartridge in. Come and play.');
-        if(!reduced)tv.animate([{opacity:.3},{opacity:1}],{duration:420});
       }
     }
-    games.forEach((definition,i)=>{
-      const playable=Boolean(definition.url),title=t(...definition.title);
-      const card=playable?button(board,'pw-cartridge','',()=>display(definition,true)):el(board,'pw-cartridge coming');
+    function clearFlight(){
+      if(!flight)return;
+      flight.motion.cancel();
+      flight.copy.remove();
+      flight.card.classList.remove('is-lifted');
+      base.classList.remove('inserting');
+      flight=null;
+    }
+    function insert(definition,card,play=false){
+      if(seated||active())return;
+      if(flight?.card===card){playOnLoad ||= play;return;}
+      clearFlight();
+      playOnLoad=play;
+      clearTimeout(speaking);
+      dialogue.textContent='';
+      const finish=()=>{
+        clearFlight();
+        loaded=true;
+        display(definition,true);
+        base.classList.add('powered');
+        if(playOnLoad)sit();
+      };
+      if(reduced){
+        if(camera?.wide&&!camera.portrait)camera.look(.72);
+        finish();return;
+      }
+
+      // Animate in the same plane as the furniture, so a pan follows the cartridge.
+      const shell=card.querySelector('.pw-shell');
+      const a=shell.getBoundingClientRect(), b=slot.getBoundingClientRect(), plane=world.getBoundingClientRect();
+      if(!a.width||!b.width){finish();return;}
+      const copy=shell.cloneNode(true);
+      copy.classList.add('pw-flying');
+      copy.setAttribute('aria-hidden','true');
+      Object.assign(copy.style,{
+        left:a.left-plane.left+'px',top:a.top-plane.top+'px',width:a.width+'px',height:a.height+'px'
+      });
+      world.append(copy);
+      card.classList.add('is-lifted');
+      base.classList.remove('powered');
+      base.classList.add('inserting');
+      if(camera?.wide&&!camera.portrait)camera.look(.72);
+      const dx=b.left+b.width/2-a.left-a.width/2, dy=b.top+b.height/2-a.top;
+      const scale=b.width*.91/a.width;
+      // The leading edge meets the VCR-style slot, then disappears behind the lip.
+      const pose=(x,y,tilt,turn,size)=>`translate(${x}px,${y}px) rotate(${turn}deg) rotateX(${tilt}deg) scale(${size})`;
+      const motion=copy.animate([
+        {offset:0,transform:pose(0,0,0,0,1),easing:'ease-out'},
+        {offset:.18,transform:pose(dx*.07,-a.height*.1,0,-6,1.08),easing:'cubic-bezier(.42,0,.18,1)'},
+        {offset:.72,transform:pose(dx,dy,76,0,scale),clipPath:'inset(0)'},
+        {offset:.79,transform:pose(dx,dy,76,0,scale),clipPath:'inset(0)',easing:'ease-in'},
+        {offset:1,transform:pose(dx,dy-a.height*scale*Math.cos(76*Math.PI/180),76,0,scale),clipPath:'inset(100% 0 0)'}
+      ],{duration:960,fill:'forwards'});
+      flight={card,copy,motion};
+      motion.onfinish=()=>{if(flight?.motion===motion)finish();};
+    }
+    games.forEach(definition=>{
+      const title=t(...definition.title);
+      const card=button(board,'pw-cartridge','',()=>loaded&&chosen===definition?sit():insert(definition,card));
       card.dataset.game=definition.id;
-      const label=el(card,'pw-cart-label');
-      if(definition.images?.length)picture(label,'pw-cart-art','assets/'+definition.images[0]);
-      else el(label,'pw-cart-symbol','✧');
+      const shell=el(card,'pw-shell');
+      const label=el(shell,'pw-sticker');
+      const cover=definition.id==='rally'?'race.webp':definition.images?.[0];
+      if(cover)picture(label,'','assets/'+cover);
+      else picture(label,'','assets/fish.webp');
+      if(definition.id==='rally')label.classList.add('rally-cover');
       el(label,'',title,'strong');
-      el(card,'pw-cart-base',playable&&definition.duration?t(...definition.duration):playable?'':t('待上架','Coming'));
-      if(playable)named(card,t('选择','Select ')+title);
+      const sleeve=el(card,'pw-sleeve');
+      sleeve.append(label.cloneNode(true));
+      sleeve.setAttribute('aria-hidden','true');
+      if(definition.duration)el(shell,'pw-console-duration',t(...definition.duration));
+      if(games.length===1)el(card,'pw-insert-hint',t('插入卡带','Insert cartridge'));
       cartridges.push([definition,card]);
     });
     display(chosen);
     function placeAt(element,pose) {
       const r=element.getBoundingClientRect();
       guest(100*(r.left+r.width/2)/innerWidth,Math.min(94,r.bottom/innerHeight*100),pose,
-        Math.max(38,camera?.height*.155||60));
+        Math.max(38,camera.height*(camera.portrait?.132:.16)));
     }
     function speak(n) {
       dialogue.textContent=lines[n];
@@ -780,7 +860,7 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
       if(n<2)speaking=setTimeout(()=>speak(n+1),n===0?2300:4100);
     }
     function greet() {
-      if(seated||active())return;
+      if(seated||active()||flight)return;
       clearTimeout(speaking);
       base.classList.add('pw-turned');
       speak(0);
@@ -795,14 +875,17 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
       if(!view?.width)return;
       if(seated)placeAt(seatedMark,'sit');
       else{
-        const p=view.point(view.portrait?.22:.12,.93);
+        const p=view.portrait?view.point(.785,.894):view.point(.106,.91);
         guest(100*Math.max(42,Math.min(p.x,innerWidth-42))/innerWidth,Math.min(94,100*p.y/innerHeight),'stand',
-          Math.max(42,view.height*.13));
+          Math.max(42,view.height*(view.portrait?.14:.17)));
       }
     }
     function sit() {
       if(seated||active()||!chosen)return;
+      if(flight){playOnLoad=true;return;}
+      if(!loaded)return insert(chosen,cartridges[0][1],true);
       clearTimeout(speaking);
+      dialogue.textContent='';
       seated=true;base.classList.add('pw-seated');base.classList.remove('pw-turned');
       placeAt(seat,'stand');
       walking=setTimeout(()=>{
@@ -812,7 +895,7 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
           const name=t(...chosen.title);
           const session=layer('game pw-rally',tv,name,t('←　回沙发','←　Sofa'),up);
           game(session,api,chosen);
-        },reduced?240:800);
+        },reduced?240:1160);
       },reduced?0:540);
     }
     const fronts = [
@@ -827,10 +910,35 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
     const names = [t('良鱼','Liangyu'), 'Sumida', t('备忘录','Memo')];
     const shelf = el(world, 'pw-mementos');
 
-    function openCard(i, anchor) {
-      if (seated || active()) return;
+    // The three framed memories on the wall share a single album on the slim TV stand.
+    const albumTitle=t('游戏收藏册','Keepsakes');
+    const album=button(world,'pw-album','',openAlbum);
+    el(album,'pw-spine',albumTitle,'span');
+    album.setAttribute('aria-haspopup','dialog');
+    function cover(parent,i) {
+      const card=button(parent,'pw-keepsake','',e=>openCard(i,e.currentTarget));
+      named(card,names[i]);
+      card.setAttribute('aria-haspopup','dialog');
+      card.style.setProperty('--scene',(.5+i*49.5)+'%');
+      el(card,'',names[i],'small');
+    }
+    function openAlbum() {
+      if (seated || active() || flight) return;
       clearTimeout(speaking);
-      const m = layer('memory', anchor, names[i], t('←　回到游戏厅','←　Back to arcade'), greet, true);
+      const m=layer('memory pw-collection',album,albumTitle,t('←　回到游戏厅','←　Back to arcade'),greet,true);
+      const row=el(m.node,'pw-covers');
+      el(row,'',albumTitle,'h2');
+      names.forEach((_,i)=>cover(row,i));
+      m.expand(row);
+    }
+    function openCard(i, anchor) {
+      const nested=!!anchor.closest('.pw-collection');
+      if (seated || (active() && !nested)) return;
+      clearFlight();
+      if(loaded)base.classList.add('powered');
+      clearTimeout(speaking);
+      const m = layer('memory', anchor, names[i],
+        nested?t('←　回到收藏册','←　Album'):t('←　回到游戏厅','←　Back to arcade'), nested?null:greet, true);
       const page = el(m.node, 'pw-page');
       const text = el(page, 'pw-leaf');
       text.setAttribute('aria-live','polite');
@@ -858,15 +966,10 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
         showPage();
         if (!reduced) page.animate([{transform:'perspective(900px) rotateY(-78deg)'},{transform:'perspective(900px) rotateY(0deg)'}],{duration:320,easing:'ease-out'});
       });
-      button(ends,'pw-go',t('放回架子','Put back'),m.close);
+      button(ends,'pw-go',nested?t('放回收藏册','Put back'):t('放回架子','Put back'),m.close);
       m.expand(page);
     }
-    names.forEach((name, i) => {
-      const card = button(shelf, '', '', e => openCard(i,e.currentTarget));
-      named(card, name);
-      el(card,'', ['◇','✧','2016'][i], 'span');
-      el(card,'',name, 'small');
-    });
+    names.forEach((_,i)=>cover(shelf,i));
     const lamp=el(world,'space-light arcade-lamp');
     lamp.setAttribute('aria-hidden','true');
     const nav=el(base,'space-view-nav arcade-look','','nav');
@@ -878,12 +981,24 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
         nav.hidden=!view.wide||view.portrait;
         left.setAttribute('aria-pressed',String(view.x<=.5));
         right.setAttribute('aria-pressed',String(view.x>.5));
+        dialogue.style.setProperty('--speaker-x',view.point(.27,.5).x+'px');
+        dialogue.style.setProperty('--sofa-top',view.point(.5,.652).y+'px');
         locate(view);
+      },
+      resize(view){
+        const pan=view.wide&&!view.portrait;
+        const x=pan?(loaded?.72:.28):.5;
+        // Leave room for the top bar above the keepsakes on a landscape phone.
+        const y=Math.min(.5,.154+(base.clientHeight/2-45)/view.height);
+        view.look(wasWide===pan?view.x:x,y,false);
+        wasWide=pan;
+        if(flight)flight.motion.finish();
       }
     });
     if(reduced)greet();
     else speaking=setTimeout(greet,920);
     return ()=>{
+      clearFlight();
       camera.destroy();
       clearTimeout(walking);clearTimeout(ready);clearTimeout(speaking);
       clean();

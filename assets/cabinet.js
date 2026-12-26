@@ -127,7 +127,7 @@
     let homeText='', visitor=12, selected=null, active=null;
     let step=0,view;
     function walk(target) {
-      if (dialog.open) return;
+      if (dialog.open||kind==='study') return;
       const b=world.getBoundingClientRect();
       if (!b.width) return;
       const p=typeof target==='number'?target:(target.left+target.width/2-b.left)*100/b.width;
@@ -200,14 +200,14 @@
       const b=world.getBoundingClientRect();
       if(!e.target.closest('button,dialog,a'))walk((e.clientX-b.left)*100/b.width);
     });
-    const tall=kind==='study'?['study-phone-v5.webp',863,1823]:['workshop-phone-v5.webp',911,1727];
+    const study=kind==='study';
+    if(study)frame.dataset.noPan='';
+    const wide=study?'study-v51.webp':'workshop.webp';
+    const tall=study?['study-phone-v51.webp',910,1727]:['workshop-phone-v5.webp',911,1727];
     view=window.AyuView(world,frame,{
-      desktop:[kind+'.webp',1672,941],portrait:tall,x:.50,
-      move(camera) {
-        world.style.setProperty('--wall',`url('${new URL('assets/'+(camera.portrait?tall[0]:kind+'.webp'),document.baseURI).href}')`);
-        if (kind==='study' && world.dataset.pan==='true') world.classList.toggle('to-desk',camera.x>.55);
-        walk(visitor);
-      }
+      desktop:[wide,1672,941],portrait:tall,x:.50,
+      square:study?['study-square-v51.webp',1254,1254]:null,
+      move(){if(!study)walk(visitor)}
     });
     function done() {
       dismiss();
@@ -275,35 +275,20 @@
     el(p,'h2','heading',title);
     el(p,'p','body',body);
   }
-  // Illustrated keepsakes occupy photo mounts until the originals arrive.
-  // The kitten has a real photograph, used without replacing its subject.
-  function picture(parent,t,index,title) {
-    const mount=div(parent,'mount');
+  // Pull quotes come from the memoir itself. Only the third chapter has
+  // a photograph, and the physical print can be turned over to read its back.
+  function memory(content,t,row,index,openMap) {
+    const [,title,text,back]=row;
+    const [chapter,...subtitle]=title.split(' · ');
+    const left=div(content,'album');
     if(index===2){
-      const photo=el(mount,'img','figurine');
+      const mount=btn(left,'postcard');
+      const front=div(mount,'post-front');
+      const photo=el(div(front,'mount'),'img','figurine');
       photo.src='assets/minicat_photo_ayu.jpg';
       photo.alt=t('阿鱼拍的疆小猫公仔','Jiang Xiaomao figurine, photographed by Ayu');
       photo.draggable=false;
-      return;
-    }
-    const [first,...rest]=title.split(' · ');
-    mount.classList.add('cab-title-page');
-    el(mount,'span','folio-year',first);
-    if(rest.length)el(mount,'strong','folio-name',rest.join(' · '));
-    el(mount,'span','folio-rule').setAttribute('aria-hidden','true');
-    el(mount,'small','folio-pending',t('照片留位','Photo to be added'));
-  }
-  function parentPhotoCaption(front,t) {
-    el(front,'small','photo-credit',t('疆小猫 · 公仔实拍','Jiang Xiaomao · Original photograph'));
-  }
-  function memory(content,t,row,index) {
-    const [,title,text,back]=row;
-    const album=div(content,'album');
-    const mount=back?btn(album,'postcard'):div(album,'postcard');
-    const front=div(mount,'post-front');
-    picture(front,t,index,title);
-    if(index===2)parentPhotoCaption(front,t);
-    if(back){
+      el(front,'small','photo-credit',t('疆小猫 · 公仔实拍','Jiang Xiaomao · Photo'));
       el(front,'span','post-tab',t('封底  ↻','Flip  ↻'));
       const reverse=div(mount,'post-back',back);
       mount.setAttribute('aria-pressed','false');
@@ -314,10 +299,31 @@
         reverse.setAttribute('aria-hidden',String(!flipped));
         front.setAttribute('aria-hidden',String(flipped));
       };
+    }else{
+      const extracts=[
+        t('耐心、创造力和共情，\n而这三样我都喜欢。','Patience, creativity and empathy, three things I love.'),
+        back?.replace('感觉全世界','感觉\n全世界'),null,
+        t('我看到了世界\n更多的可能','I discovered new possibilities in the world'),
+        t('一个人开着车，\n绕冰岛走了一圈。','I drove around Iceland on my own.'),
+        t('因为喜欢音乐','I love music'),
+        'Make the world\njust a little better.'
+      ];
+      left.classList.add('cab-inscription');
+      el(left,'span','folio-year',subtitle.length?chapter:t('音乐','Music'));
+      el(left,'span','folio-rule').setAttribute('aria-hidden','true');
+      el(left,'p','folio-quote',extracts[index]);
+      el(left,'span','seal',t('阿鱼','Ayu')).setAttribute('aria-hidden','true');
     }
     const lines=div(content,'memoir');
-    el(lines,'h2','heading',title);
-    el(lines,'p','body',text);
+    el(lines,'small','chapter-no',t('回忆','Memories')+'  /  '+String(index+1).padStart(2,'0'));
+    el(lines,'h2','heading',index===2||!subtitle.length?title:subtitle.join(' · '));
+    const body=el(lines,'p','body',text);
+    // The final sentence of the Iceland story points to the actual map.
+    const mapLine=t('墙上的地图里有这一段。','That trip is on the wall map.');
+    if(index===4&&text.endsWith(mapLine)){
+      body.textContent=text.slice(0,-mapLine.length);
+      btn(body,'map-link',mapLine,openMap);
+    }
   }
   function reading(ctx,t,anchor,group,entries,index) {
     const p=ctx.open(anchor,'reading',group);
@@ -344,10 +350,14 @@
     [entries.slice(0,3),entries.slice(3)].forEach((group,i)=>{
       el(p,'h3','reading-label',i?t('小说','Fiction'):t('心理学','Psychology'));
       const tier=div(p,'reading-tier');
+      tier.dataset.count=group.length;
       group.forEach(([,title],j)=>{
         const n=j+(i?3:0);
-        const book=btn(tier,'reading-book',title,()=>choose(n,true));
+        const book=btn(tier,'reading-book','',()=>choose(n,true));
+        el(book,'span','cover-title',title);
         book.style.setProperty('--cover',colours[(n+5)%colours.length]);
+        // Sample inside each painted panel to avoid bleeding in the bound edges.
+        book.style.setProperty('--jacket',(0.17+j*33.22)+'% '+(0.5+i*99)+'%');
         books.push(book);
       });
     });
@@ -358,51 +368,78 @@
     const p=ctx.open(anchor,album?'memory':'book',group);
     const content=div(p,'excerpt');
     const controls=div(p,'controls');
-    const prev=btn(controls,'page',t('← 上一本','← Previous'),()=>show(index-1));
-    const count=div(controls,'pagecount');
-    const next=btn(controls,'page',t('下一本 →','Next →'),()=>show(index+1));
+    const prev=btn(controls,'page',t(album?'← 上一章':'← 上一本','← Previous'),()=>show(index-1));
+    const count=btn(controls,'pagecount','',toggleIndex);
+    const next=btn(controls,'page',t(album?'下一章 →':'下一本 →','Next →'),()=>show(index+1));
+    const contents=div(p,'index');
+    const links=entries.map(([,title],i)=>btn(contents,'index-entry',title,()=>{
+      show(i);
+      count.focus({preventScroll:true});
+    }));
+    contents.hidden=true;
     content.setAttribute('aria-live','polite');
+    function setIndex(open) {
+      contents.hidden=!open;
+      content.hidden=open;
+      next.disabled=prev.disabled=open;
+      count.setAttribute('aria-expanded',String(open));
+      ctx.dialog.scrollTop=0;
+      count.textContent=open?t('回到正文','Back to page'):t('目录','Contents')+'  ·  '+(index+1)+' / '+entries.length;
+    }
+    function toggleIndex() {
+      setIndex(contents.hidden);
+      if(!contents.hidden)links[index].focus({preventScroll:true});
+    }
+    function openMap() {
+      const page=ctx.open(anchor,'atlas',t('墙上的世界地图','The map on the wall'));
+      mapPage(page,t);
+      const back=btn(page,'map-link',t('← 回到回忆册','← Back to the journal'),()=>{
+        volume(ctx,t,anchor,group,entries,index,true);
+        ctx.dialog.querySelector('.cab-map-link').focus({preventScroll:true});
+      });
+      page.prepend(back);
+      ctx.dialog.scrollTop=0;
+      back.focus({preventScroll:true});
+      ctx.dialog.onkeydown=null;
+    }
     function show(i) {
+      const direction=Math.sign(i-index);
       index=(i+entries.length)%entries.length;
+      anchor.dataset.bookmark=index;
       const [,title,text]=entries[index];
       content.replaceChildren();
-      if(album)memory(content,t,entries[index],index);
+      if(album)memory(content,t,entries[index],index,openMap);
       else sheet(content,group,title,text);
-      count.textContent=(index+1)+' / '+entries.length;
-      ctx.dialog.scrollTop=0;
-      if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
-        content.animate([{opacity:.3,transform:'translateX(5px)'},{opacity:1,transform:'none'}],{duration:220});
+      links.forEach((b,n)=>b.setAttribute('aria-current',String(n===index)));
+      setIndex(false);
+      if(direction && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+        content.animate([
+          {opacity:.22,transform:'perspective(850px) translateX('+direction*12+'px) rotateY('+direction*6+'deg)'},
+          {opacity:1,transform:'none'}
+        ],{duration:280,easing:'ease-out'});
     }
     ctx.dialog.onkeydown=e=>{
       if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
         e.preventDefault();e.stopPropagation();
+        const fromIndex=!contents.hidden;
         show(index+(e.key==='ArrowRight'?1:-1));
+        if(fromIndex)count.focus({preventScroll:true});
       }
     };
+    let start;
+    content.addEventListener('touchstart',e=>{
+      start=e.touches.length===1?e.touches[0]:null;
+    },{passive:true});
+    content.addEventListener('touchend',e=>{
+      if(!start || e.touches.length || !window.getSelection().isCollapsed)return;
+      const dx=e.changedTouches[0].clientX-start.clientX;
+      const dy=e.changedTouches[0].clientY-start.clientY;
+      if(Math.abs(dx)>55 && Math.abs(dx)>2*Math.abs(dy))show(index+(dx<0?1:-1));
+      start=null;
+    },{passive:true});
     show(index);
   }
-
   const colours=['#7a3937','#326380','#307674','#334d88','#9f4a35','#284d65','#97423b','#3d6f74','#964735'];
-  function spine(button,short,n) {
-    // Worn leather, pencilled bands and the occasional loose page.
-    const shade=colours[n%colours.length],top=3+n%3,trim=n%2===0;
-    const paper=div(button,'back');
-    paper.style.setProperty('--h',(91-((n*3)%5)*3)+'%');
-    paper.style.setProperty('--lean',(n%5===4?4:(n%4===0?-1:0))+'deg');
-    paper.innerHTML=`<svg viewBox="0 0 56 128" preserveAspectRatio="none" aria-hidden="true">
-      <path fill="#0a1428" d="M2 ${top} Q30 -4 54 ${top}L55 127L1 128Z"/>
-      <path fill="#d8b389" d="M4 ${top} Q27 ${top-4} 52 ${top}L51 12L4 11Z"/>
-      <path fill="${shade}" d="M1 ${top+3}Q23 ${top-1} 53 ${top+3}L55 124Q24 127 2 125Z"/>
-      <path fill="#ffcf8d" opacity=".18" d="M8 6L14 6L11 100 10 84 9 119 6 124ZM29 6L40 5L47 8 40 9Z"/>
-      <path fill="#070e2c" opacity=".33" d="M44 6L51 7L54 124L45 124L41 122Z"/>
-      <g stroke="#f2bb6b" stroke-width="1.3" fill="none" opacity=".8">
-        <path d="M3 13Q21 10 52 13M2 110Q31 113 53 110M3 117Q29 121 52 117"/>
-        ${trim?'<path d="M4 17Q26 15 52 17M3 101Q28 104 52 101"/>':'<path d="M27 95L31 99 27 103 23 99Z"/>'}
-      </g>
-      <path fill="#152744" opacity=".46" d="M1 118L31 122L55 117L55 126H2Z"/>
-    </svg>`;
-    el(paper,'span','short',short);
-  }
   function hotspot(ctx,parent,cls,label,explain,handler) {
     const node=ctx.use(btn(parent,'spot'),label,explain,handler);
     node.classList.add('cab-'+cls);
@@ -414,19 +451,61 @@
     light.classList.add('space-light');
     light.setAttribute('aria-hidden','true');
     let on=true;
-    const b=hotspot(ctx,ctx.art,'lamp',t('台灯','Desk lamp'),t('点亮台灯','Light the lamp'),()=>{
+    const b=hotspot(ctx,ctx.art,'lamp',t('台灯','Desk lamp'),t('关灯','Switch off'),()=>{
       on=!on;
       b.setAttribute('aria-pressed',String(on));
       ctx.world.classList.toggle('lamp-off',!on);
-      ctx.say(on?t('台灯亮了。','The lamp is on.'):t('台灯熄了。','The lamp is off.'));
+      b.dataset.hint=on?t('关灯','Switch off'):t('点亮台灯','Light the lamp');
+      if(ctx.world.classList.contains('cab-study'))ctx.select(null);
+      else ctx.say(on?t('台灯亮了。','The lamp is on.'):t('台灯熄了。','The lamp is off.'));
     });
     b.setAttribute('aria-pressed','true');
+    return b;
+  }
+  // The toy repeats the detail in Ayu’s story: it watches the visitor.
+  // Both irises are attached to the painting, including during camera pans.
+  function followVisitor(ctx,reduced) {
+    if(reduced)return;
+    const eyes=div(ctx.art,'gaze');
+    eyes.setAttribute('aria-hidden','true');
+    for(const side of ['left','right'])el(eyes,'span','eye '+side);
+    const {signal,world,view}=ctx;
+    let x,y,frame,returnTimer;
+    function move() {
+      frame=0;
+      const origin=view.portrait?view.point(.78,.545):
+        world.dataset.art==='square'?view.point(.736,.564):view.point(.776,.534);
+      const dx=x-origin.x, dy=y-origin.y;
+      const length=Math.hypot(dx,dy,Math.min(view.width,view.height)*.14);
+      eyes.style.setProperty('--look-x',(dx/length*64)+'%');
+      eyes.style.setProperty('--look-y',(dy/length*17)+'%');
+    }
+    function look(e) {
+      if(ctx.dialog.open||!view.width)return;
+      clearTimeout(returnTimer);
+      x=e.clientX;y=e.clientY;
+      if(!frame)frame=requestAnimationFrame(move);
+    }
+    function rest() {
+      clearTimeout(returnTimer);
+      cancelAnimationFrame(frame);frame=0;
+      eyes.style.removeProperty('--look-x');
+      eyes.style.removeProperty('--look-y');
+    }
+    world.addEventListener('pointermove',look,{signal,passive:true});
+    world.addEventListener('pointerdown',look,{signal,passive:true});
+    world.addEventListener('pointerleave',e=>{
+      if(e.pointerType==='touch'){
+        clearTimeout(returnTimer);
+        returnTimer=setTimeout(rest,620);
+      }else rest();
+    },{signal});
+    signal.addEventListener('abort',rest,{once:true});
   }
   rooms[4]=(host,api)=>{
     const {t}=api,ctx=interior(host,api,'study');
-    const books=div(ctx.art,'books');
     const desk=div(ctx.art,'desk');
-    const bookList=library(t);
+    const [memories,readingList,works]=library(t);
     const zones=[];
     const winter=t('2017 年冬天，我做了第一份产品经理实习。到今天，正好十年。',
                    'In the winter of 2017 I started my first product management internship. It’s been exactly ten years.');
@@ -438,51 +517,44 @@
       el(p,'h2','heading winter',winter);
       el(p,'p','body',introduction(t));
     };
-    bookList.forEach(([name,list],r)=>{
-      const shelf=div(books,'shelf');
-      shelf.setAttribute('role','group');
-      shelf.setAttribute('aria-label',name);
-      el(shelf,'span','label',name);
-      if(r===1)shelf.classList.add('cab-recommended');
-      list.forEach(([short,title],i)=>{
-        const b=btn(shelf,'book');
-        spine(b,r===1&&!api.en?title:short,[0,5,10][r]+i);
-        ctx.use(b,name+' · '+title,'「 '+name+' 」　'+title,()=>{
-          api.remember('study');
-          if(r===1)reading(ctx,t,b,name,list,i);
-          else volume(ctx,t,b,name,list,i,r===0);
-        });
-        zones.push(b);
+    function object(cls,label,hint,handler) {
+      const node=hotspot(ctx,desk,cls,label,hint,b=>{
+        api.remember('study');
+        handler(b);
       });
-    });
-    zones.push(hotspot(ctx,desk,'memo',t('在找什么','Looking for'),t('便签 · 在找什么，以后','Notes · What comes next'),b=>{
+      node.setAttribute('aria-haspopup','dialog');
+      zones.push(node);
+      return node;
+    }
+    const journal=object('journal',t('我的十年','Ten years'),t('每一本书，都是我的一段回忆。','Every book holds one of my memories.'),
+      b=>volume(ctx,t,b,...memories,Number(b.dataset.bookmark)||0,true));
+    el(journal,'span','hand',t('我的十年','Ten years'));
+    object('kitten',t('疆小猫','Jiang Xiaomao'),memories[1][2][1],b=>volume(ctx,t,b,...memories,2,true));
+    followVisitor(ctx,api.reduced);
+    object('read',t('在读','Reading'),t('我在读，也推荐。','I’m reading these. I recommend them, too.'),
+      b=>reading(ctx,t,b,...readingList,0));
+    object('portfolio',t('作品','Work'),t('作品','Selected work'),b=>volume(ctx,t,b,...works,Number(b.dataset.bookmark)||0));
+    object('atlas',t('去过的地方','Places'),where(t),b=>mapPage(ctx.open(b,'atlas',b.dataset.hint),t));
+    object('memo',t('在找什么','What’s next'),t('便签 · 在找什么，以后','Notes · What comes next'),b=>{
       const p=ctx.open(b,'letter',b.dataset.hint);
       sheet(p,t('便签','A note'),t('在找什么','What I’m looking for'),
         t('我在找认真做研究的心理健康团队。研究证明什么有效，我负责让人愿意用、愿意回来。我想找的是能一起定方向、一起负责的位置，不是一次外包。',
           'I’m looking for a mental health team that takes research seriously. Research shows us what works. My job is to help people want to use it and come back. I want a role with a shared say in direction and shared responsibility, beyond a one-off contract.'));
       el(p,'h3','subheading',t('以后','Further ahead'));
       el(p,'p','body',studyPlan(t));
-    }));
-    const sticky=desk.querySelector('.cab-memo');
-    el(sticky,'span','ink-note',t('在找什么','What’s next'));
-    zones.push(hotspot(ctx,desk,'atlas',t('去过的地方','Places'),where(t),b=>mapPage(ctx.open(b,'atlas',b.dataset.hint),t)));
-    zones.push(hotspot(ctx,desk,'work',t('现在与学术','Work & studies'),t('台灯下 · 现在在做的事和学术背景','By the lamp · Work and studies'),b=>{
+    });
+    object('work',t('现在与学术','Work & studies'),t('现在在做的事和学术背景','Current work and studies'),b=>{
       const p=ctx.open(b,'letter',b.dataset.hint);
       sheet(p,t('书桌','On the desk'),t('现在在做的事','Current work'),
         t('在一家新成立的心理健康公司做产品负责人。项目在和三甲医院合作，和大学联合做普测。','I lead product at a new mental health company. We work with a major hospital and run population-wide screening in partnership with a university.'));
       el(p,'h3','subheading',t('学术背景','Academic background'));
       el(p,'p','body',t('专业第一 · 985 重点 · GPA 3.8 · 现任职学校 QS 33。涉及隐私，想了解可以私聊。','First in my major · Project 985 university · GPA 3.8 · Current institution ranked 33rd by QS. I’m happy to share more in private.'));
-
-    }));
-    lamp(ctx,t);
-    const pan=el(ctx.world,'nav','turn');
-    pan.classList.add('space-view-nav');
-    pan.setAttribute('aria-label',t('看向房间一侧','Look around'));
-    btn(pan,'',t('书架','Bookshelf'),()=>ctx.view.look(.25));
-    btn(pan,'',t('书桌与地图','Desk & map'),()=>ctx.view.look(.75));
+    });
+    zones.push(lamp(ctx,t));
+    const sea=div(ctx.art,'porthole');
+    sea.setAttribute('aria-hidden','true');
+    for(let n=0;n<5;n++)el(sea,'i','bubble').style.setProperty('--n',n);
     ctx.say(winter);
-    ctx.walk(15);
-    // Wheel and keyboard users browse spines without forcing a page open.
     let recent=0,pick=-1;
     function shift(dir) {
       const visible=zones.filter(b=>!b.closest('[inert]'));

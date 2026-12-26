@@ -55,17 +55,18 @@
       w = viewport.clientWidth;
       h = viewport.clientHeight;
       if (!w || !h) return;
-      const next = Boolean(options.portrait && w / h <= .67);
-      if (portrait !== next) {
+      const variant = options.portrait && w / h <= .67 ? 'portrait' :
+        options.square && w / h < 1.48 ? 'square' : 'landscape';
+      if (viewport.dataset.art !== variant) {
         x = options.x ?? .5;
         y = options.y ?? .5;
       }
-      portrait = next;
-      const [filename, sourceW, sourceH] = portrait ? options.portrait : options.desktop;
+      portrait = variant === 'portrait';
+      const [filename, sourceW, sourceH] = options[variant] || options.desktop;
       scale = Math.max(w / sourceW, h / sourceH);
       width = sourceW * scale;
       height = sourceH * scale;
-      viewport.dataset.art = portrait ? 'portrait' : 'landscape';
+      viewport.dataset.art = variant;
       plane.style.width = width + 'px';
       plane.style.height = height + 'px';
       plane.style.backgroundImage = 'url("assets/' + filename + '")';

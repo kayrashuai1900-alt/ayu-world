@@ -1,6 +1,6 @@
 /* Keep these public deployment settings separate from the artwork. */
 window.AyuSettings = {
-  version: '5.0.1',
+  version: '5.1',
   contentBase: 'https://ayu.thinkinggyro.com/',
   // A blank URL means a title has not been released here yet.
   town: { twoD: 'https://sqzqy.ayu.thinkinggyro.com/', felt: '' },
