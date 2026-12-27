@@ -4,7 +4,11 @@ const {chapterTitle,images:I,labels:L,cover,body:defaultBody,original,paras}=JSO
 const icons={close:'M5 5L19 19M19 5L5 19',prev:'M20 12H4M11 5L4 12L11 19',next:'M4 12H20M13 5L20 12L13 19',up:'M5 19L19 5M6 5H19V18',save:'M12 3v12M7 10l5 5 5-5M4 16v5h16v-5',edit:'M4 16l12-12q1-1 2 0l2 2q1 1 0 2L8 20l-5 1 1-5M14 6l4 4',menu:'M3 5h18M3 12h18M3 19h18',book:'M12 7Q7 3 2 5V19Q7 17 12 21Q17 17 22 19V5Q17 3 12 7V21'};
 const icon=n=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[n]+'"/></svg>';
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-const pic=(k,alt='')=>'<img src="'+I[k]+'" alt="'+esc(alt)+'">';
+const dimensions={"cat": [1080, 1080], "box": [1279, 1706], "toy": [1279, 1706], "p3": [1685, 1192], "p4": [1685, 1194], "p8": [1685, 1192], "p9": [1685, 1191], "p10": [1684, 1191], "p1": [1400, 990]};
+const pic=(k,alt='')=>{
+ const [w,h]=dimensions[k];
+ return '<img width="'+w+'" height="'+h+'" decoding="async" src="'+I[k]+'" alt="'+esc(alt)+'">'
+};
 const showP=t=>t.split(/\n+/).filter(Boolean).map(v=>'<p>'+esc(v)+'</p>').join('');
 const pad=n=>('0'+n).slice(-2);
 let album=0,mode="story";
@@ -147,3 +151,6 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
  const observer=new IntersectionObserver(([e])=>{if(e.isIntersecting){$('.demo').classList.add('fresh');observer.disconnect()}});
  observer.observe($('.demo'));
 }
+
+// The manuscript can be read while the original photographs decode.
+if(parent!==window)parent.postMessage('ayu-story-ready','*');

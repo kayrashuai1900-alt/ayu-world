@@ -763,6 +763,7 @@
     signal.addEventListener('abort',rest,{once:true});
   }
   rooms[4]=(host,api)=>{
+    window.prepareQiuqiu?.();
     const {t}=api,ctx=interior(host,api,'study');
     const desk=div(ctx.art,'desk');
     const [memories,readingList,works]=library(t);
