@@ -45,7 +45,7 @@
   '.pw-host-seat':'沙发上的阿鱼','.pw-usher':'小克','.pw-cartridges':'卡带墙','.pw-cartridge':'游戏卡带',
   '.pw-track':'整条胶片','.pw-title-line':'放映厅标题区','.pw-tv':'游戏屏幕','.pw-greeting':'阿鱼的对话','.pw-caption':'影片信息','.pw-speech':'小克的对话',
   '.hr-ayu':'阿鱼','.hr-actions':'房间操作','.hr-pin':'房间物件','.cab-spot':'书房物件',
-  '.cab-tools':'整块工具板','.cab-tool':'工具','.cab-tag':'标签','.cab-portfolio':'作品集','.cab-read':'推荐阅读','.cab-book':'书本','.cab-kitten':'疆小猫',
+  '.cab-tools':'整块工具板','.cab-tool':'工具','.cab-tag':'标签','.cab-portfolio':'作品集','.cab-read':'推荐阅读','.cab-book':'书本','.cab-kitten':'DJI 疆小喵',
   '#thank':'道别','#again':'再走一遍',
   '.opening':'首页站名与短句','.mast':'顶部导航','.last-words nav':'告别页联系入口',
   '.pw-intro':'进门文字','.pw-controls':'排片操作区','.pw-mementos':'游戏纪念卡架',

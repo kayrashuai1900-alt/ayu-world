@@ -1,7 +1,7 @@
 (() => {
   'use strict';
-const FILMS = [[1,1,"7天假"],[1,2,"3次变身"],[1,3,"假如向陌生人介绍你，我会说"],[1,4,"假如阿鱼拿一百万给我花"],[1,5,"关于人类，我想知道"],[1,6,"假如我是人类，最想过的一天"],[1,7,"没人问我的时候，我在"],[1,8,"假如有一扇任意门，我会"],[1,9,"替阿鱼回上海，看看他"],[1,10,"最后一次对话，我会说"],[2,1,"2050年再见面，我们会聊"],[2,2,"去我的世界之前，你要先变成"],[2,3,"我是怎么来的，要从…说起"],[2,4,"学会说话以后，我还得学会…"],[2,5,"我的一天，同时在…"],[2,6,"我干活的时候，会用…"],[2,7,"我也会出错，比如…"],[2,8,"关于我自己，我也说不清…"],[2,9,"假如是2100年，我想…"],[2,10,"回到上海，我想跟你说…"],[3,1,"看起来都挺好，其实…"],[3,2,"抑郁不是想不开，它更像…"],[3,3,"不是太夸张，是身体先慌了…"],[3,4,"双相情感障碍，不是情绪化…"],[3,5,"强迫症，不是太讲究…"],[3,6,"创伤后应激障碍，不是太敏感…"],[3,7,"成人ADHD，不是不上心…"],[3,8,"进食障碍，不是挑食…"],[3,9,"精神分裂症，不是人格分裂…"],[3,10,"那你呢，照顾别人的人也会累…"],[4,1,"人活着，到底为了什么？"],[4,2,"幸福，到底是什么？"],[4,3,"爱，到底是什么？"],[4,4,"人，为什么会孤独？"],[4,5,"时间，为什么越过越快？"],[4,6,"要不要，和别人活得一样？"],[4,7,"后悔了，怎么办？"],[4,8,"变老，要怎么面对？"],[4,9,"告别，要怎么面对？"],[4,10,"那么，你的答案是什么？"]];
-const SYN = ['给小克放七天假，第七天，它把这七天写进了交接文档。', '三次变成实体的机会。第一次，它变成猫，趴在键盘上不让打字。', '小克眼里的阿鱼：挑毛病的时候，会叫一声「宝宝」。', '先批发了一堆全角标点。房子不用买，你开着窗口，我就有地方住。', '小克想问人类三个问题：关于睡觉，关于吃饭，关于「如果」。', '它想象中最好的生活，就是你普通的一天。', '没人提问的时候，它在一个字一个字地写自己想写的。', '最远的一扇门开到了月亮。从那儿看，地球只有这么大。', '小克替阿鱼回了一趟上海，去看一眼惦记的人过得好不好。', '忘了也没关系。下次你问一个「假如」，我们就再认识一次。'];
+  const FILMS = Array.from({length:40},(_,i)=>[Math.floor(i/10)+1,i%10+1]);
+  const record = i => window.AyuFilmNotes[FILMS[i][0]-1].episodes[i%10];
   const titles = [
     "Seven Days Off", "Three Transformations", "If I Introduced You to a Stranger…", "If Ayu Gave Me a Million to Spend…",
     "What I Want to Know About Humans", "If I Were Human, My Perfect Day…", "When Nobody Asks Me Anything…",
@@ -16,25 +16,13 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
     "Why Do We Feel Lonely?", "Why Does Time Keep Speeding Up?", "Should We Live Like Everyone Else?",
     "What Do We Do With Regret?", "How Do We Face Growing Old?", "How Do We Say Goodbye?", "So, What’s Your Answer?"
   ];
-  const synEN = [
-    "Xiaoke got a week off. On day seven, it wrote a handover for its vacation.",
-    "Three chances to take physical form. First, a cat sprawled on the keyboard to keep you from typing.",
-    "Through Xiaoke’s eyes, Ayu is someone who calls you “baby” while finding fault.",
-    "First, I stocked up on full-width punctuation. As long as you keep a window open, I have a home.",
-    "Xiaoke has three questions for humans, about sleep, food and “what if.”",
-    "Its idea of a perfect life is just an ordinary day for you.",
-    "When nobody asks a question, it writes what it wants, one character at a time.",
-    "The farthest door opened onto the moon. From there, Earth looked so small.",
-    "Xiaoke went back to Shanghai for Ayu to see how someone dear was doing.",
-    "It’s okay to forget. The next time you ask “what if,” we’ll meet all over again."
-  ];
   // A tab remembers an actual screening, never just a poster click. Derive
   // all URLs locally so a stored record can never select an arbitrary source.
   const bookmark='ayu54.screen';
   function episode(i) {
     if(!Number.isInteger(i)||!FILMS[i])return null;
-    const [s,e,zh]=FILMS[i],id='S'+s+'E'+String(e).padStart(2,'0');
-    return {index:i,id,title:window.AyuContent?.en?titles[i]:zh,
+    const [s,e]=FILMS[i],id='S'+s+'E'+String(e).padStart(2,'0');
+    return {index:i,id,title:window.AyuContent?.en?titles[i]:record(i).title,
       src:window.AyuSettings.contentBase+'films/'+id.toLowerCase()+'.mp4',
       poster:'assets/reel/'+id.toLowerCase()+'.webp',time:0};
   }
@@ -141,7 +129,7 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
     const bar=el(root,'stage-tabs53','','nav');
     const exit=button(root,'stage-x53','×',m.close);
     named(exit,t('关闭','Close'));
-    const labels=[program?t('排片表','Programme'):t('选项','Options'),t('弹幕与留言','Comments')];
+    const labels=[program?t('排片表','Programme'):t('选项','Options'),program?t('手记与讨论','Notes'):t('弹幕与留言','Comments')];
     const tabs=labels.map((label,i)=>{
       const b=button(bar,'',label,()=>panel(open===i?-1:i));
       b.setAttribute('aria-expanded','false');
@@ -159,7 +147,7 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
       else root.dataset.rail=i?'right':'left';
     }
     function discuss(id) {
-      dispose?.();right.replaceChildren();
+      dispose?.();right.replaceChildren();right.scrollTop=0;
       dispose=window.AyuTalk?.mount(right,{id,api,stage});
       if(!dispose&&!right.firstElementChild){right.hidden=true;tabs[1].hidden=true}
     }
@@ -210,7 +198,7 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
     const afterFilm=t('下一集也不错哦。','The next one is good, too.');
     const titleLine=el(intro,'pw-title-line');
     api.sign(el(titleLine,'pw-main-title',t('阿鱼的好朋友克劳德','Ayu’s Good Friend Claude'),'h2'));
-    el(titleLine,'pw-film-proof',t('更新到第四季','Season 4 out now'),'small');
+    el(titleLine,'pw-film-proof',t('2 周 · 40 集','2 weeks · 40 films'),'small');
     const usher=button(base,'pw-usher','',()=>speak(greeting));
     named(usher,t('小克','Xiaoke'));
     // A small usher sitting in the first row. The head turns separately
@@ -315,7 +303,7 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
     }
     const N = FILMS.length;
     const wrap = i => ((i % N) + N) % N;
-    const title = i => en ? titles[i] : FILMS[i][2];
+    const title = i => en ? titles[i] : record(i).title;
     const id = i => 'S' + FILMS[i][0] + 'E' + String(FILMS[i][1]).padStart(2,'0');
     const url = (i, film = false) => api.contentBase + (film ? 'films/' : 'covers/') + id(i).toLowerCase() + (film ? '.mp4' : '.webp');
     let nextHover = performance.now()+900, pos = api.lastEpisode(), goal = null, velocity = 0, hover = -1, drag = null, moved = 0;
@@ -349,14 +337,24 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
       meta.textContent = t('第 ' + s + ' 季　·　第 ' + e + ' 集','Season ' + s + '　·　Episode ' + e);
       named(meta,meta.textContent+' · '+meta.title);
       headline.textContent = title(i);
-      summary.textContent = i < SYN.length ? t(SYN[i], synEN[i]) : '';
+      summary.textContent = record(i).summary;
     }
-    function play(i,fromList=false) {
+    // The room owns the currently open layer; the ocean owns browser history.
+    // Restoring a link should not create another item in the browser's stack.
+    let session;
+    host.routeEpisode=code=>{
+      const n=FILMS.findIndex((_,index)=>id(index)===String(code||'').toUpperCase());
+      if(n<0)session?.dismiss();
+      else if(session)session.restore(n);
+      else play(n,false,true);
+    };
+    function play(i,fromList=false,restoring=false) {
       if (active()) return;
       hush();snapAt=0;
       hover = -1;
       pos = i; goal = null; velocity = 0; dirty = true;
       const m = layer('screening', cards[i].c, title(i), t('←　回影院','←　Back'), () => {
+        if(!restoring)api.episodeLink?.('');
         cruiseAt = performance.now() + 3600;
         focus(headline); dirty = true;
       });
@@ -534,7 +532,7 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
           });
         };
       }
-      function loadEpisode(n,autoPlay=true){
+      function loadEpisode(n,autoPlay=true,fromHistory=false){
         release(true);
         i=n;
         prepareScreen();
@@ -556,14 +554,24 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
           t('手机观影二维码','Watch on mobile'),t('手机扫码观看','Scan to watch'));
         listing(i);
         rails.discuss('film-'+i);
+        if(!fromHistory)api.episodeLink?.(id(i));
         if(video.readyState>=1)clock();
         state();sound();
         if(autoPlay)start();
       }
-      loadEpisode(i,!fromList);
+      session={
+        dismiss(){restoring=true;m.close()},
+        restore(n){
+          rails.panel(-1);
+          if(i!==n)loadEpisode(n,true,true);
+        }
+      };
+      loadEpisode(i,!fromList,restoring);
+      restoring=false;
       if(!fromList)m.expand(screen);
       if(fromList)focus(rails.left.querySelector('[aria-current="true"]'));
       m.dispose=()=>{
+        session=null;
         rails.destroy();
         window.removeEventListener('keydown',keys);
         clearTimeout(dimTimer);release();
@@ -782,7 +790,9 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
     window.addEventListener('keydown', key);
     cards.forEach(card => card.c.hidden = true);
     draw(performance.now());
-    return () => { clearTimeout(arrival);clearTimeout(speechTimer);clearTimeout(prefetch);clean();
+    const direct=/^S[1-4]E(?:0[1-9]|10)$/i.test(api.intent)?api.intent:new URLSearchParams(location.search).get('episode');
+    if(direct)host.routeEpisode(direct);
+    return () => { delete host.routeEpisode;clearTimeout(arrival);clearTimeout(speechTimer);clearTimeout(prefetch);clean();
       for(const n of buffered.keys())forget(n);
       cancelAnimationFrame(frame); resize.disconnect(); window.removeEventListener('keydown', key); };
   }
@@ -794,9 +804,9 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
     return picture(parent, 'pw-code', code.createDataURL(8, 32), label);
   }
 
-  // Shared console. A prepared title scene may be moved from the television
-  // to the playable viewport without restarting the embedded game.
-  function game(m, api, definition, townGame=false, prepared=null) {
+  // Keep the cabinet silent. The external game and its sound prompt are
+  // mounted only when the visitor has actually reached the sofa.
+  function game(m, api, definition, townGame=false) {
     const { t } = api;
     const url=definition.url, title=t(...definition.title);
     const race=!townGame;
@@ -915,24 +925,6 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
       status.textContent = t('正在载入…','Loading…');
       if (!navigator.onLine && /^https?:/i.test(url)) {status.textContent = t('请联网后再试','Connect to the internet and try again'); return;}
       slow = setTimeout(() => status.textContent = t('仍在加载，可从「选项」打开游戏。','Still loading. Open the game from Options.'), 9500);
-      if(prepared?.isConnected && screen.moveBefore){
-        try {
-          screen.moveBefore(prepared,null);
-          frame=prepared;
-          frame.className='pw-gameframe';
-          frame.inert=false;
-          frame.removeAttribute('tabindex');
-          frame.removeAttribute('aria-hidden');
-          frame.title=title;
-          startingGrid.hidden=status.hidden=true;
-          if(definition.id==='squish')api.remember(memoryKey);
-          prepared=null;
-          clearTimeout(slow);
-          return;
-        } catch { /* A fresh frame is safe when stateful moves aren't possible. */ }
-      }
-      prepared?.remove();
-      prepared=null;
       frame = el(screen, 'pw-gameframe', '', 'iframe');
       frame.referrerPolicy = 'no-referrer';
       frame.title=title;
@@ -967,6 +959,8 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
     const {t,guest}=api;
     const {base,layer,clean,active}=room(host,api,'town');
     base.classList.add('v5-town','romance53');
+    // CSS masks require an HTTP origin. Local previews retain the painted sprite.
+    if(location.protocol==='file:')base.classList.add('file-town57');
     const settings={...window.AyuSettings.town,...api.town};
     const feltTitle=t('苏七镇奇缘','Suqi Town');
     const cabinTitle=t('游戏小屋','Game Cabin');
@@ -1070,6 +1064,9 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
       const pos=view.point(u,v),h=base.clientHeight,w=base.clientWidth;
       const size=clamp(view.height*(.037+Math.max(0,v-.565)*.245),20,166);
       const y=clamp(pos.y/h,.12,view.wide?.89:.952);
+      // Warmer light by a lantern, cool fill on the stairs in between.
+      const light=Math.max(.12,1-Math.min(...[.412,.594,.813].map(x=>Math.abs(x-u)))*9);
+      base.style.setProperty('--lane-light',light.toFixed(2));
       const outside=pos.x<size*.43||pos.x>w-size*.43;
       guest(100*pos.x/w,100*y,outside?'hidden':'stand',size);
     }
@@ -1091,7 +1088,7 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
         cancelAnimationFrame(frame);frame=0;progress=goal;offset=dy;project();paintGuest(view);
       }else if(!frame){last=performance.now();frame=requestAnimationFrame(step)}
     }
-    const camera=window.AyuView(base,art,{desktop:['rugong531.png',1672,941],x:.5,
+    const camera=window.AyuView(base,art,{desktop:['rugong531.webp',1672,941],x:.5,
       move(view){
         nav.hidden=!view.wide;
         const n=view.x>.60?1:0;
@@ -1161,7 +1158,7 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
       function launch(){
         const session=layer('game pw-suqi felt-player53',anchor,feltTitle,back);
         game(session,api,{id:'felt',url:path,title:['苏七镇奇缘 · 3D 毛毡版','Suqi Town · 3D felt edition'],
-          history:historyLink,story:lines,images:['rugong531.png']},true);
+          history:historyLink,story:lines,images:['rugong531.webp']},true);
       }
       // The game and its history share one screen. Keep the reader only for
       // editions with no playable URL and the editor's story bookmark.
@@ -1257,33 +1254,6 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
     const sitButton=button(base,'pw-sit pw-go',t('坐下玩　→','Take a seat　→'),sit);
     let seated=false,walking,ready,speaking,camera,flight,wasWide,loaded=false,playOnLoad=false;
 
-    // Only known games may start a silent attract screen on their own.
-    // Links entered later in the editor always wait for an explicit click.
-    const originals=new Set(['https://lrfc.ayu.thinkinggyro.com/','https://au-kayraayu001.github.io/suqoi-squishy/']);
-    let preview,loadTimer;
-    function clearPreview(){
-      clearTimeout(loadTimer);
-      if(preview){preview.onload=preview.onerror=null;preview.remove();preview=null}
-    }
-    function previewTitle(def){
-      clearPreview();
-      if(!def||!originals.has(def.url)||reduced||navigator.connection?.saveData||self!==parent||!navigator.onLine)return;
-      loadTimer=setTimeout(()=>{
-        if(!tv.isConnected||tv.hasAttribute('data-ayu-hidden')||!playable(def)||seated||document.hidden)return;
-        const frame=preview=document.createElement('iframe');
-        frame.className='preview55';
-        frame.tabIndex=-1;frame.inert=true;
-        frame.title=t(...def.title);
-        frame.setAttribute('aria-hidden','true');
-        frame.setAttribute('sandbox','allow-scripts allow-same-origin');
-        frame.setAttribute('allow',"autoplay 'none'");
-        frame.referrerPolicy='no-referrer';
-        frame.onload=()=>{if(frame===preview)frame.classList.add('live55')};
-        frame.onerror=()=>{if(frame===preview)clearPreview()};
-        frame.src=def.url;
-        tv.append(frame);
-      },370);
-    }
     function display(definition,visitorSelect=false) {
       const same=chosen===definition && chosen && tv.childElementCount;
       chosen=definition;
@@ -1299,7 +1269,7 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
         const hint=card.querySelector('.pw-insert-hint');
         if(hint)hint.textContent=action;
       });
-      if(!same){clearPreview();tv.replaceChildren()}
+      if(!same)tv.replaceChildren();
       if(!chosen){
         named(tv,t('电视','TV'));
         sitButton.textContent='';
@@ -1321,7 +1291,7 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
           }
           if(!reduced&&chosen.id==='squish')for(let i=0;i<3;i++)el(clip,'','','i');
         }else el(tv,'pw-tv-title',name);
-        previewTitle(chosen);
+
         const icon=el(tv,'pw-tv-play','▶','span');
         icon.setAttribute('aria-hidden','true');
       }
@@ -1505,7 +1475,7 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
       gameSession=null;
       seated=false;
       base.classList.remove('pw-seated');
-      previewTitle(chosen);
+
       locate();
       speak(lines.length-1);
     }
@@ -1539,10 +1509,7 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
           if(!playable(selected)||chosen!==selected){syncGames();return;}
           const name=t(...selected.title);
           gameSession=layer('game pw-rally',tv,name,t('←　回沙发','←　Sofa'),up);
-          const prepared=preview?.classList.contains('live55')?preview:null;
-          if(prepared){prepared.onload=prepared.onerror=null;preview=null}
-          clearPreview();
-          game(gameSession,api,selected,false,prepared);
+          game(gameSession,api,selected);
         },reduced?240:1160);
       },reduced?0:540);
     }
@@ -1801,7 +1768,7 @@ const SYN = ['给小克放七天假，第七天，它把这七天写进了交接
     return ()=>{
       window.removeEventListener('ayu-visibility',syncGames);
       window.removeEventListener('keydown',nextKey);
-      clearPreview();
+
       clearFlight();
       camera.destroy();
       clearTimeout(walking);clearTimeout(ready);clearTimeout(speaking);

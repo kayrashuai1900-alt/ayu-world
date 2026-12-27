@@ -1,6 +1,6 @@
 /* Keep these public deployment settings separate from the artwork. */
 window.AyuSettings = {
-  version: '5.6.3',
+  version: '5.7',
   cinema: { mobileURL: '' }, // Optional HTTPS page. {episode} is a 1-based index.
   discussion: '', // Set only after installing the same-origin discussion service.
   contentBase: 'https://ayu.thinkinggyro.com/',

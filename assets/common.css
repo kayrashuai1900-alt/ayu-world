@@ -487,7 +487,7 @@ html .ayu-lines{white-space:pre-line!important}
 [data-lettering="mini-cover"]{--slice:48.7382% 83.6919% / 262.5641% 1616.8421%}
 [data-lettering="mini-car"]{--slice:50.3086% 91.7373% / 272.3404% 1280.0000%}
 [data-lettering="mini-squish"]{--slice:49.3653% 98.7456% / 325.0794% 1520.7921%}
-[data-lettering^="mini-"]{--sheet:url(little531.png)}
+[data-lettering^="mini-"]{--sheet:url(little531.webp)}
 @media (forced-colors:none){
 :is(html.has-ink [data-lettering]:not([data-lettering=""],[data-lettering^="mini-"]),html.has-small-ink [data-lettering^="mini-"]):lang(zh){-webkit-text-fill-color:transparent;text-shadow:none!important;
   --ivory:brightness(0) invert(1) sepia(.33) saturate(1.25);
@@ -496,7 +496,7 @@ html .ayu-lines{white-space:pre-line!important}
 :is(html.has-ink [data-lettering]:not([data-lettering=""],[data-lettering^="mini-"]),html.has-small-ink [data-lettering^="mini-"]):lang(zh)::before{content:"";position:absolute;pointer-events:none;
   width:var(--ink-w,100%);height:var(--ink-h,100%);
   left:var(--ink-x,50%);top:50%;translate:-50% -50%;
-  background:var(--sheet,url(ink531.png)) var(--slice) no-repeat;
+  background:var(--sheet,url(ink531.webp)) var(--slice) no-repeat;
   filter:var(--paint) drop-shadow(0 2px 2px #04133399);}
 html.has-ink:lang(zh) #room-title[data-lettering]:not([data-lettering=""]){position:relative;--ink-w:calc(100% - 2.1vw);--ink-x:calc(50% + 1.05vw);--ink-h:1.4em}
 .pw-title-line .pw-main-title[data-lettering]{--ink-h:1.4em;--ink-w:101%}

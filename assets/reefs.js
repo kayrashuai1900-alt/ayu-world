@@ -8,7 +8,7 @@
     reef.alt='';
     reef.draggable=false;
     reef.decoding='async';
-    reef.src='assets/paint/reef-'+i+'.webp';
+    reef.dataset.src='assets/paint/reef-'+i+'.webp';
     return reef
   }
 })();

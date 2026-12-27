@@ -8,8 +8,8 @@
  const $=s=>document.querySelector(s);
  const labels=[
  ['海边','The shore'],
- ['爱 AI 电影院','Love AI Cinema','看四季短片','Watch the films','“零剪辑基础的我，和 AI 小克拍了一部迷你剧。来看看？”','“I’d never edited a film. Then my AI partner Xiaoke and I made a miniseries. Want a look?”','film'],
- ['浪漫游戏厅','Romantic Arcade','沿河街走走','Explore the riverfront','“这是我第一次尝试做游戏，8 个月的时间，我把我的故事做成了一个世界。欢迎你来。”','“For my first game, I spent eight months turning my story into a world you can walk through. Welcome!”','town'],
+ ['爱 AI 电影院','Love AI Cinema','看四季短片','Watch the films','“2 周，40 集。零剪辑基础的我，和 AI 小克拍了一部迷你剧。来看看？”','“40 episodes in two weeks. I’d never edited a film before I made this series with Xiaoke, my AI partner.”','film'],
+ ['浪漫游戏厅','Romantic Arcade','沿河街走走','Explore the riverfront','“8 个月。我把我们的爱情，做成了一座可以走进去的小镇。欢迎你来。”','“In eight months I turned our love story into a town you can walk through. Welcome!”','town'],
  ['游戏小屋','Game Cabin','挑一盒游戏','Pick a game','“赛车和捏捏乐都在这儿。陪我玩一局？”','“A little racing, a little squishing. Want to play?”','race'],
  ['书房','Study','翻一翻书架','Browse the shelves','每一本书，都是我的一段回忆。','Each book holds a memory of mine.','studio'],
  ['奇思妙想工具房','Wonder Workshop','试试工具','Try the tools','“做完赛车和捏捏乐，我又做了封面生成器、股票雷达……好多想法，我都想试试。”','“After the racing and squishy games, I made a cover maker and a stock radar. I love trying things out.”','flask'],
@@ -75,18 +75,24 @@
   ['果冻 Logo','mini-jelly'],['纯色封面','mini-cover'],['落日飞车','mini-car'],
   ['捏捏乐','mini-squish']
  ]);
- const ink=new Image();
- ink.onload=()=>document.documentElement.classList.add('has-ink');
- ink.fetchPriority='low';
- ink.src='assets/ink531.png';
- const smallInk=new Image();
- smallInk.onload=()=>document.documentElement.classList.add('has-small-ink');
- smallInk.fetchPriority='low';
- smallInk.src='assets/little531.png';
+ // The title on shore is already painted. Fetch underwater lettering on the
+ // first dive and small plaques only when an interior is within reach.
+ const sheets=new Map();
+ function prepareInk(small=false){
+  if(en||sheets.has(small))return;
+  const sheet=new Image();
+  sheets.set(small,sheet);
+  sheet.onload=()=>document.documentElement.classList.add(small?'has-small-ink':'has-ink');
+  sheet.onerror=()=>sheets.delete(small);
+  sheet.fetchPriority='low';
+  sheet.src=small?'assets/little531.webp':'assets/ink531.webp';
+ }
  const api=window.AyuContent={
+  prepareInk,
   sign(el,text=el.textContent){
    if(el.textContent!==text)el.textContent=text;
    el.dataset.lettering=lettering.get(text.trim())||'';
+   if(el.dataset.lettering&&!el.classList.contains('entry'))prepareInk(el.dataset.lettering.startsWith('mini-'));
    return el
   },
   ...settings, t, remember, lastAction:()=>recent, lastEpisode:()=>Number.isInteger(episode)&&episode>=0&&episode<40?episode:0, get en(){return en},get reduced(){return matchMedia('(prefers-reduced-motion:reduce)').matches},

@@ -1845,7 +1845,7 @@ dialog.hr-paper:lang(zh) :is(.cv-main54 p,.cv-actions54 button,.post56,.life-pla
    6.35% 97.41%,3.17% 99.48%,2.38% 100.00%,-80% 100%);}
 .v5-hearth [data-item=tablet] .cue-glint,.v5-hearth .hr-pin[data-item=tablet]::before{display:none}
 .standing561{position:absolute;inset:0 0 auto;height:155.5%;pointer-events:none;
- background:url(stand-screen561.png) 45.7% 55% / 149% 110.6% no-repeat;
+ background:url(stand-screen561.webp) 45.7% 55% / 149% 110.6% no-repeat;
  filter:drop-shadow(-2px 3px 2px #26122c73);transition:filter .28s ease}
 .v5-hearth [data-item=tablet]:is(:hover,:focus-visible,.hr-selected) .standing561{filter:drop-shadow(-2px 3px 2px #26122c73) drop-shadow(0 0 6px #ffda8891)}
 .v5-hearth [data-item=tablet] .hr-tag{bottom:103%}

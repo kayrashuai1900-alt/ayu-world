@@ -23,7 +23,7 @@ for(let i=1;i<=count;i++){
  ch.innerHTML='<button class="flask" data-enter="'+i+'"><img alt=""></button>'+
    '<div class="copy"><h2></h2><p></p></div>';
  ch.querySelector('.flask').setAttribute('aria-label','进入'+s.name);
- ch.querySelector('img').src=lib.asset(s.art);
+ ch.querySelector('img').dataset.src=lib.asset(s.art);
  const nameButton=document.createElement('button');
  nameButton.dataset.enter=i;nameButton.className='entry';nameButton.textContent=s.name;
  ch.querySelector('h2').append(nameButton);
@@ -41,7 +41,9 @@ for(let i=1;i<=count;i++){
  b.setAttribute('aria-describedby','intro-'+i);info.querySelector('p').id='intro-'+i;
  if(i===6){
   const gate=document.createElement('span');
-  gate.className='threshold';gate.append(lib.figure('welcome'));b.append(gate);
+  const welcome=new Image();
+  welcome.alt='';welcome.draggable=false;welcome.dataset.src=lib.asset('welcome-v52.webp');
+  gate.className='threshold';gate.append(welcome);b.append(gate);
  }
  $('.journey').append(ch)
 }
@@ -49,7 +51,7 @@ const stage=$('#stage'), chapters=$$('.chapter'), reduce=matchMedia('(prefers-re
 const layer=$('#surface'),kelp=$('#kelp'),abyss=$('#abyss'),swim=$('#swimmer'),fish=$('#carp'),canvas=$('#animal'),dust=$('#silt'),depthNav=$('.stones');
 const clamp=(a,b=0,c=1)=>Math.max(b,Math.min(c,a)), mix=(a,b,t)=>a+(b-a)*t;
 const ease=t=>t*t*(3-2*t), tau=Math.PI*2;
-let W,H,FW,FH,port,range,at=-1,section=-1,goal=-1,dpr,phase=0,anim=0,clockState=-1,light=0,clockTimer;
+let W,H,FW,FH,port,range,at=-1,section=-1,goal=-1,dpr,phase=0,anim=0,clockState=3,light=0,clockTimer;
 const periods=()=>L(['清晨','白天','黄昏','夜晚'],['Dawn','Day','Dusk','Night']);
 const ptr={x:0,y:0,tx:0,ty:0};
 depthNav.innerHTML=stops.map((n,i)=>'<button data-go="'+i+'" aria-label="'+n+'"><span>'+n+'</span></button>').join('');
@@ -61,16 +63,69 @@ const ctx=dust.getContext('2d'),fc=canvas.getContext('2d');
 const specks=Array.from({length:118},(_,i)=>({x:Math.random(),y:Math.random(),z:.22+.78*Math.random(),r:.5+Math.random()*1.5,a:Math.random()*tau,ring:i%12===0}));
 const drifts=[];
 for(const [v,pos,s,side] of [[1.18,.24,21,1],[2.16,.71,17,-1],[3.38,.21,31,1],[4.3,.69,23,-1],[5.14,.26,22,1],[6.2,.7,28,-1]]){
- const el=document.createElement('div');el.style.width=s+'vw';el.innerHTML='<img alt="">';el.firstChild.src=lib.asset('shoal.webp');$('#drift').append(el);
+ const el=document.createElement('div');el.style.width=s+'vw';el.innerHTML='<img alt="">';el.firstChild.dataset.src=lib.asset('shoal.webp');$('#drift').append(el);
  drifts.push({v,pos,s,side,el})
 }
 const weeds=[];
 for(const [v,s,side] of [[1.11,19,-1],[1.55,12,1],[2.47,17,1],[3.32,15,-1],[4.15,16,1],[4.8,13,-1],[5.85,19,-1],[6.05,20,1]]){
- const el=document.createElement('div');el.innerHTML='<img class="sway" alt="">';el.firstChild.src=lib.asset('grass.webp');el.firstChild.style.animationDelay=(-v*4.32)+'s';el.style.width=s+'vw';
+ const el=document.createElement('div');el.innerHTML='<img class="sway" alt="">';el.firstChild.dataset.src=lib.asset('grass.webp');el.firstChild.style.animationDelay=(-v*4.32)+'s';el.style.width=s+'vw';
  $('#fronds').append(el);weeds.push({v,s,side,el})
 }
 
+// Keep off-screen chapters editable without downloading their drawings. Use
+// the four actual ocean entrances, skipping the two rooms reached indoors.
+let prepared=-1;
+const prefetched=new Map();
+function preloadArt(name){
+ if(prefetched.has(name))return;
+ const image=new Image();
+ image.fetchPriority='low';
+ image.src=lib.asset(name);
+ prefetched.set(name,image)
+}
+function loadDrawing(img){
+ if(!img.dataset.src)return;
+ img.decoding='async';
+ img.src=img.dataset.src;
+ delete img.dataset.src;
+}
+function prepareGate(i){
+ const chapter=chapters[i];
+ if(!i||lands[i].requested)return;
+ lands[i].requested=true;
+ const drawings=Array.from(chapter.querySelectorAll('img[data-src]'));
+ chapter.style.visibility='hidden';
+ drawings.forEach(loadDrawing);
+ // Never show a floating sign while the bottle and reef are decoding.
+ Promise.allSettled(drawings.map(img=>img.decode?.())).then(()=>{
+  chapter.style.removeProperty('visibility');
+ });
+}
+function prepareJourney(depth){
+ if(depth<=-1)return;
+ const index=clamp(Math.round(leg(depth)),0,route.length-1);
+ if(prepared===index)return;
+ if(prepared<0){
+  loadDrawing(kelp);
+  passage.src=lib.asset('ride-v52.webp');
+  preloadArt('step-v52.webp');
+  for(const {el} of [...drifts,...weeds])loadDrawing(el.firstChild);
+ }
+ prepared=index;
+ const gate=route[index];
+ prepareGate(gate);
+ lib.prepareInk();
+ if(index>=1){
+  loadDrawing(abyss);
+  lib.prepareInk(true);
+  const art={1:'tunnel.webp',2:'rugong531.webp',5:W/H<=.67?'workshop-phone-v5.webp':'workshop.webp',6:'home-v5.webp'};
+  preloadArt(art[gate]);
+ }
+ prepareGate(route[index+1]);
+}
 function applyContent(){
+ if(prepared>=0)lib.prepareInk();
+ if(prepared>=1)lib.prepareInk(true);
  const d=lib.data;
  townTag.textContent=L('游戏','GAME');
 
@@ -110,7 +165,12 @@ function resize(){
  aim=mark=null;
  const previous=range,oldW=W,oldH=H;
  W=stage.clientWidth;H=stage.clientHeight;port=W/H<.801||(W<=670&&W<H);
- road=jetty.offsetTop;personH=guest.offsetHeight;personW=guest.offsetWidth;
+ // Deep water hides the jetty. Measure it before the next paint, even after rotation.
+ const headland=jetty.parentElement,wasHidden=headland.hidden;
+ if(wasHidden)headland.hidden=false;
+ road=jetty.offsetTop||road;
+ if(wasHidden)headland.hidden=true;
+ personH=guest.offsetHeight||personH;personW=guest.offsetWidth||personW;
  for(const o of lands.slice(1)){
   o.span=port?Math.min(W*1.16,H*.60):Math.min(W*.60,H*.886);
   o.land.style.width=o.span+'px'
@@ -229,11 +289,13 @@ function crossing(p){
  dust.style.opacity=1-quiet*.49
 }
 function goTo(target,seconds){
+ if(target>0)prepareJourney(Math.max(goal,0));
  drive={start:goal,target,y:scrollY,time:performance.now(),duration:seconds*1000};
 }
 function jump(n,instant=false){
  interrupt();aim=null;mark=null;
  const target=n<1?-1:gateFor(clamp(n,1,count));
+ if(target>0)prepareJourney(target);
  if(instant||reduce.matches||Math.abs(leg(target)-leg(goal))>1.63){
   if(target!==6)tell('');
   swimmerState.ready=false;
@@ -270,7 +332,7 @@ function timeMode(){
  const idx=clockState===-1?current:clockState,caption=clockState===-1?[hr,mi].map(x=>String(x).padStart(2,'0')).join(':'):periods()[idx];
  $('#clock span').textContent=caption;$('#clock').title=(clockState===-1?L('本地时间 · ','Local time · '):L('手动光线 · ','Light · '))+periods()[idx];
  light=idx;
- $('#tint').dataset.period=stage.dataset.light=idx;
+ if(!stage.classList.contains('surfacing'))$('#tint').dataset.period=stage.dataset.light=idx;
  const pt=(a,r)=>[12+Math.sin(a)*r,12-Math.cos(a)*r].join(' ');
  $('#hands').setAttribute('d','M'+pt(tau*mi/60,7.4)+'L12 12L'+pt(tau*(hr+mi/60)/12,5.4));
  return current
@@ -349,6 +411,7 @@ function islands(p,t){
    if(s.classList.contains('present')){s.classList.remove('present');s.inert=true;s.setAttribute('aria-hidden','true')}
    continue
   }
+  if(!o.requested)prepareGate(i);
   const dir=i%2?1:-1;
   // On short portrait screens, reserve a strip of open water below the reef.
   const Y=port?(i===6?.54:Math.min(.527,.651-.26*o.span/H)):shelves[i],X=port?.5:coasts[i];
@@ -809,6 +872,7 @@ function paint(dt){
  }
  if(Math.abs(at-goal)<.0001)at=goal;
  const p=Math.max(at,0);
+ if(at>-1)prepareJourney(at);
  if(p!==oldP)renderPanels(p);
  islands(p,anim);seaLife(anim,p);swimTo(anim,p,dt);particles(anim,p);travelParty(anim,p,dt);
  companions(anim,p,dt);if(!current)atDoor(p,dt);oldP=p
@@ -819,7 +883,7 @@ function paint(dt){
 // through the bottle. Its entire trajectory then follows the tail animation.
 let fishMotion;
 const passage=new Image();
-passage.src='assets/ride-v52.webp';passage.alt='';
+passage.alt='';
 passage.classList.add('passage');
 passage.style.display='none';
 swim.append(passage);
@@ -961,6 +1025,50 @@ function mountGuest(){
  const plane=host.querySelector('.v5-hearth .walker54')||host.firstElementChild;
  plane?.append(guest);
 }
+// Keep the original room numbers for local edits. Only names travel in shared URLs.
+const roomSlugs=['','cinema','street','cabin','study','workshop','home'];
+const isEpisode=value=>/^S[1-4]E(?:0[1-9]|10)$/i.test(value);
+function writePlace(method,i,intent='',path=trail){
+ if(window.AyuDesign)return;
+ const url=new URL(location.href);
+ const dest=i===3&&intent==='album'?'collection':roomSlugs[i];
+ url.searchParams.delete('walk');url.searchParams.delete('episode');
+ if(dest)url.searchParams.set('walk',dest);
+ if(i===1&&isEpisode(intent))url.searchParams.set('episode',intent.toUpperCase());
+ const state=i?{ayu:i,intent,path:[...path]}:null;
+ // Some browsers forbid changing a file URL's query. Keep back/forward locally too.
+ try{history[method](state,'',url)}catch{history[method](state,'')}
+}
+function recordRoom(i,intent,path=trail){
+ if(i===1&&isEpisode(intent))writePlace('pushState',1,'',path);
+ writePlace('pushState',i,intent,path);
+}
+lib.episodeLink=code=>{
+ if(current!==1||window.AyuDesign)return;
+ const inFilm=isEpisode(history.state?.intent);
+ if(!code){if(inFilm)history.back();return}
+ if(isEpisode(code))writePlace(inFilm?'replaceState':'pushState',1,code);
+};
+function revealRoom(i){
+ const scene=host.firstElementChild;
+ if(!scene)return;
+ room.classList.add('waiting-art');
+ const end=()=>{
+  clearTimeout(timer);
+  if(host.firstElementChild===scene)room.classList.remove('waiting-art');
+ };
+ const timer=setTimeout(end,7000);
+ // AyuView chooses the portrait/landscape painting on its first layout frame.
+ requestAnimationFrame(()=>{
+  if(host.firstElementChild!==scene)return;
+  const back=host.querySelector('.space-plane');
+  const url=back?.style.backgroundImage.match(/url\(["']?([^"')]+)["']?\)/)?.[1]||(i===1?'assets/tunnel.webp':'');
+  if(!url)return end();
+  const image=new Image();
+  image.onload=()=>image.decode?image.decode().then(end,end):end();
+  image.onerror=end;image.src=url;
+ });
+}
 function enter(i,intent,trigger,record=true,portalAnimation=true){
  if(current||!window.AyuRooms[i]||rising)return;
  if(porchBye){endPorch();return}
@@ -974,7 +1082,7 @@ function enter(i,intent,trigger,record=true,portalAnimation=true){
  const from=guest.getBoundingClientRect();
  current=i;kindle(reef);tell('');window.seaMusic.room?.(i);
  cancelAnimationFrame(seaFrame);seaFrame=0;
- if(record)history.pushState({ayu:i,intent},'');
+ if(record)recordRoom(i,intent);
  document.documentElement.classList.add('reading');
  room.hidden=false;room.dataset.place=i;
  lib.sign($('#room-title'),stops[i]);nextRoom(i);
@@ -987,6 +1095,7 @@ function enter(i,intent,trigger,record=true,portalAnimation=true){
  }else $('#leave').focus({preventScroll:true});
  host.scrollTop=0;
  cleanup=window.AyuRooms[i](host,{...lib,intent});
+ revealRoom(i);
  mountGuest();
  visit(0);
  if(portalAnimation)crossRoom(reef,true,from);
@@ -1003,14 +1112,14 @@ function exitRoom(next=false,portalAnimation=true){
  cancelAnimationFrame(guestFrame);guestFrame=0;
  camera.classList.remove('parked');
  stage.append(guest);
- cleanup?.();cleanup=null;host.dismiss=null;room.hidden=true;room.classList.remove('immersive');host.replaceChildren();
+ cleanup?.();cleanup=null;host.dismiss=null;room.hidden=true;room.classList.remove('immersive','waiting-art');host.replaceChildren();
  guest.dataset.pose='';guest.style.opacity='';moveTarget=null;lib.mute(false);
  document.documentElement.classList.remove('reading');
  stage.classList.remove('inside');out.inert=false;current=0;
 
- measure();
- if(Math.abs(goal-i)>.002)jump(i,true);
- oldP=-2;paint(0);
+ resize();
+ jump(i,true);
+ oldP=prevGoal=-2;paint(0);
  if(portalAnimation)crossRoom(i,false,from);
  lastTime=performance.now();
  seaFrame=requestAnimationFrame(loop);
@@ -1023,24 +1132,34 @@ function exitRoom(next=false,portalAnimation=true){
 }
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 function leave(next=false){
- exitRoom(next);
- if(history.state?.ayu)history.back()
+ const depth=1+(history.state?.path?.length||0)+(isEpisode(history.state?.intent)?1:0);
+ trail=[];exitRoom(next);
+ if(history.state?.ayu)history.go(-depth);
 }
-addEventListener('popstate',e=>{
+function followPlace(){
  if(porchBye){endPorch();return}
  if(rising){resetShore();return}
- if(transferring)return;
- const sheet=document.querySelector('dialog[open]');
- if(current&&(sheet||host.dismiss)){
-  if(host.dismiss)host.dismiss();
-  else sheet.close();
-  history.pushState({ayu:current},'');return
+ if(transferring){setTimeout(followPlace,120);return}
+ const state=history.state;
+ const target=state?.ayu||0;
+ if(current===1&&target===1){
+  host.routeEpisode?.(state.intent||'');return
  }
- if(parentRoom()&&current){goParent(true);return}
- trail=[];
- if(current)exitRoom();
- if(e.state?.ayu)enter(e.state.ayu,e.state.intent,null,false)
-});
+ const sheet=[...document.querySelectorAll('dialog[open]')].at(-1);
+ if(current&&(sheet||host.dismiss)&&!target){
+  if(sheet){if(sheet.dispatchEvent(new Event('cancel',{cancelable:true})))sheet.close()}
+  else host.dismiss();
+  writePlace('pushState',current);return
+ }
+ if(current&&target&&target!==current){
+  switchInterior(target,state.path||[],false,state.intent);
+  return
+ }
+ if(current&&current!==target)exitRoom();
+ trail=state?.path?.slice()||[];
+ if(target&&!current)enter(target,state.intent,null,false)
+}
+addEventListener('popstate',followPlace);
 let sayingBye=false, landingAt=null, rising=false,rideStart=0,fromDepth,fromX,fromY,fromAngle,breakWater,transferring=false;
 const bye=$('#goodbye');
 const openAgain=()=>{
@@ -1048,7 +1167,7 @@ const openAgain=()=>{
  if(!i)return;
  stage.append(guest);cleanup?.();host.replaceChildren();host.dismiss=null;room.classList.remove('immersive');lib.mute(false);
  lib.sign($('#room-title'),stops[i]);nextRoom(i);moveTarget=null;lib.guest(8,85);
- cleanup=window.AyuRooms[i](host,{...lib});mountGuest();visit(0)
+ cleanup=window.AyuRooms[i](host,{...lib,intent:history.state?.intent||''});revealRoom(i);mountGuest();visit(0)
 };
 $$('[data-locale]').forEach(b=>b.onclick=()=>{
  lib.switch();applyContent();timeMode();soundLabel();oldP=prevGoal=-2;
@@ -1056,7 +1175,7 @@ $$('[data-locale]').forEach(b=>b.onclick=()=>{
  if(current)openAgain();else paint(0);
 });
 // Returning through a doorway inside Ayu's home keeps the camera indoors.
-function switchInterior(index,path,push=false){
+function switchInterior(index,path,push=false,intent=''){
  if(!current||transferring)return;
  transferring=true;
  const cover=document.createElement('div');
@@ -1071,8 +1190,8 @@ function switchInterior(index,path,push=false){
   trail=path;
   if(index===6)doorStep=1;
   const reef=door(index);jump(reef,true);paint(0);
-  enter(index,path.length===0?'back-'+last:'',lands[reef].b,false,false);
-  history[push?'pushState':'replaceState']({ayu:index},'');
+  if(push)recordRoom(index,intent,path);
+  enter(index,intent||(path.length===0?'back-'+last:''),lands[reef].b,false,false);
   room.inert=false;$('#leave').focus({preventScroll:true});
   const done=()=>{cover.remove();transferring=false};
   if(reduce.matches)done();
@@ -1088,7 +1207,10 @@ function switchInterior(index,path,push=false){
  }
  cover.animate([{opacity:0},{opacity:1}],{duration:430,easing:'ease-in',fill:'forwards'}).finished.then(swap,swap);
 }
-function goParent(push=false){switchInterior(parentRoom(),trail.slice(0,-1),push)}
+function goParent(){
+ if(history.state?.path?.length)history.back();
+ else switchInterior(parentRoom(),trail.slice(0,-1));
+}
 function backToSea(){
  if(transferring||sayingBye)return;
  if(parentRoom()&&current){goParent();return}
@@ -1096,18 +1218,103 @@ function backToSea(){
 }
 $('#leave').onclick=()=>current===6&&!parentRoom()?lib.surface():backToSea();
 lib.revisit=i=>{
- if((current===6&&i>=1&&i<6)||(current===2&&i===3))switchInterior(i,[...trail,current]);
+ if((current===6&&i>=1&&i<6)||(current===2&&i===3))switchInterior(i,[...trail,current],true);
 };
+// The return to shore borrows the existing night and dawn paintings.
+// Its clock starts at the breach, independent of the visitor's light setting.
+const daybreak57=(()=>{
+ const night=$('#surface .night'),moon=night.querySelector('.sky-art');
+ const cape=$('#surface .cape'),tower=cape.querySelector('.cape-tower');
+ const band=document.createElement('span');
+ band.className='first-light57';cape.prepend(band);
+ const print=$('#sea-print');
+ let done=false,cardDay='',drawing=0;
+ async function prepareCard(){
+  const date=new Date();
+  const today=[date.getFullYear(),date.getMonth()+1,date.getDate()].map(x=>String(x).padStart(2,'0')).join('.');
+  print.download=L('阿鱼的世界','Ayu')+'-'+today+'.jpg';
+  print.querySelector('span').textContent=L('收下今天的海面','Save today’s seascape');
+  if(cardDay===today)return;
+  const take=++drawing;
+  const photo=new Image(),name=new Image();
+  if(location.protocol==='file:'){
+   // Browsers isolate file URLs. A local-only copy of the two pictures
+   // lets a downloaded site create the same dated card without a server.
+   if(!window.AyuShorePrint57)await new Promise(resolve=>{
+    const local=document.createElement('script');
+    local.src='assets/dawn-57-local.js';
+    local.onload=local.onerror=resolve;
+    document.head.append(local)
+   });
+   if(!window.AyuShorePrint57)return;
+   [photo.src,name.src]=window.AyuShorePrint57
+  }else{
+   photo.src='assets/dawn-57.jpg';
+   name.src='assets/signature.webp'
+  }
+  Promise.all([photo.decode(),name.decode()]).then(()=>{
+   if(take!==drawing)return;
+   const sheet=document.createElement('canvas');
+   sheet.width=photo.naturalWidth;sheet.height=photo.naturalHeight;
+   const brush=sheet.getContext('2d');
+   brush.scale(sheet.width/1200,sheet.height/1500);
+   brush.drawImage(photo,0,0,1200,1500);
+   brush.drawImage(name,90,147,563,563*name.naturalHeight/name.naturalWidth);
+   brush.fillStyle='#203f5a';brush.font='italic 38px Georgia, serif';
+   brush.fillText(today.split('.').join(' / '),108,380);
+   brush.fillStyle='#fff0d5';brush.font='italic 36px Georgia, serif';
+   brush.fillText('Make the world just a little better.',94,1396);
+   brush.textAlign='right';brush.font='italic 700 28px Georgia, serif';
+   brush.fillText('THINKING GYRO',1105,1396);
+   // Keep the unlettered image as a fallback if export is unavailable.
+   sheet.toBlob(blob=>{
+    if(!blob||take!==drawing)return;
+    if(print.href.startsWith('blob:'))URL.revokeObjectURL(print.href);
+    print.href=URL.createObjectURL(blob);cardDay=today
+   },'image/jpeg',.93)
+  }).catch(()=>{})
+ }
+ function reset(){
+  done=false;
+  stage.classList.remove('daybreak57');
+  night.style.removeProperty('opacity');moon.style.removeProperty('opacity');
+  band.style.removeProperty('opacity');tower.style.removeProperty('--wick57');
+  timeMode()
+ }
+ function advance(seconds){
+  if(done)return true;
+  const t=reduce.matches?5:Math.max(0,seconds);
+  const fade=(start,length)=>ease(clamp((t-start)/length));
+  // Keep a narrow strip of warm sky while the rest of the bay is blue.
+  band.style.opacity=fade(.12,1.57)*(1-.7*fade(2.1,2.68));
+  moon.style.opacity=1-fade(1,1.95);
+  night.style.opacity=1-fade(1.33,3.45);
+  if(t>=2.7&&!stage.classList.contains('daybreak57')){
+   stage.classList.add('daybreak57');
+   $('#tint').dataset.period=stage.dataset.light=0
+  }
+  if(t>=2.7)tower.style.setProperty('--wick57',1-fade(2.7,1.37));
+  done=t>=4.78;
+  return done
+ }
+ function start(){
+  done=false;
+  $('#tint').dataset.period=stage.dataset.light=3;
+  advance(0);prepareCard()
+ }
+ return {advance,start,reset}
+})();
 function surface(){
  if(rising)return;
  returnLens=null;
  trail=[];
- if(current){exitRoom();history.replaceState(null,'')}
+ if(current){exitRoom();writePlace('replaceState',0)}
  cameraMotion?.cancel();guestMotion?.cancel();roomMotion?.cancel();fishMotion?.cancel();
  glow.hidden=false;dismount();rideStart=performance.now();interrupt();aim=mark=null;rising=true;
  fromDepth=Math.max(0,at);fromX=bodyX;fromY=bodyY;
  fromAngle=wrapAngle(bodyAngle);breakWater=false;
  guest.dataset.pose='';stage.classList.add('surfacing');out.inert=true;
+ daybreak57.start();
  stage.classList.toggle('carrying-light',seen.size>0);
  tell('');document.documentElement.classList.add('reading');
  if(reduce.matches)ascend(rideStart+3600,0)
@@ -1121,7 +1328,7 @@ function seeOff(){
  trail=[];porchBye=performance.now();
  stage.classList.add('porch55');doorStep=1;doorRequested=false;
  gate.classList.add('opened');labelDoor(true);
- exitRoom(false,true);history.replaceState(null,'');
+ exitRoom(false,true);writePlace('replaceState',0);
  lands[6].info.querySelector('.go55').focus({preventScroll:true});
  byeClock=setTimeout(endPorch,reduce.matches?2350:3330);
 }
@@ -1183,11 +1390,12 @@ function returnLights(dt,r,seconds){
  }
  gold.restore()
 }
-function ascend(time,dt){
+function ascend(time,dt,reframe=false){
  const elapsed=reduce.matches?4000:time-rideStart;
  const span=clamp(470+fromDepth*209,710,1720);
  const seconds=(elapsed-span)*.001;
- if(!bye.hidden){
+ const morning=daybreak57.advance(seconds);
+ if(!bye.hidden&&!reframe){
   if(!reduce.matches||(landingAt!==null&&!bye.classList.contains('landed54'))){
    phase+=dt*2.66;anim+=dt;
    const riseY=Math.sin(anim*1.3)*H*.008;
@@ -1200,7 +1408,7 @@ function ascend(time,dt){
    const hop=4*leap*(1-leap);
    place(mix(seatX,W*(.47-.102*walk),ease(leap)),mix(seatY,road+personH*.028,leap)-hop*H*.162-Math.abs(Math.sin(walk*4*pi))*personH*.049,
      mix(clamp(r*.17/personH,.7,1.1),.97,leap),step>.02&&step<.98?-1:1,hop*-.08,Math.sin(walk*4*pi)*32,step<.06);
-   if(step>=1&&!bye.classList.contains('landed54')){
+   if(step>=1&&morning&&!bye.classList.contains('landed54')){
     bye.classList.add('landed54');$('#ashore').hidden=true;
     $('#thank').focus({preventScroll:true});window.seaMusic.note(4)
    }
@@ -1215,7 +1423,7 @@ function ascend(time,dt){
  renderPanels(p);islands(p,anim);seaLife(anim,p);particles(anim,p);
  if(p<1.08){
   shore.hidden=false;shore.style.transform='translateY('+(-coastHeight(p)*H)+'px)';
-  window.AyuCoast.update({q:0,p,t:anim,park:0,W,H,road,port,light,x:0,y:0,still:reduce.matches})
+  window.AyuCoast.update({q:0,p,t:anim,park:0,W,H,road,port,light:morning?0:3,x:0,y:0,still:reduce.matches})
  }
  const start=ease(clamp(u*2.8));
  const x=port?.57:.62,peak=port?.34:.41;
@@ -1248,7 +1456,7 @@ function ascend(time,dt){
   if(breakWater===true&&v>.91){breakWater=2;window.AyuLanterns.burst(bodyX,H*.66,'splash');window.seaMusic.note(3)}
  }
  returnLights(dt,r,seconds);
- if(v>=1&&(!seen.size||seconds>=1.55+.123*(seen.size-1))){
+ if(v>=1&&!reframe&&(!seen.size||seconds>=1.55+.123*(seen.size-1))){
   bye.hidden=false;
   const thanks=$('#thank');thanks.tabIndex=-1;
   if(landingAt===null)$('#ashore').focus({preventScroll:true});
@@ -1264,6 +1472,7 @@ $('#ashore').onclick=()=>{
 function resetShore(){
  landingAt=null;bye.classList.remove('landing54','landed54');stage.classList.remove('dock54');$('#ashore').hidden=false;
  rising=false;bye.hidden=true;stage.classList.remove('surfacing','beacon-lit','carrying-light');out.inert=false;
+ daybreak57.reset();
  returnLens=null;
  gold.clearRect(0,0,W,H);
  // Release the school before any new catch, including a quick replay.
@@ -1328,7 +1537,15 @@ function loop(time){
 addEventListener('resize',()=>{
  resize();oldP=prevGoal=-2;
  if(current)visit(0);
- if(rising&&!bye.hidden){bye.hidden=true;rideStart=performance.now()-4000;if(landingAt!==null)bye.classList.remove('landed54')}
+ if(rising&&!bye.hidden){
+  // Recompose the painted horizon in the new viewport without rewinding
+  // sunrise, replaying the farewell, or stealing keyboard focus.
+  const now=performance.now();
+  ascend(now,0,true);
+  if(reduce.matches&&bye.classList.contains('landed54')){
+   place(W*.368,road+personH*.028,.97,1,0,0,false)
+  }else ascend(now,0)
+ }
 });
 addEventListener('scroll',onScroll,{passive:true});
 function point(e){
@@ -1393,12 +1610,19 @@ if(window.AyuDesign){
   jump(k||0,true);paint(0);
   if(key[0]==='r'){doorStep=gateFor(k)===6?1:0;enter(k,'',lands[gateFor(k)].b,false,false)}
  }
-}else if(history.state?.ayu)enter(history.state.ayu,history.state.intent,null,false);
+}else if(history.state?.ayu){trail=history.state.path?.slice()||[];enter(history.state.ayu,history.state.intent,null,false,false)}
 else {
  const walk=new URLSearchParams(location.search).get('walk');
  if(walk==='porch'){jump(6,true);paint(0);return}
  if(walk==='letter'){window.ayuLetter(lib);return}
- const stop=walk==='cinema'?1:walk==='street'?2:walk==='workshop'?5:walk==='home'?6:walk==='study'?4:walk==='collection'?3:0;
- if(stop){jump(stop,true);paint(0);enter(stop,walk==='collection'?'album':'',lands[gateFor(stop)].b,true,false)}
+ const stop=walk==='collection'?3:roomSlugs.indexOf(walk);
+ if(stop>0){
+  const code=new URLSearchParams(location.search).get('episode');
+  const intent=walk==='collection'?'album':stop===1&&isEpisode(code)?code.toUpperCase():'';
+  writePlace('replaceState',0);
+  if(gateFor(stop)!==stop)recordRoom(gateFor(stop),'',[]);
+  jump(gateFor(stop),true);paint(0);
+  enter(stop,intent,lands[gateFor(stop)].b,true,false)
+ }
 }
 })();

@@ -35,22 +35,10 @@
           t('校招进大疆后，我做过全球商城、官网和内部通讯软件，但最喜欢的还是 RoboMaster。这是一个面向全球工科生的机器人大赛，玩法有点像王者荣耀。我从 0 到 1 做了赛事直播的小程序、H5 和互动玩法，7 天迭代 30 多个版本是常事。很累。可是坐在决赛现场的观众中间，看着身边的人用我做的直播看比赛，那一刻作为产品经理，我很幸福。',
             'At DJI I worked on the global store, the official site and internal messaging. My favourite was RoboMaster, an international robotics competition for engineering students. It plays a bit like Honor of Kings. I built its live-streaming mini program, mobile site and interactive features from scratch. We often shipped over 30 versions in seven days. It was exhausting. Then I sat in the crowd at the finals and saw people next to me watching the stream I’d made. In that moment I felt so happy to be a product manager.'),
           t('这个比赛让我感觉全世界工程师最帅。','This competition made me think engineers are the coolest people in the world.')],
-        [t('疆小猫','Kitty'),t('2020 · 深圳 · 疆小猫','2020 · Shenzhen · Jiang Xiaomao'),
-          t('这是我离开大疆前的最后一个项目。内部系统临时要加一个反馈入口，可常见问题页根本没人点。我照着家里的猫求求，画了一只会跟着鼠标转眼睛的小猫，还给它写了人设和故事。我走以后，它长成了红包、公仔，摆进了大疆的展厅。',
-            'This was my last project before I left DJI. We suddenly needed a way for people to send feedback in an internal system. Nobody clicked on the FAQ. So I drew a kitten based on my cat Qiuqiu, made its eyes follow the cursor and gave it a personality and a story. After I left, it appeared on red envelopes and as a figurine in DJI’s showroom.'),
-          t('先替用户想一步，比塞给他们一个功能有用。','Thinking a step ahead for people helps more than handing them another feature.')],
-        [t('海外直播','Global'),t('日本 · 斗鱼海外直播','Japan · Douyu live streaming'),
-          t('从大疆出来，我接着做直播，这次是做给日本和中东的用户。还是产品经理，担子更重了，带着团队把直播做得更好玩。我看到了世界更多的可能，也遇见了很多不一样的人。',
-            'After leaving DJI, I continued working on live streaming, this time for audiences in Japan and the Middle East. I was still a product manager, with more on my shoulders. I led a team to make live streaming more fun. I discovered new possibilities in the world and met people from so many walks of life.')],
-        [t('车票','Rail'),t('上海 · 携程国际出行','Shanghai · International travel at Trip.com'),
-          t('在携程，我做国际站的车票，也做海外景点的拓展，想让出门旅行更方便一点。做着做着，我对世界越来越好奇。2023 年夏末，我一个人开着车，绕冰岛走了一圈。墙上的地图里有这一段。',
-            'At Trip.com I worked on train tickets for international travellers and added attractions abroad to make travel a little easier. I became more and more curious about the world. In late summer 2023, I drove around Iceland on my own. That trip is on the wall map.')],
-        [t('音乐','Music'),t('音乐软件','A music app'),
-          t('因为喜欢音乐，我去做了音乐软件的产品经理，主导了一次 App 改版。',
-            'I love music, so I became a product manager for a music app and led a redesign.')],
-        [t('现在','Now'),t('现在 · 香港 · 心理健康','Now · Hong Kong · Mental health'),
-          t('我回到大学时的专业心理学，开始做心理健康和咨询方向的创业，和医院、大学一起合作。我做这一行的原因，就是海面上那句话：Make the world just a little better.',
-            'I’ve returned to psychology, my subject at university, and started a business in mental health and counselling, working with hospitals and universities. The reason I do this is right there at the surface. Make the world just a little better.')]
+        [t('DJI 疆小喵','DJI 疆小喵'),t('2020 · 深圳 · DJI 疆小喵','2020 · Shenzhen · DJI 疆小喵'),
+          t('公司内部要做一个反馈入口。常见的做法，就是放一个「常见问题」。我觉得，如果只是这样，可能没有人会点。怎么样才能让同事们愿意来反馈呢？',
+            'We needed a way to give feedback at work. An FAQ would be the obvious choice, but would anyone click it? How could I make people want to give feedback?'),
+          t('先替用户想一步，比塞给他们一个功能有用。','Thinking a step ahead for people helps more than handing them another feature.')]
       ]],
       [t('在读','Reading'),[
         ['心理学','Life','心理学与生活','Psychology and Life'],
@@ -68,10 +56,6 @@
           t('8 个月做 2D 版，3 周做毛毡版。在苏七镇。','8 months for 2D, 3 weeks for felt. Visit Suqi Town.')],
         [t('飞车','Rally'),t('落日飞车','Sunset Rally'),
           t('7 天做完，电脑和手机都能玩。在游戏厅。','Made in 7 days for desktop and mobile. Visit the arcade.')],
-        [t('心理','Care'),t('高校心理服务系统','Campus mental health services'),
-          t('心理健康项目里的产品，和三甲医院、大学合作。只讲思路，不放客户名和数据。','A mental health product built with a major hospital and a university. I can share the thinking behind it. Client names and data are private.')],
-        [t('正念','Mind'),t('正念训练 App','Mindfulness training app'),
-          t('心理健康项目里的另一款产品。只讲思路，不放客户名和数据。','Another mental health product. I can share the thinking behind it. Client names and data are private.')],
         [t('本站','Here'),t('阿鱼的世界（这个网站）','Ayu’s World · This site'),t('你现在就在里面。','You’re here right now.')]
       ]]
     ];
@@ -290,7 +274,7 @@
     const paper=div(dialog,'paper');
     const signal = new AbortController();
     let homeText='', visitor=12, selected=null, active=null;
-    let step=0,view;
+    let step=0,view,releaseObject;
     function walk(target) {
       if (dialog.open||kind==='study') return;
       const b=world.getBoundingClientRect();
@@ -337,17 +321,21 @@
     function dismiss() {
       if (!dialog.open) return;
       host.dismiss=null;
+      releaseObject?.();releaseObject=null;
       dialog.close();
       active?.classList.remove('is-taken');
       active=null;
+      if(action.parentNode!==dialog)dialog.prepend(action);
       paper.replaceChildren();
       dialog.onkeydown=null;
       select(null);
     }
     function open(node,cls,title) {
+      const from=node.getBoundingClientRect();
       active=node;
       active.classList.add('is-taken');
       dialog.dataset.kind=cls;
+      dialog.dataset.origin=['memo','work','portfolio','atlas','read','journal'].find(k=>node.classList.contains('cab-'+k))||'';
       action.textContent=cls==='workspace'?t('← 工具房','← Workshop'):'×';
       action.setAttribute('aria-label',cls==='workspace'?t('回工具房','Back to workshop'):t('合上','Close'));
       dialog.setAttribute('aria-label',title);
@@ -355,6 +343,44 @@
       if(!dialog.open)dialog.showModal();
       action.focus({preventScroll:true});
       host.dismiss=dismiss;
+      if(kind==='study'&&cls!=='posters56'){
+        const onDesk=cls==='memory',timing={duration:onDesk?620:410,easing:'cubic-bezier(.18,.74,.18,1)'};
+        let raf,observer,opening;
+        function align(){
+          const w=world.clientWidth,h=world.clientHeight;
+          const width=dialog.offsetWidth,height=dialog.offsetHeight;
+          if(!width||!height||!view.width)return;
+          // Keep the painted book's spine and the printed fold on the same axis.
+          const cx=node.offsetLeft+node.offsetWidth/2,cy=node.offsetTop+node.offsetHeight/2;
+          const zoom=Math.max(1,Math.min(2.5,width*.76/node.offsetWidth));
+          const x=Math.min(0,Math.max(w-view.width*zoom,w/2-cx*zoom));
+          const y=Math.min(0,Math.max(h-view.height*zoom,h/2-cy*zoom));
+          frame.style.setProperty('--binding','translate3d('+x+'px,'+y+'px,0) scale('+zoom+')');
+          world.classList.add('reading-desk');
+        }
+        raf=requestAnimationFrame(()=>{
+          if(!dialog.open)return;
+          if(onDesk){
+            align();
+            observer=new ResizeObserver(align);observer.observe(world);observer.observe(node);
+          }
+          if(reduced)return;
+          const w=dialog.offsetWidth,h=dialog.offsetHeight;
+          const x=from.x+from.width/2-dialog.offsetLeft-w/2;
+          const y=from.y+from.height/2-dialog.offsetTop-h/2;
+          const turn=cls==='atlas'?'rotateX(44deg)':node.classList.contains('cab-memo')?'rotate(-7deg)':'rotate(4deg)';
+          const source='translate('+x+'px,'+y+'px) scale('+from.width/w+','+from.height/h+')';
+          opening=dialog.animate([
+            {transform:source+(onDesk?'':' '+turn),opacity:.02},
+            {opacity:1,offset:.38},
+            {transform:'none',opacity:1}
+          ],timing);
+        });
+        releaseObject=()=>{
+          cancelAnimationFrame(raf);opening?.cancel();observer?.disconnect();
+          if(onDesk)world.classList.remove('reading-desk');
+        };
+      }
       return paper;
     }
     dialog.addEventListener('cancel',e=>{e.preventDefault();dismiss()});
@@ -454,7 +480,7 @@
   }
   // Pull quotes come from the memoir itself. Only the third chapter has
   // a photograph, and the physical print can be turned over to read its back.
-  function memory(content,t,row,index,openMap) {
+  function memory(content,t,row,index,story) {
     const [,title,text,back]=row;
     const [chapter,...subtitle]=title.split(' · ');
     const left=div(content,'album');
@@ -463,9 +489,9 @@
       const front=div(mount,'post-front');
       const photo=el(div(front,'mount'),'img','figurine');
       photo.src='assets/minicat_photo_ayu.jpg';
-      photo.alt=t('阿鱼拍的疆小猫公仔','Jiang Xiaomao figurine, photographed by Ayu');
+      photo.alt=t('阿鱼拍的 DJI 疆小喵公仔','DJI 疆小喵 figurine, photographed by Ayu');
       photo.draggable=false;
-      el(front,'small','photo-credit',t('疆小猫 · 公仔实拍','Jiang Xiaomao · Photo'));
+      el(front,'small','photo-credit',t('DJI 疆小喵 · 公仔实拍','DJI 疆小喵 · Photo'));
       el(front,'span','post-tab',t('封底  ↻','Flip  ↻'));
       const reverse=div(mount,'post-back',back);
       mount.setAttribute('aria-pressed','false');
@@ -515,11 +541,6 @@
       const motifs=[
         sketch,
         '<path d="M30 23h200v105H30zM40 36h179v78H40zM0 154l35-19h201l29 17M80 95V64h55v30H80l-14 14m43-44V49m-13 27h3m17 0h3m17 0h21m-55 9h12"/><path class="accent" d="M178 50l31 22-31 18zM45 105h144"/><circle cx="108" cy="48" r="4"/>',
-        '',
-        '<path d="M18 28h155v87l-14 26-21-26H18zM112 57h137v66h-13l-9 22-20-22h-95zM30 76h16l4-22 6 40 9-49 9 61 6-35h19"/><path class="accent" d="M190 105q-49-34-22-37 12-1 21 15 29-29 32-2 0 7-31 24Z"/>',
-        '<path d="M3 101L44 43 67 78l63-61 61 77 31-37 39 49M13 108h107m-61 11h34m81-17 66 5M85 62l24-5 9 12 18-21 18 9"/><path class="accent" d="M152 87q-52 8-11 17t-15 30q-20 12-23 25m49-52q66 13 18 33l-15 20"/><circle cx="201" cy="37" r="15"/>',
-        '<path d="M29 118V83q3-70 102-70T235 85v34m-195-11Q49 29 133 29t89 73M37 89Q13 84 18 123q4 20 32 23l12-8-9-50zM218 90q37-6 24 35-5 19-38 18l-5-6 8-44z"/><path class="accent" d="M105 109V73l55-14v39m-55 11a12 8 0 1 1-24 0 12 8 0 1 1 24 0m55-11a12 8 0 1 1-24 0 12 8 0 1 1 24 0"/>',
-        '<path d="M39 136q1-25 19-32-18-9-16-37T78 29t45 46q-1 10-11 21l10 40m97 0-1-24q17-24 4-53t-45-24q-26 11-25 41l-10 15 14 6 2 37M119 37q8-14 17-1 7-12 15-5"/><path class="accent" d="M80 80q18-17 28-6t25-1 21 0 26-2m-55 52 10 10 19-20"/>'
       ];
       const illustration=div(left,'pen55');
       if(index===0)illustration.classList.add('selfie563');
@@ -533,15 +554,10 @@
     el(lines,'h2','heading',index===0?t('第一份产品实习','My first product internship'):index===2||!subtitle.length?title:subtitle.join(' · '));
     const closing=t('我喜欢这份工作！','I love this work!');
     const hasClosing=index===0&&text.endsWith(closing);
-    const body=el(lines,'p','body',hasClosing?text.slice(0,-closing.length).trim():text);
+    el(lines,'p','body',hasClosing?text.slice(0,-closing.length).trim():text);
     if(hasClosing)el(lines,'p','ending55',closing);
     if(index===1&&back)el(lines,'p','margin55',back);
-    // The final sentence of the Iceland story points to the actual map.
-    const mapLine=t('墙上的地图里有这一段。','That trip is on the wall map.');
-    if(index===4&&text.endsWith(mapLine)){
-      body.textContent=text.slice(0,-mapLine.length);
-      btn(body,'map-link',mapLine,openMap);
-    }
+    if(index===2)btn(lines,'story-link',t('求求和 DJI 疆小喵　↗','Qiuqiu and DJI 疆小喵　↗'),story);
   }
   function reading(ctx,t,anchor,group,entries,index) {
     const p=ctx.open(anchor,'reading',group);
@@ -582,7 +598,8 @@
     el(p,'p','reading-foot',t('我在读，也推荐。','I’m reading these. I recommend them, too.'));
     choose(index,false);
   }
-  function volume(ctx,t,anchor,group,entries,index,album=false) {
+  function volume(ctx,t,anchor,group,entries,index,story) {
+    const album=!!story;
     const p=ctx.open(anchor,album?'memory':'book',group);
     const content=div(p,'excerpt');
     const controls=div(p,'controls');
@@ -624,35 +641,42 @@
         links[index].scrollIntoView({block:'nearest',inline:'nearest'});
       }
     }
-    function openMap() {
-      const page=ctx.open(anchor,'atlas',t('墙上的世界地图','The map on the wall'));
-      mapPage(page,t);
-      const back=btn(page,'map-link',t('← 回到回忆册','← Back to the journal'),()=>{
-        volume(ctx,t,anchor,group,entries,index,true);
-        ctx.dialog.querySelector('.cab-map-link').focus({preventScroll:true});
-      });
-      page.prepend(back);
-      ctx.dialog.scrollTop=0;
-      back.focus({preventScroll:true});
-      ctx.dialog.onkeydown=null;
-    }
     function show(i) {
       const direction=Math.sign(i-index);
       index=(i+entries.length)%entries.length;
       anchor.dataset.bookmark=index;
       const [,title,text]=entries[index];
       content.replaceChildren();
-      if(album)memory(content,t,entries[index],index,openMap);
-      else sheet(content,group,title,text);
+      if(album)memory(content,t,entries[index],index,story);
+      else if(notes)sheet(content,group,title,text);
+      else {
+        const print=div(content,'project-art');
+        const cover=el(print,'img');
+        cover.alt='';
+        cover.src='assets/'+['reel/s1e01.webp','suqi-opening.webp','rally-title.webp','study-v51.webp'][index];
+        const copy=div(content,'project-note');
+        sheet(copy,group,title,text);
+      }
       links.forEach((b,n)=>b.setAttribute('aria-current',String(n===index)));
       setIndex(false);
       content.scrollTop=0;
       requestAnimationFrame(pageEnds);
-      if(direction && !matchMedia('(prefers-reduced-motion: reduce)').matches)
-        content.animate([
-          {opacity:.22,transform:'perspective(850px) translateX('+direction*12+'px) rotateY('+direction*6+'deg)'},
-          {opacity:1,transform:'none'}
-        ],{duration:280,easing:'ease-out'});
+      if(direction && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+        if(album){
+          // Lift one leaf across the spine. The desk, bookmark and binding remain still.
+          const leaf=div(p,'turning'),forward=direction>0;
+          leaf.setAttribute('aria-hidden','true');
+          leaf.classList.toggle('reverse',!forward);
+          const rotation=forward?-1:1;
+          leaf.animate([
+            {transform:'perspective(1250px) rotateY(0)',opacity:.88},
+            {transform:'perspective(1250px) rotateY('+rotation*83+'deg)',opacity:1,offset:.5},
+            {transform:'perspective(1250px) rotateY('+rotation*164+'deg)',opacity:.45,offset:.88},
+            {transform:'perspective(1250px) rotateY('+rotation*179+'deg)',opacity:0}
+          ],{duration:505,easing:'ease-in-out'}).finished.then(()=>leaf.remove(),()=>leaf.remove());
+        }
+        content.animate([{opacity:.1,translate:direction*8+'px 0'},{opacity:1,translate:'0 0'}],{duration:album?430:240});
+      }
     }
     ctx.dialog.onkeydown=e=>{
       if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
@@ -743,8 +767,8 @@
     const desk=div(ctx.art,'desk');
     const [memories,readingList,works]=library(t);
     const zones=[];
-    const winter=t('“2017 年冬天，我做了第一份产品经理实习。到今天，正好十年。”',
-                   '“In the winter of 2017 I started my first product management internship. It’s been exactly ten years.”');
+    const winter=t('“2017 年冬天，我做了第一份产品经理实习。到今天，快十年了。”',
+                   '“In the winter of 2017 I started my first product management internship. It’s been almost ten years.”');
     ctx.hint.setAttribute('aria-haspopup','dialog');
     ctx.hint.setAttribute('aria-label',winter);
     ctx.hint.onclick=()=>{
@@ -764,9 +788,21 @@
       return node;
     }
     const journal=object('journal',t('我的十年','Ten years'),t('每一本书，都是我的一段回忆。','Every book holds one of my memories.'),
-      b=>volume(ctx,t,b,...memories,Number(b.dataset.bookmark)||0,true));
+      b=>volume(ctx,t,b,...memories,Number(b.dataset.bookmark)||0,()=>openStory(false)));
     api.sign(el(journal,'span','hand',t('我的十年','Ten years')));
-    object('kitten',t('疆小猫','Jiang Xiaomao'),memories[1][2][1],b=>volume(ctx,t,b,...memories,2,true));
+    function openStory(fromToy){
+      window.AyuQiuqiu?.seeFigurine();
+      window.openQiuqiu({lang:api.en?'en':'zh',fromToy});
+    }
+    object('kitten',t('DJI 疆小喵','DJI 疆小喵'),
+      t('“这是照着求求画的，后来它成了公司里很多人都认识的猫。”','“We modelled it on Qiuqiu. Later, so many people at work knew this cat.”'),
+      ()=>openStory(true));
+    const pages=object('manuscript',t('为什么猫咪要在深夜开会？','Why do cats meet at midnight?'),
+      t('《为什么猫咪要在深夜开会？》　2020 · 阿鱼','Why do cats meet at midnight? · Ayu, 2020'),()=>{
+        window.AyuQiuqiu?.seeFigurine();
+        window.openQiuqiu({read:true});
+      });
+    el(pages,'span','script-label',t('深夜开会','Midnight'));
     followVisitor(ctx,api.reduced);
     object('read',t('在读','Reading'),t('我在读，也推荐。','I’m reading these. I recommend them, too.'),
       b=>reading(ctx,t,b,...readingList,0));
@@ -882,6 +918,7 @@
       const photo=el(mat,'img','photo56');
       photo.alt='';photo.draggable=false;photo.width=row[2];photo.height=row[3];photo.src=posterSrc(row);
       el(mat,'span','printlabel563',row[1]);
+      el(mat,'span','mini-label',t(['红叶下','月下','树屋'][index],['Leaves','Moon','Lights'][index]));
       mat.style.setProperty('--frame56',row[2]+'/'+row[3]);
     }
     zones.push(lamp(ctx,t));
@@ -1156,6 +1193,10 @@
     launch.target='_blank';
     launch.rel='noopener noreferrer';
     launch.setAttribute('aria-label',title+' · '+t('在新窗口打开','Open in a new tab'));
+    // The back control occupies its own grid cell, never a layer over the tool.
+    const close=ctx.dialog.querySelector('.cab-close');
+    bar.prepend(close);
+
     const dock=div(paper,'dock');
     const status=div(dock,'loading',t('正在打开…','Opening…'));
     status.setAttribute('role','status');
@@ -1276,7 +1317,7 @@
     const stacks=scraps(t),picks=[0,0];
     [t('草稿','Drafts'),t('废稿','Scraps')].forEach((label,i)=>{
       const part=i?t('废稿里的一句','From the bin'):t('草稿里的一句','From a draft');
-      const hover=i?t('过去已经作废，朝前看','The past is past. Look ahead.'):part;
+      const hover=i?t('过去已经作废，朝前看','The past is past. Look ahead.'):t('“你别急着制作，先把素材集齐。”','“Don’t rush into making it. Gather all the materials first.”');
       hotspot(ctx,ctx.art,i?'waste':'draft',label,hover,b=>{
         const paper=ctx.open(b,'scrap',part);
         openFolio(ctx,paper,stacks[i],i,picks,t);
