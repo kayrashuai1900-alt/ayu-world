@@ -865,7 +865,7 @@ function resample(src,mesh,dst,isAlpha=false,labels=null,outTags=null){
  }
 }
 const namesLayer=['S','u','q','o','i','爱心','副标题'];
-let layerPick=['g-logo'], leafPick=null, uid=1;
+let layerPick=[], leafPick=null, uid=1;
 const moveAxis=t=>[t.x,t.y,t.sx,t.sy,t.angle].some(Boolean);
 const ID=[1,0,0,1,0,0], unit=()=>({x:0,y:0,sx:0,sy:0,angle:0});
 const ident=m=>m.every((x,i)=>Math.abs(x-ID[i])<1e-6);
@@ -1251,7 +1251,7 @@ function parentVector(parent,x,y){const m=inv(parent);return {x:m[0]*x+m[2]*y,y:
 function leafFirst(n){if(!n)return null;return n.children?leafFirst(n.children[0]):+n.id}
 function validPick(){
  let a=roots(cur());layerPick=layerPick.filter(id=>id==='bg'||a.some(x=>x.id===id))
- if(!layerPick.length&&a.length)layerPick=[a[0].id];
+
  if(leafPick!==null){const f=nodeInfo(leafPick),root=rootOf(cur(),leafPick);if(!f||!layerPick.includes(root)||f.n.children)leafPick=null}
 }
 function nodeBox(n,parent=ID){
@@ -1407,7 +1407,7 @@ function sync(){
 }
 function go(index){
  state.active=index;lastEdit='';boxing=false;drag=null;leafPick=null;$('ratioLock').checked=true;
- layerPick=[roots(cur())[0].id];state.p=custom()?0:leafFirst(roots(cur())[0]);
+ layerPick=[];state.p=custom()?0:leafFirst(roots(cur())[0]);
  mode='layout';$('multiLayer').checked=false;sync();refresh()
 }
 function select(i){
@@ -1759,6 +1759,12 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+</script>
+<script>
+if(parent!==window)window.addEventListener('keydown',e=>{
+ if(e.key.toLowerCase()!=='x'||e.defaultPrevented||e.repeat||e.isComposing||e.metaKey||e.altKey||e.ctrlKey||e.target.closest?.('input,textarea,select,[contenteditable],iframe')||document.querySelector('dialog[open]'))return;
+ parent.postMessage({ayuTool:'escape'},'*');
+});
 </script>
 </body>
 </html>

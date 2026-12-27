@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 116" fill="none" stroke-linejoin="round" stroke-linecap="round">
+ <defs>
+  <linearGradient id="pages"><stop stop-color="#ffda93"/><stop offset=".3" stop-color="#fff5cc"/><stop offset=".49" stop-color="#cb814d"/><stop offset=".56" stop-color="#ffe2aa"/><stop offset=".8" stop-color="#fff3ce"/><stop offset="1" stop-color="#ffd886"/></linearGradient>
+ </defs>
+ <path fill="#203b54" stroke="#1b182b" stroke-width="6" d="M21 14Q69-4 108 14 152-3 199 16L216 96Q165 90 117 107L103 107Q67 92 5 98Z"/>
+ <path fill="#b26433" d="M20 20Q55 1 109 21 165-3 197 19L209 89Q137 85 109 103 78 86 11 91Z"/>
+ <path fill="url(#pages)" stroke="#8d5234" stroke-width="2" d="M30 10Q71 1 109 20 141 3 191 12L205 82Q149 75 109 96 74 78 15 84Z"/>
+ <path d="M39 26l23 2M37 35q20-4 55 6M34 46q28-4 53 4M32 55q24-3 56 7M30 65q26-1 39 3" stroke="#ae6c48" stroke-width="3"/>
+ <path d="M124 60q12-1 24 3t40-7l2 15q-30-6-64 5Z" fill="#427699"/>
+ <path d="M157 20l-24 35 25 1ZM163 34l2 22 15-2Z" fill="#e18a4f"/>
+ <path d="M131 56l49 2-13 9-26-2Z" fill="#8b3433"/>
+ <path d="M111 91l18-6 2 28-9-6-6 6Z" fill="#c3432e"/>
+</svg>

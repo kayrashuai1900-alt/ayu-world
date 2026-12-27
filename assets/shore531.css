@@ -1,0 +1,102 @@
+/* The shore uses the author's saved headline and quote placement. The
+   handwritten title stays at its original size. */
+#stage #top .opening .verse #motto{
+ translate:-2.669vw .24vh;
+ scale:.85;
+}
+#stage #top .opening .verse #motto span:not([data-reletter]){display:inline}
+#stage #top #drive{
+ font-size:clamp(13px,min(1.11vw,1.965vh),21px);
+ left:calc(49.565% + 1.1em);
+ bottom:max(calc(7.1% - 24px),env(safe-area-inset-bottom));
+ min-height:48px;
+ padding:.25em .86em .25em .98em;
+ justify-content:center;
+}
+#stage #top #drive::before,#stage #top #drive::after{top:50%}
+
+/* Clock and home at the left, language, profile and letter at the right.
+   The sea switch sits in the wave. Below the surface it joins the dots. */
+#stage .mast{
+ --mast-y:clamp(16px,3.5vh,48px);
+ top:var(--mast-y);
+}
+#stage .mast #clock{display:flex;justify-content:center;min-height:44px;min-width:44px}
+#stage .mast #sound{
+ position:absolute;
+ top:calc(49vh - var(--mast-y) - 22px);
+ right:-15px;
+ width:44px;
+ height:44px;
+ color:var(--paper);
+ filter:drop-shadow(0 1px 2px #031842);
+ transition:top .52s cubic-bezier(.23,.61,.25,1),opacity .25s,visibility .25s,transform .25s;
+}
+#stage .mast:not(.unfold) #sound{opacity:0;visibility:hidden;pointer-events:none}
+#stage.deep .mast #sound{top:calc(50vh - var(--mast-y) - clamp(62.5px,11.5vh,117.5px) - 51px)}
+#stage .mast #sound .meter{display:none}
+#stage .mast #sound .sea-sound{stroke-width:1.9}
+#stage .mast #sound[aria-pressed=false] .sea-sound{opacity:.62}
+#stage .mast #sound[aria-pressed=false] .spray{display:none}
+#stage .mast #sound[aria-pressed=false]::after{width:34px;height:2px;box-shadow:0 1px 1px #04204e}
+@media(prefers-reduced-motion:no-preference){
+ #stage:not(.inside) .mast.unfold #sound[aria-pressed=true] .spray{
+  animation:crest531 2.4s ease-in-out infinite alternate;
+ }
+ @keyframes crest531{from{opacity:.65;translate:0 1px}to{opacity:1;translate:0 -1px}}
+}
+@media(prefers-reduced-motion:reduce){
+ #stage .mast #sound{transition:none}
+}
+@media(max-aspect-ratio:4/5),(max-width:670px) and (orientation:portrait){
+ #top{--header-floor:max(66px,calc(env(safe-area-inset-top) + 52px))}
+ /* Keep the crescent in the gap between clock and audio, clear of the signature. */
+ .night,.day{--sky-x:41%;--sky-y:6.35%}
+ #stage .mast{--mast-y:max(10px,env(safe-area-inset-top));padding-left:43px}
+ #stage #top h1{translate:10.692vw max(-4.517vh,calc(var(--header-floor) - 14.9vh))}
+ #stage #top #shore-profile{
+  left:min(78.8vw,calc(41vh + 11vw));
+  translate:0 max(-4.517vh,calc(var(--header-floor) - 14.9vh));
+ }
+ #stage #top #shore-profile:lang(en){left:min(59vw,calc(29vh + 11vw))}
+ #stage #top .opening .verse #motto{
+  translate:-7.514vw -2.656vh;
+  scale:.72;
+  white-space:nowrap;
+ }
+ #stage #top .opening .verse #motto:is(.ayu-lines,:has(>span:only-child)){white-space:pre-line;overflow-wrap:anywhere}
+ #stage #top #drive{
+  left:calc(43.277% + 1.96em);
+  bottom:max(calc(6% - 22px),env(safe-area-inset-bottom));
+  min-height:44px;
+  font-size:clamp(11px,2.7vw,15px);
+ }
+ #stage #time-note{top:max(49px,calc(env(safe-area-inset-top) + 40px));font-size:12px}
+}
+@media(max-width:700px),(max-height:530px) and (orientation:landscape){
+ #stage .mast{--mast-y:max(10px,env(safe-area-inset-top))}
+ #stage .mast #sound{
+  position:relative;inset:auto;
+  margin-left:auto;
+  color:inherit;
+  filter:none;
+  width:40px;
+  min-width:40px;
+ }
+ #stage.deep .mast #sound{top:auto}
+ #stage .mast #sound .sea-sound{width:25px;height:22px;stroke-width:2}
+ #stage .mast #sound[aria-pressed=false]::after{width:28px;box-shadow:none}
+ #stage .mast .links,#stage:not(.deep) .mast .links{gap:3px}
+ #stage .mast #clock{font-size:13px}
+}
+@media(max-width:359px){
+ #stage .mast .links button{min-width:36px}
+ #stage .mast #sound{width:37px;min-width:37px}
+ #stage #top #shore-profile{min-width:38px}
+}
+@media(max-height:530px) and (orientation:landscape){
+ #stage .mast{--mast-y:max(3px,env(safe-area-inset-top))}
+ #stage #time-note{top:48px;font-size:11px;left:45vw}
+ #stage #top #drive{bottom:max(0px,env(safe-area-inset-bottom));min-height:40px;font-size:12px}
+ #stage #top .opening .verse #motto{font-size:clamp(13px,3.3vh,16px)}
+}

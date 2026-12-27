@@ -618,7 +618,7 @@ dialog.hr-card{width:min(94vw,920px);--hr-pad:clamp(18px,4vw,44px);border:1px so
 
 /* The visitor is in the painted room, behind its dialogue and other controls. */
 #experience #guest{z-index:2}
-#experience .v5-hearth>#guest{z-index:4}
+#experience .v5-hearth #guest{z-index:4}
 #room.immersive #guest{visibility:hidden!important}
 .v5-arcade .pw-sit{z-index:4}
 .v5-hearth .hr-caption{max-width:min(64%,690px)}

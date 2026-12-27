@@ -7,7 +7,25 @@
   // Let the waves arrive first. The score joins after a few seconds.
   let enabled = !!Audio, muted = false, submerged = 0, applied = -1;
   let phrase = 0, nextPhrase = 4, lastDrop = -1, musicTimer, sleepTimer;
+  let home = false, record = true, bar = 0, nextBar = 0, recordBus, seaBus;
+  // In the study the same record can be heard through the door.
+  let interior = 0;
   const audible = () => enabled && !muted && !document.hidden;
+  // The first side uses the original live piano. Load the other sides only on request.
+  const vinyl = ['', 'tide-letter563.mp3', 'moon-desk563.mp3'];
+  let side = 0, disc;
+  function playDisc(){
+    if(!disc)return;
+    if(!side||!record||!home||!audible()){disc.pause();return}
+    disc.volume=interior===4?.18:.42;
+    if(!disc.paused)return;
+    const requested=side;
+    disc.play().catch(error=>{
+      if(side!==requested||error.name==='AbortError'||!home||!audible())return;
+      record=false;
+      window.dispatchEvent(new CustomEvent('ayu-disc-error'))
+    })
+  }
   const hz = key => 440 * 2 ** ((key - 69) / 12);
   const drops = [62, 64, 66, 69, 71, 74, 76];
   // Open fifths under a small D-pentatonic melody. Rests are part of the phrase.
@@ -44,12 +62,14 @@
   function init() {
     ctx = new Audio();
     master = gain(0, ctx.destination);
-    score = filter('lowpass', 2400, gain(0.55, master));
+    seaBus=gain(home?0:1,master);
+    recordBus=gain(home&&record&&!side?.73:0,master);
+    score = filter('lowpass', 2400, gain(0.55, seaBus));
 
     // A dark repeat behind the piano, not a convolution or a downloaded sample.
     echo = ctx.createDelay(1);
     echo.delayTime.value = 0.43;
-    const returnBus = filter('lowpass', 1200, master);
+    const returnBus = filter('lowpass', 1200, seaBus);
     echo.connect(returnBus);
     returnBus.connect(gain(0.24, echo));
     score.connect(gain(0.17, echo));
@@ -84,10 +104,11 @@
 
   // Sine partials with different decay lengths give a soft felt-like attack.
   function sound(key, start, length, level, pan, drop = false) {
-    const output = ctx.createStereoPanner ? ctx.createStereoPanner() : score;
-    if (output !== score) {
+    const target=home?recordBus:score;
+    const output = ctx.createStereoPanner ? ctx.createStereoPanner() : target;
+    if (output !== target) {
       output.pan.value = pan;
-      output.connect(score);
+      output.connect(target);
     }
     const f = hz(key);
     const attack = drop ? 0.012 : (key < 48 ? 0.44 : 0.065);
@@ -107,9 +128,40 @@
     }
   }
 
+  // 窗边慢拍 · original waltz, two soft voices and an occasional high answer.
+  const windowBars = [
+    [38,57,64,66,69,76],[42,57,61,64,69,73],[43,59,62,66,71,69],[40,55,59,64,66,0],
+    [35,54,62,69,66,76],[37,52,59,64,61,69],[43,50,59,62,64,71],[33,52,57,59,64,0],
+    [38,54,57,64,69,73],[35,57,62,66,71,74],[40,55,62,64,67,0],[45,55,59,64,61,69],
+    [43,57,62,66,69,71],[42,57,61,64,66,0],[40,55,59,62,64,69],[38,54,57,62,66,0]
+  ];
+  function playBar(now){
+    if(!record||side)return;
+    if(nextBar < now+.38){
+      const i=bar++%windowBars.length,[bass,a,b,c,d,e]=windowBars[i];
+      const t=Math.max(now+.065,nextBar), beat=.866+Math.sin(i*.77)*.024;
+      sound(bass,t,5,.105,-.15);
+      sound(a,t+.045,3,.047,.22);
+      sound(c,t+.102,3.75,.067,.14);
+      sound(b,t+beat,3,.044,-.18);
+      if(i%4!==3)sound(d,t+beat*1.52,3.4,.061,.07);
+      if(e)sound(e,t+beat*(i%2?2.03:2.48),2.8,.042,.35);
+      nextBar=t+beat*3
+    }
+    musicTimer=setTimeout(schedule,Math.max(110,(nextBar-now-.26)*1000))
+  }
+  function roomMix(){
+    if(!ctx){playDisc();return}
+    const t=ctx.currentTime;
+    recordBus.gain.setTargetAtTime(home&&record&&!side?(interior===4?.34:.73):0,t,.17);
+    seaBus.gain.setTargetAtTime(home?0:1,t,.21);
+    mix()
+  }
+
   function schedule() {
     if (!audible() || ctx.state !== 'running') return;
     const now = ctx.currentTime;
+    if(home)return playBar(now);
     if (nextPhrase <= now + 0.5) {
       const t = Math.max(now + 0.08, nextPhrase);
       const [root, fifth, a, b, ending] = phrases[phrase++ % phrases.length];
@@ -128,6 +180,7 @@
   // The browser may keep the audio clock stopped until a user gesture.
   // Schedule only on a running clock, including after a tab is restored.
   function mix() {
+    playDisc();
     clearTimeout(musicTimer);
     clearTimeout(sleepTimer);
     if (!ctx || ctx.state !== 'running') return;
@@ -170,6 +223,37 @@
 
   window.seaMusic = {
     get enabled() { return enabled; },
+    room(i) {
+      const before=home;
+      interior=i;home=i===6||i===4;
+      if(home!==before){
+        if(home)nextBar=0;
+        else nextPhrase=(ctx?.currentTime||0)+1.6
+      }
+      roomMix()
+    },
+    get side(){return side},
+    putOn(i){
+      if(!Number.isInteger(i)||i<0||i>=vinyl.length)return;
+      if(i!==side){
+        disc?.pause();side=i;
+        if(side){
+          if(!disc){
+            disc=new window.Audio();disc.preload='none';disc.loop=true;
+          }
+          disc.src='assets/'+vinyl[side]
+        }
+      }
+      this.homeTune(true)
+    },
+    homeTune(on) {
+      if(typeof on==='boolean'){
+        record=on;
+        if(on){nextBar=0;sync()}
+        roomMix()
+      }
+      return record
+    },
     toggle() {
       enabled = !!Audio && !enabled;
       sync();

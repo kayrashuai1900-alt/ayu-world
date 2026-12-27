@@ -1,0 +1,56 @@
+/* Small prints held just by their top edges, beneath the map's brass pins. */
+.cab-study .cab-desk button.cab-poster56{
+ --tilt:-5deg;position:absolute;left:39%;top:43.1%;width:9.45%;height:12.3%;min-height:38px;
+ background:none;border:0;display:grid;grid-template-columns:1fr;align-items:start;
+ padding:0;z-index:4;overflow:visible;cursor:zoom-in;opacity:1;pointer-events:auto;isolation:isolate
+}
+.cab-study .cab-poster56 .cab-tag{display:none!important}
+.cab-study .cab-desk button[data-poster=b]{left:49.35%;width:11.45%;top:43.7%;--tilt:2deg}
+.cab-study .cab-desk button[data-poster=c]{left:61.6%;width:10.75%;top:43.15%;--tilt:-3deg}
+.cab-mat56{position:relative;display:block;width:100%;padding:4.1% 4.3% 7.6%;background:linear-gradient(142deg,#fff3cf,#d8bc8e),url(paint/grain.webp);
+ background-blend-mode:soft-light;box-shadow:0 1px 1px #4d231c,1px 4px 5px #010717bf,3px 10px 11px #000a218c;
+ transform-origin:52% 2%;transform:rotate(var(--tilt));border-radius:1.1% 1.9% .9% 1.5%;transition:transform .32s cubic-bezier(.23,.68,.4,1),box-shadow .25s,filter .25s;pointer-events:none}
+.cab-photo56{display:block;aspect-ratio:var(--frame56);height:auto;width:100%;object-fit:contain;filter:saturate(.88) brightness(1.11)}
+.cab-mat56::before{content:'';position:absolute;inset:0;background:linear-gradient(142deg,#ffb43e41,#ffdc8c12 61%,#19153321),url(paint/grain.webp);background-blend-mode:soft-light;opacity:.29}
+.cab-mat56:after{content:'';position:absolute;top:-3%;left:48%;width:7.4%;min-width:5px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 29%,#ffeab5 3%,#e5a042 23%,#8e3513 53%,#61271b 72%);box-shadow:1px 2px 2px #10080dd9}
+.cab-study .cab-poster56.is-on .cab-mat56,.cab-study .cab-poster56:focus-visible .cab-mat56{transform:rotate(0deg) scale(1.1);filter:brightness(1.16);box-shadow:0 3px 8px #0009,0 0 16px #ffc85a88}
+.cab-study .cab-desk button.cab-poster56.is-on{z-index:6}
+.cab-study.lamp-off .cab-poster56{filter:brightness(.69)}
+/* The portrait painting has a triangular space between the map, the light and the toy. */
+#stage #room[data-place="4"]:has(.cab-study[data-art=portrait]) #room-title{display:none}
+.cab-study[data-art=portrait] .cab-desk button.cab-poster56{left:49%;top:51.25%;width:16.8%;height:6.85%;--tilt:4deg}
+.cab-study[data-art=portrait] .cab-desk button[data-poster=b]{left:28.35%;width:18.9%;top:59.2%;--tilt:-5deg}
+.cab-study[data-art=portrait] .cab-desk button[data-poster=c]{left:48.8%;width:17.6%;top:59.1%;--tilt:-1.8deg}
+.cab-study[data-art=portrait] .cab-mat56{box-shadow:0 1px 1px #4d231c,1px 3px 4px #01071790}
+.cab-study[data-art=square] .cab-desk button.cab-poster56{left:39%;top:45.45%;width:9.8%;height:9.25%}
+.cab-study[data-art=square] .cab-desk button[data-poster=b]{left:49.55%;width:11.8%;top:46.2%}
+.cab-study[data-art=square] .cab-desk button[data-poster=c]{left:62.25%;width:11.25%;top:46%}
+.cab-study .cab-dialog[data-kind=posters56]{width:fit-content;max-width:96vw;max-height:96dvh;background:transparent;color:#ffeaca;box-shadow:none;overflow:visible}
+.cab-dialog[data-kind=posters56]:before{display:none}
+.cab-dialog[data-kind=posters56]::backdrop{background:#020c1ee0}
+.cab-dialog[data-kind=posters56] .cab-close{background:none;color:#ffe4bb;display:block;min-height:44px;padding:4px 2px 4px 18px;font:400 17px var(--note54)}
+.cab-dialog[data-kind=posters56] .cab-paper{padding:0;text-align:center}
+.cab-mount56{display:inline-block;border:clamp(5px,.8vw,10px) solid #f6dfb4;box-shadow:1px 4px 21px #040915a8;touch-action:pan-y pinch-zoom;line-height:0}
+.cab-print56{display:block;width:auto;height:auto;max-width:min(89vw,1250px);max-height:calc(92dvh - 132px);object-fit:contain;user-select:none}
+.cab-album56{display:flex;align-items:center;gap:clamp(6px,1.2vw,23px);font:400 clamp(14px,1.6vw,20px) var(--note54);color:#ffe8c3;justify-content:center}
+.cab-album56 button{font-size:24px;min-width:44px;min-height:44px;line-height:1}
+.cab-position56{font:italic 16px Georgia,serif;color:#ffda99}
+.cab-original56{display:inline-flex;align-items:center;min-height:44px;border-left:1px solid #fbd79d44;padding-left:1em;color:inherit;text-decoration:none}
+.cab-album56 :is(button,a):hover{color:#ffc86f}
+@media(prefers-reduced-motion:reduce){.cab-mat56{transition:none}}
+
+.cab-dialog[data-kind=posters56] .cab-mount56{position:relative;cursor:zoom-in;vertical-align:top;overflow:hidden;touch-action:pan-y pinch-zoom}
+.cab-dialog[data-kind=posters56] .cab-mount56:focus-visible{outline:2px solid #fbce80;outline-offset:3px}
+.cab-dialog[data-kind=posters56] .cab-mount56.is-close56{
+ display:block;width:min(93vw,1450px);height:calc(95dvh - 118px);cursor:grab;
+ overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ffdfa480 #0b1728;
+ touch-action:pan-x pan-y pinch-zoom;background:#061327;
+}
+.cab-dialog[data-kind=posters56] .is-close56:active{cursor:grabbing}
+.cab-dialog[data-kind=posters56] .is-close56 .cab-print56{max-height:none;max-width:none;object-fit:fill}
+.cab-dialog[data-kind=posters56]:has(.is-close56){max-width:98vw}
+.cab-album56{padding-top:6px}
+.cab-album56 button.cab-zoom56{border-left:1px solid #fbd79d44;min-height:36px;font:inherit;color:inherit;padding:0 0 0 .8em}
+.cab-album56 button.cab-zoom56:hover{color:#ffc86f}
+.cab-dialog[data-kind=posters56] .cab-mount56:not(.is-close56) .cab-print56{width:min(92vw,1620px,calc((95dvh - 120px) * var(--ratio56)));max-width:none;max-height:none;height:auto}
+@media(max-width:420px){.cab-album56{gap:4px}.cab-album56 .cab-original56{padding-left:.65em}.cab-album56 .cab-position56{font-size:14px}.cab-album56 button.cab-zoom56{padding-left:.55em}}

@@ -1,0 +1,56 @@
+/* The painted names stay on their signs. Keep the surrounding reading text
+   at book weight, including the two rails of the screening room. */
+#stage #room :is(.pw-cinema,.pw-screening,.pw-town,.pw-suqi,.felt-story53):lang(zh){
+  font-synthesis:none;
+}
+#stage #room :is(.pw-cinema,.pw-screening,.pw-town,.pw-suqi,.felt-story53):lang(zh)
+:is(.pw-main-title,.pw-usher-name,.pw-list span,.bill-title53 h2,.playbill55 h3,.t53top h3,
+    .suqi-info53 h2,.pw-story .pw-number,.thread-title531,.shop-name531,.bridge-stone531){
+  font-family:var(--pen54);font-weight:400
+}
+#stage #room :is(.pw-cinema,.pw-screening,.pw-town,.pw-suqi,.felt-story53):lang(zh)
+:is(.pw-caption .pw-number,.pw-film-title,.pw-film-proof,.pw-seasons button,.pw-episodes button,
+   .playbill55 summary,.playbill55 h3 small,.t53form textarea,.talk53 button,.talk53 strong,
+   .t53foot small,.t53quiet,.pw-leave,.widen55,.suqi-options53>*,.meet53 a,.origin54 strong,
+   .origin54 small,.play-thread531,.play-thread531 span,.needle-sub531,.town-look button,
+   .stage-tabs53 button,.town-no53,.scan53 span,.suqi-contact53 p){
+  font-family:var(--note54);font-weight:400;-webkit-text-stroke:0
+}
+#stage #room :is(.pw-cinema,.pw-screening,.pw-suqi,.felt-story53):lang(zh)
+:is(.pw-speech,.pw-speech span,.playbill55 p,.suqi-info53 .town-note53,.pw-story>p){
+  font-family:var(--voice54,var(--note54));font-weight:400;letter-spacing:.025em;
+  text-shadow:none;text-wrap:pretty
+}
+#stage #room .pw-cinema .pw-caption .pw-film-title{text-wrap:balance;line-height:1.38}
+#stage #room .pw-cinema .pw-title-line .pw-film-proof:lang(zh){letter-spacing:.07em;line-height:1.22}
+#stage #room :is(.pw-screening,.pw-suqi) :is(.t53toggle,.stage-tabs53 button,.playbill55 summary,.suqi-contact53 a,.suqi-options53>*){min-height:44px}
+#stage #room :is(.pw-screening,.pw-suqi) :is(.t53toggle,.suqi-contact53 a,.widen55){min-width:44px;justify-content:center}
+#stage #room :is(.pw-screening,.pw-suqi) .t53form textarea{font-size:16px;line-height:1.5}
+#stage #room .pw-screening .pw-episodes button:lang(zh){line-height:1.45}
+@media(orientation:portrait){
+  #stage #room .pw-cinema{grid-template-rows:auto minmax(0,1fr) calc(var(--above-usher) + var(--line-size)*5.6 + 74px)}
+  #stage #room .pw-cinema .pw-title-line .pw-film-proof:lang(zh){font-size:clamp(11px,2.8vw,14px)}
+  #stage #room .pw-cinema .pw-caption{width:90%}
+  #stage #room .pw-cinema .pw-caption .pw-film-title{max-width:100%}
+  #stage #room .pw-town .town-look button{min-width:44px}
+}
+#stage #room :is(.pw-screening,.pw-suqi):lang(zh) :is(.bill-title53 small,.t53list article p,.talk53,.meet53,.origin54,.t53foot button){font-family:var(--note54);font-weight:400}
+#stage #room :is(.pw-screening,.pw-suqi):lang(zh) .bill-title53 small{font-size:14px}
+#stage #room :is(.pw-screening,.pw-suqi):lang(zh) .t53list article p{font-size:15px;line-height:1.7}
+#stage #room :is(.pw-screening,.pw-suqi):lang(zh) .meet53{font-size:clamp(13px,1.08vw,16px);line-height:1.55}
+#stage #room :is(.pw-screening,.pw-suqi) .t53foot small{font-size:13px;color:#d7ddec}
+#stage #room .pw-screening .pw-episodes button{padding-block:.47em;scroll-snap-align:start}
+#stage #room .pw-screening .pw-episodes{scroll-padding-block:0;padding-bottom:0;scroll-snap-type:y proximity}
+@media (orientation:portrait) and (max-height:730px){
+  #stage #room .pw-screening .pw-episodes{height:round(down,100%,44px)}
+  #stage #room .pw-screening .pw-episodes button{min-height:44px}
+}
+@media (orientation:portrait) and (max-height:645px){
+  #stage #room .felt-player53 .rail-left53{padding:9px max(5.5vw,16px) 6px;gap:8px}
+  #stage #room .felt-player53 .rail-left53 .suqi-info53{margin-top:0;gap:4px}
+  #stage #room .felt-player53 .suqi-info53 .town-note53{font-size:14px;line-height:1.52;white-space:normal}
+  #stage #room .felt-player53 .suqi-info53 :is(.suqi-options53,.origin54){margin:0}
+  #stage #room .felt-player53 .suqi-info53 .origin54 img{width:35px}
+  #stage #room .felt-player53 .suqi-contact53{padding-top:4px}
+  #stage #room .felt-player53 .meet53>div{margin-top:0}
+}

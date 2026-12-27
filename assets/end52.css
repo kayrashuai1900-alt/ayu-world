@@ -1,0 +1,42 @@
+/* A spark reaches the existing lamp on the headland. The lens and beam
+   stay in the painted tower's coordinates, including portrait. */
+#stage.carrying-light:not(.beacon-lit) .cape-beam{opacity:0}
+#stage.carrying-light:not(.beacon-lit) .cape-glow{opacity:.07!important}
+#stage.beacon-lit .cape-beam{opacity:.83}
+#stage.beacon-lit .cape-glow{
+  opacity:1!important;
+  transform-origin:0 -148px;transform:scale(1.45)
+}
+@media(prefers-reduced-motion:no-preference){
+  #stage.beacon-lit .cape-glow{animation:cape-ignite 1.6s ease-out both}
+  #stage.beacon-lit .cape-beam{animation:cape-sweep 5.6s ease-in-out both}
+  @keyframes cape-ignite{
+    0%{transform:scale(.4)}
+    32%{transform:scale(2)}
+    100%{transform:scale(1.45)}
+  }
+  @keyframes cape-sweep{
+    0%{transform:rotate(12deg) scaleX(.12)}
+    33%{transform:rotate(0deg) scaleX(1.48)}
+    100%{transform:rotate(-6deg) scaleX(1.17)}
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  #stage.surfacing .cape-beam{transition:none}
+}
+/* Reading mode pauses the rest of the ocean during the farewell. */
+@media(prefers-reduced-motion:no-preference){
+  #stage.beacon-lit :is(.cape-beam,.cape-glow){animation-play-state:running!important}
+}
+#goodbye #thank:focus{outline:none}
+#goodbye nav{bottom:max(8%,52px)}
+@media(max-width:580px){
+  #goodbye nav{flex-wrap:nowrap;gap:3vw;bottom:max(7%,calc(44px + env(safe-area-inset-bottom)))}
+  #goodbye nav button{padding-inline:1px;font-size:clamp(12px,3.85vw,17px);letter-spacing:.02em;white-space:nowrap}
+  html[lang=en] #goodbye nav button{font-size:clamp(11.5px,3.68vw,17px);letter-spacing:0}
+}
+@media(max-height:490px) and (orientation:landscape){
+  #goodbye nav{bottom:9.5%;gap:3vw}
+  #goodbye nav button{font-size:clamp(12px,1.8vw,16px);min-height:32px;padding-block:4px}
+  #goodbye #again{min-height:9%}
+}

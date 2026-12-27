@@ -1,0 +1,119 @@
+/* The TV follows the original moulding. Its glass and the tablet both
+   move with their buttons if the owner moves them in the editor. */
+.v5-hearth [data-item=tv] .hr-glass{
+  left:12.5%;top:15.3%;width:74.1%;height:68.5%;border-radius:13% 13% 12% 12% / 16% 16% 13% 13%;
+  background:#4f2b2b url(rally-start.webp) center/contain no-repeat;
+  box-shadow:inset 0 2px 5px #150f1a9e,0 0 7px #f9c37e70;
+  opacity:.98;animation:none
+}
+.v5-hearth [data-item=tv] .hr-glass::after{
+  background:linear-gradient(145deg,#ffe9ba4a,transparent 35%,transparent 70%,#ae746734),
+    repeating-linear-gradient(transparent 0 2px,#250f1e42 2px 3px);
+  box-shadow:inset 0 0 8px #201935;opacity:.48
+}
+.v5-hearth [data-item=tv] .cue-glint{z-index:1;--cue-x:84%;--cue-y:85%}
+/* One focusable bookshelf. Upper books are part of the same button.
+   The ship and jar retain their own hit areas above the shelf. */
+.v5-hearth .hr-thing[data-item=books]{border-radius:5%;z-index:6}
+.v5-hearth .hr-thing[data-item=books] .cue-glint{--cue-x:63%;--cue-y:80%}
+.v5-hearth .hr-thing:is([data-item=ship],[data-item=star]){z-index:8}
+.v5-hearth .hr-thing[data-item=books] .hr-tag{bottom:72%}
+.v5-hearth.hr-teacher .hr-thing[data-item=desk] .hr-tag{visibility:hidden}
+
+/* Only motion uses articulated legs. Stand, wave and read all use the
+   original full-length portraits. The actor's shadow stays on the floor. */
+.v5-hearth .steps55{display:none;pointer-events:none;position:absolute;inset:0}
+.v5-hearth .hr-ayu.moving55>.steps55{display:block}
+.v5-hearth .hr-ayu.moving55>img{visibility:hidden}
+.steps55 svg,.bodice55{position:absolute;inset:0;width:100%;height:100%}
+.bodice55{
+ background:url(stand-v52.webp) center bottom/contain no-repeat;
+ clip-path:polygon(0 0,100% 0,100% 82%,77% 81%,69% 73%,69% 67%,46% 67%,41% 73%,37% 79%,0 81%);
+ transform-origin:51% 66%
+}
+.v5-hearth .hr-thing.hr-ayu:not(.moving55) img{transform-origin:50% 99%;animation:breath55 4.4s ease-in-out alternate infinite}
+@keyframes breath55{to{transform:scaleY(.993) rotate(.55deg)}}
+.v5-hearth.life-reading-now .hr-thing.hr-ayu:not(.moving55) img{animation:life-reading 3.4s ease-in-out alternate infinite}
+
+/* Two leaves in the family album. Photos and illustrations are captioned. */
+.v5-hearth .life-pet{
+ top:max(11.2%,78px);width:min(92vw,510px);max-width:none;padding:1.5em 2.1em 1.1em 1.2em;
+ display:grid;grid-template-columns:31% minmax(0,1fr);gap:7%;align-items:center;
+ font-family:var(--voice54,var(--note54));font-weight:400;font-size:clamp(16px,1.36vw,21px);
+ background:linear-gradient(90deg,#edce9f30 0 33%,#a567331c 34%,#fff0ce30 38%),
+   repeating-linear-gradient(transparent 0 1.58em,#4e83a424 1.58em 1.63em),#fff0d3 url(paint/grain.webp) center/cover;
+ background-blend-mode:multiply,multiply,soft-light;
+ box-shadow:-3px 2px 0 #d9a66a,-4px 3px 0 #69211c,2px 3px 0 #e5b879,3px 5px 0 #642119,1px 11px 21px #03153570
+}
+.v5-hearth .life-pet[hidden]{display:none}
+.life-pet::after{left:34%;background:#ab4f3433}
+.life-pet>svg{left:10%;bottom:7%;opacity:.8}
+.v5-hearth .life-pet .print55{
+ position:relative;margin:0 0 1.5em;padding:.32em .32em .48em;background:#fffbeb;
+ rotate:-5deg;box-shadow:0 1px 2px #38181d22,1px 3px 4px #7a452931
+}
+.print55::before{
+ position:absolute;content:'';width:54%;height:.85em;left:22%;top:-.43em;rotate:-6deg;
+ background:repeating-linear-gradient(53deg,#fffc 0 7%,#fff5 7% 14%),#9bc4cabf;opacity:.6;z-index:1
+}
+.v5-hearth .life-pet .print55 img{
+ display:block;aspect-ratio:1;width:100%;height:auto;object-fit:contain;rotate:none;
+ background:radial-gradient(ellipse at 49% 84%,#c7995f4d,transparent 37%),#fcedcf;
+ filter:none
+}
+.v5-hearth .life-pet .photo55 img{object-fit:cover;object-position:57% 82%}
+.print55 figcaption{text-align:center;margin:.5em 0 0;color:#713b28;font:.72em/1.3 var(--note54)}
+.story55 strong{display:block;font:1.52em/1.25 var(--pen54);margin-bottom:.1em}
+.story55 small{display:block;letter-spacing:.04em;color:#955837;font-size:.85em;margin-bottom:.46em}
+.story55 p{font-size:.96em;line-height:1.53}
+.story55 .life-pat{color:#734938;font-size:.94em;padding-top:.15em}
+.story55 .turn55{padding:.35em 0 .08em;color:#a13927;font:400 .92em/1.35 var(--pen54);min-height:40px}
+.story55 .turn55:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:.35em}
+.v5-hearth .life-pet:lang(en){font:400 clamp(14px,1.18vw,17px)/1.4 Georgia,serif}
+.life-pet :is(.turn55,strong):lang(en){font-family:Georgia,serif}
+
+/* The needle plays only the local record. Song names open notes in place.
+   Navigation outside the room is a separate, explicitly labelled action. */
+dialog.hr-vinyl .hr-page{padding-bottom:1.18em}
+.hr-vinyl .sleeve55{margin-top:.2em;border-top:1px solid #a5533457}
+.sleeve55 summary{list-style:none;cursor:pointer}
+.sleeve55 summary::-webkit-details-marker{display:none}
+.sleeve55>summary{
+ display:flex;gap:.7em;align-items:center;color:#783522;
+ font:400 1.27em/1.38 var(--pen54);padding-top:.75em;min-height:48px
+}
+.sleeve55>summary small{margin-left:auto;color:#855837;font:400 .72em/1.5 var(--note54)}
+.sleeve55>summary::after{content:'⌄';font:1.1em/1 Georgia;translate:0 -.1em}
+.sleeve55[open]>summary::after{rotate:180deg;translate:0 .2em}
+.sleeve55[open] ol{margin-top:.78em}
+.hr-vinyl .sleeve55 li{grid-template-columns:minmax(0,1fr) 44px;align-items:start}
+.cut55 summary{display:grid;grid-template-columns:2.4ch minmax(0,1fr) max-content;align-items:center;gap:.65em;min-height:44px}
+.cut55 summary small,.cut55 summary span{color:#785036;font-size:.9em}
+.cut55 summary strong{font-weight:500;line-height:1.35}
+.cut55[open] summary strong{color:#9b402c}
+.cut55 div{display:flex;gap:.5em;align-items:center;margin-left:2.75ch;color:#755338;font-size:.9em}
+.hr-vinyl .hr-page .cut55 div a{
+  display:inline-block;color:#a53226;margin-left:auto;margin-right:.3em;text-align:right;
+  text-decoration:underline;text-underline-offset:.3em;padding-top:.6em;min-height:42px;font-size:.97em
+}
+@media(max-width:760px){
+ .v5-hearth .life-pet{top:max(14%,106px);font-size:clamp(15px,4.1vw,17px);padding:.95em 1.45em .72em .83em}
+ .life-pet .story55 strong{padding-right:12px}
+ .print55 figcaption{font-size:.77em}
+ .v5-hearth.hr-deciding .hr-thing[data-item=tablet] .hr-tag{visibility:hidden}
+ .sleeve55>summary{gap:.48em;font-size:1.12em}
+ .cut55 summary{gap:.42em;font-size:.95em}
+}
+@media(max-height:560px){
+ .v5-hearth .life-pet{top:14%;max-height:79%;overflow:auto;font-size:14px}
+ .v5-hearth .life-pet .print55{max-width:112px}
+}
+@media(prefers-reduced-motion:reduce){
+ .v5-hearth .hr-thing.hr-ayu:not(.moving55) img{animation:none;transition:none}
+}
+
+/* Let both figures approach the door before Ayu waves goodbye. */
+@media(prefers-reduced-motion:no-preference){
+ .v5-hearth.leaving54 .hr-dialogue:not([hidden]){animation:toDoor55 .32s 1.25s both}
+}
+@keyframes toDoor55{from{opacity:0}to{opacity:1}}

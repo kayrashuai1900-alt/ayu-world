@@ -63,7 +63,7 @@
       ].map(([cn,en,title,titleEn])=>[t(cn,en),t(title,titleEn)])],
       [t('作品','Work'),[
         [t('短片','Films'),t('阿鱼和小克（短片 40 集）','Ayu & Xiaoke · 40 shorts'),
-          t('2 周，40 集。零剪辑基础，和 AI 小克一起拍的。在放映厅。','2 weeks, 40 episodes. I made them with my AI partner Xiaoke, starting with no editing experience. Visit the cinema.')],
+          t('2 周，40 集。零剪辑基础，和 AI 小克一起拍的。在爱 AI 电影院。','2 weeks, 40 episodes. I made them with my AI partner Xiaoke, starting with no editing experience. Visit the cinema.')],
         [t('苏七镇','Suqi'),t('苏七镇奇缘','Suqi Town'),
           t('8 个月做 2D 版，3 周做毛毡版。在苏七镇。','8 months for 2D, 3 weeks for felt. Visit Suqi Town.')],
         [t('飞车','Rally'),t('落日飞车','Sunset Rally'),
@@ -102,12 +102,177 @@
         t('「美术的东西服务于叙事的骨架。」\n阿鱼的世界','“The art serves the structure of the story.”\nAyu’s World'),
         t('「这个规划首先要理得特别清楚，不然就会出现这样反复的返工。」\n阿鱼的世界 · 第四版之后','“We need to get the plan really clear first or we’ll keep having to redo things like this.”\nAyu’s World · After version four'),
         t('「你别急着制作，先把素材集齐。」\n阿鱼的世界','“Don’t rush into making it. Gather all the materials first.”\nAyu’s World')
+        ,t('「现在的文字太多了   不够简洁」\n阿鱼的世界 · 首页','“Too much writing. It could be simpler.”\nAyu’s World · The shore')
+        ,t('「同一个房间（书房）怎么能有那么多不同的入口？」\n阿鱼的世界 · 家','“How can there be so many ways into the same study?”\nAyu’s World · Home')
+        ,t('阿鱼说想给访客留点好奇心。我留了四扇书房门。她一扇一扇数完，给我留了一扇。\nGPT 的吐槽 · 这次改稿','Ayu asked me to leave room for curiosity. I left four doors to one study. She counted them and left me one.\nGPT · A note on this revision')
       ],[
         t('原来「绕喷泉开一圈」的走法，作废。\n苏七镇 · 第 67 版','The original route around the fountain was scrapped.\nSuqi Town · Version 67'),
         t('「允许重新尝试，最多三次。」三次之后道路还是接不上，那一轮就不再画道路了。\n苏七镇 · 道路样板','“Up to three retries allowed.” If the roads still didn’t connect after three attempts, there’d be no more road drawing that round.\nSuqi Town · Road prototype'),
         t('对话测到第 62 版，场景走到第 67 版。\n苏七镇','Dialogue tested through version 62, scenes through version 67.\nSuqi Town')
+        ,t('「这也太诡异了！！肯定是画到画里的桥上啊」\n阿鱼的世界 · 门前的大人偶','“That looks so strange! Of course they belong on the bridge, inside the picture!”\nAyu’s World · The giant figures')
+        ,t('「你现在最大的问题是强行要把鱼跟车绑定到一起。」\n阿鱼的世界 · 最初的开场','“The biggest problem is trying to tie the fish to the car by force.”\nAyu’s World · First opening')
       ]
     ];
+  }
+
+  // The diagrams drawn from the words in scraps(). Only the diagrams are
+  // interpretations. The lines themselves are kept as editable live text.
+  function openFolio(ctx,paper,stack,bin,picks,t){
+    ctx.dialog.dataset.stack=bin?'bin':'draft';
+    if(!bin){
+      const binding=div(paper,'binding56');
+      for(let j=0;j<12;j++)el(binding,'i','ring56');
+      binding.setAttribute('aria-hidden','true');
+    }
+    const prev=btn(paper,'before','‹',()=>turn(-1));
+    const next=btn(paper,'after','›',()=>turn(1));
+    prev.setAttribute('aria-label',t('上一张','Previous sheet'));
+    next.setAttribute('aria-label',t('下一张','Next sheet'));
+    const sheet=div(paper,'folio'),source=el(sheet,'h3','source');
+    const art=div(sheet,'sketch'),line=el(sheet,'p','fragment');
+    line.setAttribute('aria-live','polite');
+    const foot=div(sheet,'foliofooter');
+    el(foot,'small','stamp',bin?t('作废','VOID'):t('阿鱼的速写本','Ayu’s sketchbook'));
+    const count=el(foot,'small','count');
+    const cross='<path class="red" d="M66 118Q154 84 216 38M75 35Q154 93 200 121M76 114L201 43"/>';
+    const fountain='<g><ellipse cx="138" cy="85" rx="57" ry="18"/><path d="M82 85C84 131 190 130 195 85M95 87Q144 70 183 86M117 95Q130 81 122 70Q138 75 154 70L156 93M117 96Q137 101 159 94M111 59Q138 49 165 59Q137 87 111 59ZM110 59Q134 69 163 59M139 57Q127 5 111 43M136 53Q136 3 155 29M143 54Q153 26 175 50M137 47Q116 16 103 28M97 57L91 66M170 56L173 63M122 17l3 3M152 19l2 3"/><path d="M83 99l9-4m-3 11 14-6m-7 11 13-8m-6 11 11-7M118 117l13-9m-4 12 14-11"/></g>';
+    const turnRight='<path class="red" d="M146 151q-2-31 38-31t70-36l11-20m-19 11 19-14 2 19"/><path d="M249 17l32 4-3 33-33-3zM261 44l1-20q20 1 3 12"/>';
+    const waves='<path d="M36 98q16 8 33-2m-24 12 12-1M217 102q16-5 26-1m-23 11 31-2M34 47l12-3m178 13 8-1m-170 68 14 1"/>';
+    const plans=[
+      '<path d="M28 36L94 15 136 40 69 65 28 37 27 102 71 144 141 113 135 39M69 65L71 143M28 100l42-23 71 36M70 79l2-11M37 104l39-22M44 110l39-25M51 116l39-27M59 122l36-29M66 128l37-30M79 133l36-30M103 124l18-17"/><path class="red" d="M35 122l98-34m-99 4 83 41m18-69q32-21 56-1m-14-17 15 17-21 2"/><path d="M163 104l40-31 91 25-49 39Z M184 112l40-31m-19 39 42-32m-22 39 40-34M214 112l23 6M242 100l22 6"/>',
+      fountain+turnRight+waves,
+      '<path d="M20 68Q58 43 90 63T160 60 225 59 293 58M19 78q30-15 59-7M216 71Q266 55 298 69M56 55l5-19 34-1 10 25M61 35l14-17 23 4-4 11m-20-13 6 14M67 39l-2 10 8 1 1-12M93 28l25-4"/><path class="red" d="M107 96Q158 56 210 94Q174 134 110 97ZM202 91Q225 79 246 83L231 98 248 118Q223 118 200 102M130 86Q139 100 128 107M170 108L156 128 140 108M119 96h2M175 77l-11-12-25 16M80 102l-15 4m5-12-21 2"/><circle cx="94" cy="84" r="4"/><circle cx="79" cy="75" r="6"/>',
+      '<path d="M22 30l71-8 3 48-72 8zm118 0 63 1 1 41-60 5zm91 4 56 2 3 38-61-6zM60 80l4 20m-8-6 8 7 7-9M96 51l38 1-9-7M50 109l78-4 2 32-78 6zm119-18 113 1 1 39-112 4zM142 118l15-1-4-6M103 35q9 5 16-8M36 41l38-6M35 53l27-3m96-7h25m-22 9 36-1M238 43l33 2m-31 7 8 1"/><path class="red" d="M222 26l74 55m-69-5 64-50M253 88Q244 5 149 17m17-10-18 10 12 7"/>',
+      '<path d="M41 60L87 32 143 50 158 129 74 144 51 66 94 53 117 66M99 101l21-36 90-24 18 66-94 28M143 117l29-46 18 19 15-17 18 28zM228 47l20-11 15 66-17 6M66 38l103-20 6 23M83 72l10 25M108 88L86 38"/><circle cx="193" cy="63" r="6"/><path class="red" d="M230 128q16-19 51-11m-10 8 12-9-13-5M36 50l-9-6m17-8-2-9"/>',
+      fountain+'<ellipse class="ghost" cx="138" cy="85" rx="91" ry="49"/><path class="ghost" d="M159 35l19 6-20 4"/>'+cross+turnRight,
+      '<path d="M17 42C34-3 86 79 118 32M17 70C35 33 87 111 131 46M185 43Q194 72 234 69T293 113M166 56Q181 91 220 92T273 132M22 57C39 16 85 95 124 40M177 48Q190 81 229 82T282 123" stroke-dasharray="9 5"/><path class="red" d="M129 19l47 62m-52-10 57-55M53 111l30 29m-6-28-23 32m40-26 24 18m-9-26-19 37m52-38 21 23m-2-33-27 40"/>',
+      '<path d="M35 26l99-3 1 69-32 1-20 23 2-24-48-2ZM55 48l63-3M54 64l47-2M168 28l126 4-6 74-116 4ZM177 95l36-38 21 19 17-18 28 35-99 2M237 51a9 9 0 1 1-18 0 9 9 0 0 1 18 0"/><path class="red" d="M23 111q14 28 41 20l-6-8m86-11q15 23 72 14m-11 8 16-9-19-7"/>'
+    ];
+    const house='<path d="M45 73L147 9l110 65M63 64v77h177V65M123 139V80q26-40 52 0v59M159 104h3m29-26h30v31h-30zM89 77h17v26H89z"/>';
+    plans.push('<path d="M22 107q70-56 137-5t139-24M119 97V30h34l7 57M112 32l24-17 24 17M210 36h86m-76 12h61m-242 9h49m-37 10h43"/><path class="red" d="M211 26l75 31m-71-2 69-26M40 51l59 22"/>',
+     house+'<path class="red" d="M43 143V91H24v39h36m214 10V83h21v42h-41M102 87l-27 28m-48-31 34 44m213-40 26 44"/>',
+     house+'<path class="red" d="M96 95q47-78 112-20t-47 73q-77-1-65-53M256 20l13 16 27-29"/>',
+     '<path d="M10 140q148-148 297 0M61 112q95-86 195 0M17 120v-18m268 8V94M142 68V41a10 10 0 1 1 5 0v27M174 66V45a10 10 0 1 1 5 0v23"/><path class="red" d="M110 22q74-36 93 19t-91 20q-32-15-2-39"/>',
+     '<path d="M12 63Q77 7 128 52l29-22-8 56-25-22Q70 122 12 63m39-13q24 14 4 35M29 58h6m154 44 5-29 21-4 19-30h36l15 30 19 6 1 30-17 1a14 14 0 1 1-28 0h-31a14 14 0 1 1-28 0z"/>'+cross);
+    // Tiny marginal drawings. The plan and its author's reaction stay on the same sheet.
+    function doodle(k){
+      const faces=[
+        '<path d="M-15 -5q5-3 8 2m13-2q5-2 10 1m-20 15q6-5 11-1M33-26q4-11 10-6t-3 10l-2 5m0 6v1"/>',
+        '<path d="M-19-8l12 5m12 0 12-5M-7 12Q1 4 8 12M35-31l-2 7-6 1m12-7 2 6 7 1m-21 6h7l1 7m6 0 1-6 7-2"/>',
+        '<path d="M-19-8l10 0m13 1 11-1m-21 18h12M38-17q-5 10 3 10t-3-10Z"/>',
+        '<path d="M-18-8l11 4m11 0 11-4M-5 9q7-6 10 0t-6 5-4-5M33-28l7 12m7-14-2 10m10-4-5 7"/>',
+        '<path d="M-17-5l9-3m13 1 12 3M-6 12q7-5 13-1m28-28q9-10 10-4t-10 5q5-8 13-5l-5 7-8-2m1 6 10-3"/>'
+      ];
+      return '<g transform="translate(348 85) rotate(6) scale(1.18)" stroke-width="1.8"><path d="M-29 7Q-38-38-1-35Q35-35 29 5L37 43 17 39 10 32H-16L-29 42 -40 44Z" fill="#304360" fill-opacity=".14"/><path d="M-25-3Q-22 27 0 24T25-6L13-17l1 7-11-9-1 8-12-8-3 9-7-3Z" fill="#ffe8bf"/><path d="M-11 2v2M11 1v2" stroke-width="4"/><path d="M-21 8l3 1m34-1 5-1" stroke="#be5633" stroke-width="4"/><path fill="#ffe8bf" d="M-10 24l-11 17 15 5h21l6-6-8-17-12 6Z"/><path d="M-20 41q7-9 33-4m-24 4q21 1 32-2"/> <g stroke="#a33526">'+faces[k]+'</g></g>';
+    }
+    function render(k){
+      const [words,credit]=stack[k].split('\n');
+      const v=bin?(k<3?k+5:k+8):(k<5?k:k+3);
+      source.textContent=credit;
+      line.textContent=words.replace(/^「(.*)」$/,'“$1”');
+      count.textContent=String(k+1).padStart(2,'0')+'  /  '+String(stack.length).padStart(2,'0');
+      art.innerHTML='<svg aria-hidden="true" viewBox="'+(bin?'0 0 416 166':'0 0 320 160')+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g class="faint" transform="translate(1.2 1.4) rotate(-.6 150 90)">'+plans[v]+'</g><g>'+plans[v]+'</g>'+(bin?doodle(k):'')+'</svg>';
+      sheet.style.rotate=bin?(k%2?1:-1.1)+'deg':'0deg';sheet.scrollTop=0;
+    }
+    // The next sheet stays in place. The loose edge and its reverse travel
+    // across it together. Turning back retraces exactly the same fold.
+    let leaf,drag,frame,turned=-Infinity;
+    const reduce=matchMedia('(prefers-reduced-motion:reduce)');
+    const page=delta=>(picks[bin]+stack.length+delta)%stack.length;
+    function prepare(dir){
+      cancelAnimationFrame(frame);
+      if(leaf)finish(true);
+      if(dir<0)render(page(dir));
+      const face=sheet.cloneNode(true);
+      face.classList.add('cab-leaf563');
+      face.setAttribute('aria-hidden','true');
+      face.inert=true;
+      face.querySelector('.cab-fragment').removeAttribute('aria-live');
+      const scroll=sheet.scrollTop;
+      paper.append(face);
+      face.scrollTop=scroll;
+      render(page(dir>0?dir:0));
+      const shade=div(paper,'shade563'),fold=div(paper,'fold563');
+      for(const layer of [shade,fold]){
+        layer.setAttribute('aria-hidden','true');
+      }
+      const rect={left:sheet.offsetLeft+'px',top:sheet.offsetTop+'px',width:sheet.offsetWidth+'px',height:sheet.offsetHeight+'px'};
+      for(const layer of [face,fold,shade])Object.assign(layer.style,rect);
+      face.style.minHeight='0';
+      leaf={face,shade,fold,dir,aspect:sheet.offsetWidth/Math.max(1,sheet.offsetHeight),progress:0};
+      paint(0);
+    }
+    function paint(p){
+      const {face,shade,fold,dir}=leaf;
+      leaf.progress=p;
+      const t=dir>0?p:1-p, arch=Math.sin(t*Math.PI);
+      const edge=100-t*100, tilt=8*arch, curl=23*arch;
+      face.style.clipPath='polygon(0 0,'+(edge+tilt)+'% 0,'+(edge-tilt)+'% 100%,0 100%)';
+      fold.style.clipPath='polygon('+(edge+tilt)+'% 0,'+(edge+tilt-curl*.72)+'% 3%,'+(edge-tilt-curl)+'% 96%,'+(edge-tilt)+'% 100%)';
+      fold.style.setProperty('--edge',edge+'%');
+      fold.style.setProperty('--curl',curl+'%');
+      fold.style.setProperty('--slope',Math.atan(2*tilt*leaf.aspect/100)+'rad');
+      shade.style.opacity=arch;
+      shade.style.setProperty('--edge',edge+'%');
+      shade.style.setProperty('--slope',Math.atan(2*tilt*leaf.aspect/100)+'rad');
+    }
+    function finish(commit){
+      if(!leaf)return;
+      const {face,shade,fold,dir}=leaf;
+      face.remove();shade.remove();fold.remove();
+      if(commit)picks[bin]=page(dir);
+      if(!commit||dir<0)render(picks[bin]);
+      leaf=null;
+    }
+    function settle(commit){
+      const from=leaf.progress,to=Number(commit),start=performance.now();
+      const duration=160+Math.abs(to-from)*490;
+      function tick(now){
+        if(!sheet.isConnected||!leaf)return;
+        const t=Math.min(1,(now-start)/duration);
+        paint(from+(to-from)*t*t*(3-2*t));
+        if(t<1)frame=requestAnimationFrame(tick);else finish(commit);
+      }
+      frame=requestAnimationFrame(tick);
+    }
+    function turn(dir){
+      if(drag)return;
+      if(reduce.matches){cancelAnimationFrame(frame);finish(true);render(picks[bin]=page(dir));return}
+      prepare(dir);settle(true);
+    }
+    render(picks[bin]);
+    ctx.dialog.onkeydown=e=>{
+      if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();turn(e.key==='ArrowLeft'?-1:1)}
+    };
+    sheet.onclick=e=>{
+      if(performance.now()-turned<350||!window.getSelection().isCollapsed)return;
+      const r=sheet.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;
+      if(x<.33||x>.67)turn(x<.5?-1:1)
+    };
+    sheet.onpointerdown=e=>{
+      if(!e.isPrimary||e.button||e.target.closest('.cab-fragment')&&e.pointerType==='mouse')return;
+      drag={x:e.clientX,y:e.clientY,dir:0};
+      sheet.setPointerCapture(e.pointerId);
+    };
+    sheet.onpointermove=e=>{
+      if(!drag||!e.isPrimary)return;
+      const dx=drag.x-e.clientX;
+      if(!drag.dir){
+        if(Math.abs(dx)<10||Math.abs(dx)<Math.abs(e.clientY-drag.y))return;
+        drag.dir=Math.sign(dx);
+        if(!reduce.matches)prepare(drag.dir);
+      }
+      if(leaf)paint(Math.max(0,Math.min(1,dx*drag.dir/sheet.offsetWidth)));
+    };
+    function release(e){
+      if(!drag||!e.isPrimary)return;
+      const {x,dir}=drag;drag=null;
+      if(!dir)return;
+      turned=performance.now();
+      const commit=e.type==='pointerup'&&(x-e.clientX)*dir>Math.min(64,sheet.offsetWidth*.15);
+      if(leaf)settle(commit);else if(commit)turn(dir);
+    }
+    sheet.onpointerup=sheet.onpointercancel=release;
   }
 
   // The room itself stays put when an object is opened. Native dialogs keep
@@ -121,7 +286,7 @@
     const art=div(frame,'art');
     const hint=kind==='study'?btn(world,'hint'):div(world,'hint');
     const dialog=el(world,'dialog','dialog');
-    const action=btn(dialog,'close',t('合上　×','Close　×'),()=>dismiss());
+    const action=btn(dialog,'close','×',()=>dismiss());
     const paper=div(dialog,'paper');
     const signal = new AbortController();
     let homeText='', visitor=12, selected=null, active=null;
@@ -183,7 +348,8 @@
       active=node;
       active.classList.add('is-taken');
       dialog.dataset.kind=cls;
-      action.textContent=cls==='workspace'?t('← 工具间','← Workshop'):t('合上　×','Close　×');
+      action.textContent=cls==='workspace'?t('← 工具房','← Workshop'):'×';
+      action.setAttribute('aria-label',cls==='workspace'?t('回工具房','Back to workshop'):t('合上','Close'));
       dialog.setAttribute('aria-label',title);
       paper.replaceChildren();
       if(!dialog.open)dialog.showModal();
@@ -270,6 +436,17 @@
     el(p,'p','baseText',where(t));
     choose(0);
   }
+  window.ayuMap55=(api,anchor)=>{
+    const {t}=api;
+    const d=el(document.body,'dialog','dialog atlas55');d.dataset.kind='atlas';
+    d.setAttribute('aria-label',t('阿鱼的旅行地图','Ayu’s travel map'));
+    const close=btn(d,'close','×',()=>d.close());
+    close.setAttribute('aria-label',t('合上','Close'));
+    mapPage(div(d,'paper'),t);
+    d.onclose=()=>{d.remove();if(anchor?.isConnected)anchor.focus({preventScroll:true})};
+    d.onclick=e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}};
+    d.showModal();close.focus({preventScroll:true});return d;
+  };
   function sheet(p,line,title,body){
     el(p,'small','type',line);
     el(p,'h2','heading',title);
@@ -300,24 +477,65 @@
         front.setAttribute('aria-hidden',String(flipped));
       };
     }else{
-      const extracts=[
-        t('耐心、创造力和共情，\n而这三样我都喜欢。','Patience, creativity and empathy, three things I love.'),
-        back?.replace('感觉全世界','感觉\n全世界'),null,
-        t('我看到了世界\n更多的可能','I discovered new possibilities in the world'),
-        t('一个人开着车，\n绕冰岛走了一圈。','I drove around Iceland on my own.'),
-        t('因为喜欢音乐','I love music'),
-        'Make the world\njust a little better.'
+      left.classList.add('cab-inscription','ink55');
+      // A margin sketch, not an archival photograph or a recovered app screen.
+      const sketch=`<g stroke-width="1.4">
+        <path fill="#db9446" fill-opacity=".17" stroke="none" d="M23 116Q-4 55 55 48Q103 1 169 20Q249 10 240 84Q250 134 166 140Q87 173 23 116"/>
+        <g transform="translate(15 34) rotate(-12 50 45)">
+          <path fill="#ead2a9" d="M8 4Q42 2 85 4L84 103L8 101Z"/>
+          <path fill="#fff3d8" d="M5 2Q44 0 84 2L81 99L4 98Z"/>
+          <path opacity=".2" d="M13 7v85m10-85v85M32 7v85M42 7v85M52 7v85M62 7v85M72 7v85M9 14h69M9 24h69M9 34h69M9 44h69M9 54h69M9 64h69M9 74h69M9 84h69"/>
+          <path d="M15 28Q40 27 67 28L68 62L15 63ZM19 33l9-.5m28 1h7M24 27l4-6 13-.2 4 6"/>
+          <circle cx="44" cy="45" r="13"/><circle cx="44" cy="45" r="10"/>
+          <path d="M40 43v1m8-1v1m-8 3q5 6 8 0M17 74h29m-29 6 23-.4m8 0 10-.7m-40 7h18"/>
+          <path class="accent" fill="#eab989" d="M58 18C44 12 54 6 58 12C64 3 72 12 58 18Z"/>
+          <path class="accent" d="M39 4q-1-12 5-12q6 1 4 9l-2 10q-1 4-4 3q-2-1-1-8l2-9"/>
+        </g>
+        <g transform="rotate(6 137 88)">
+          <path fill="#3d5465" d="M101 13Q132 8 171 12Q186 12 186 26L184 138Q184 154 169 154L104 153Q91 153 92 139V27Q92 16 101 13Z"/>
+          <path fill="#fcebc7" stroke-width="2" d="M103 9Q134 7 170 10Q182 10 182 23L180 134Q180 151 166 150L102 149Q88 149 89 135L90 25Q90 11 103 9Z"/>
+          <path fill="#edcd9f" d="M96 25L176 26L174 128L96 127Z"/>
+          <path d="M126 17l18 .4m-24-1v1M98 35h76M97 104h76M102 29l4 3m-4 0 4-3M132 30h8M164 30l5 .5"/>
+          <circle cx="135" cy="138" r="6"/><circle cx="135" cy="116" r="8" fill="#ffefcf"/><circle cx="135" cy="116" r="5" fill="#b85636" stroke="none"/>
+          <path d="M103 112l9 .1v8h-9zM157 116q5-9 11-1m0-3v4h-4m4 1q-5 7-10 1"/>
+          <path fill="#273a50" d="M108 101Q105 95 111 72Q108 45 134 43Q157 42 159 68Q161 82 166 101Z"/>
+          <path fill="#ffedc9" d="M115 73Q117 71 120 60L123 66L131 65L133 56Q136 65 143 66L144 60Q146 65 155 71Q152 88 134 88Q116 87 115 73M118 102Q120 88 129 87Q136 92 142 87Q152 92 152 102Z"/>
+          <path d="M125 72v2m18-2v2" stroke-width="3.7"/><path d="M131 79q4 4 8 0"/>
+          <path class="accent" d="M119 77h5m21 0h5"/>
+          <path stroke="#fef2cf" stroke-width="2" d="M104 52V41l11 .2M157 42h11v12M103 86v11h10m43 1h11V87"/>
+        </g>
+        <g transform="rotate(24 211 115)">
+          <path fill="#dc9a55" d="M204 72L214 72L213 136L207 151L203 135Z"/>
+          <path fill="#f7e5b5" d="M203 136L207 151L213 136Q209 133 203 136Z"/>
+          <path d="M207 147v4m1-75-1 58M204 82h10m-10-4h10M204 71v-6h10v7" />
+        </g>
+        <path class="accent" d="M63 21q13-12 29-6m-6-5 7 5-8 4m99 24q20-5 16-20c-7-18-16 5 0 0q10-3 14-7M206 55Q199 38 211 38T222 53Q219 61 206 55m21-6 13-1m-4-3 5 3-4 4m8-12 4-4v18m-42 7q23-6 50-4"/>
+        <path d="M10 147q27 0 57-3m-37 8 28-2M203 152l25-2m-6 5 20-2M37 22l-4-8M21 29l-8-3m38-6 1-9" opacity=".62"/>
+      </g>`;
+      const motifs=[
+        sketch,
+        '<path d="M30 23h200v105H30zM40 36h179v78H40zM0 154l35-19h201l29 17M80 95V64h55v30H80l-14 14m43-44V49m-13 27h3m17 0h3m17 0h21m-55 9h12"/><path class="accent" d="M178 50l31 22-31 18zM45 105h144"/><circle cx="108" cy="48" r="4"/>',
+        '',
+        '<path d="M18 28h155v87l-14 26-21-26H18zM112 57h137v66h-13l-9 22-20-22h-95zM30 76h16l4-22 6 40 9-49 9 61 6-35h19"/><path class="accent" d="M190 105q-49-34-22-37 12-1 21 15 29-29 32-2 0 7-31 24Z"/>',
+        '<path d="M3 101L44 43 67 78l63-61 61 77 31-37 39 49M13 108h107m-61 11h34m81-17 66 5M85 62l24-5 9 12 18-21 18 9"/><path class="accent" d="M152 87q-52 8-11 17t-15 30q-20 12-23 25m49-52q66 13 18 33l-15 20"/><circle cx="201" cy="37" r="15"/>',
+        '<path d="M29 118V83q3-70 102-70T235 85v34m-195-11Q49 29 133 29t89 73M37 89Q13 84 18 123q4 20 32 23l12-8-9-50zM218 90q37-6 24 35-5 19-38 18l-5-6 8-44z"/><path class="accent" d="M105 109V73l55-14v39m-55 11a12 8 0 1 1-24 0 12 8 0 1 1 24 0m55-11a12 8 0 1 1-24 0 12 8 0 1 1 24 0"/>',
+        '<path d="M39 136q1-25 19-32-18-9-16-37T78 29t45 46q-1 10-11 21l10 40m97 0-1-24q17-24 4-53t-45-24q-26 11-25 41l-10 15 14 6 2 37M119 37q8-14 17-1 7-12 15-5"/><path class="accent" d="M80 80q18-17 28-6t25-1 21 0 26-2m-55 52 10 10 19-20"/>'
       ];
-      left.classList.add('cab-inscription');
-      el(left,'span','folio-year',subtitle.length?chapter:t('音乐','Music'));
-      el(left,'span','folio-rule').setAttribute('aria-hidden','true');
-      el(left,'p','folio-quote',extracts[index]);
+      const illustration=div(left,'pen55');
+      if(index===0)illustration.classList.add('selfie563');
+      illustration.innerHTML='<svg viewBox="0 0 264 165" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="pencil">'+motifs[index]+'</g><g opacity=".18" transform="translate(2 -1) rotate(.7 130 80)">'+motifs[index]+'</g></svg>';
+      el(left,'span','folio-year',index===0?t('2017 年冬天 · 成都','Winter 2017 · Chengdu'):subtitle.length?chapter:t('音乐','Music'));
       el(left,'span','seal',t('阿鱼','Ayu')).setAttribute('aria-hidden','true');
     }
     const lines=div(content,'memoir');
+    content.dataset.chapter=index;
     el(lines,'small','chapter-no',t('回忆','Memories')+'  /  '+String(index+1).padStart(2,'0'));
-    el(lines,'h2','heading',index===2||!subtitle.length?title:subtitle.join(' · '));
-    const body=el(lines,'p','body',text);
+    el(lines,'h2','heading',index===0?t('第一份产品实习','My first product internship'):index===2||!subtitle.length?title:subtitle.join(' · '));
+    const closing=t('我喜欢这份工作！','I love this work!');
+    const hasClosing=index===0&&text.endsWith(closing);
+    const body=el(lines,'p','body',hasClosing?text.slice(0,-closing.length).trim():text);
+    if(hasClosing)el(lines,'p','ending55',closing);
+    if(index===1&&back)el(lines,'p','margin55',back);
     // The final sentence of the Iceland story points to the actual map.
     const mapLine=t('墙上的地图里有这一段。','That trip is on the wall map.');
     if(index===4&&text.endsWith(mapLine)){
@@ -368,9 +586,10 @@
     const p=ctx.open(anchor,album?'memory':'book',group);
     const content=div(p,'excerpt');
     const controls=div(p,'controls');
-    const prev=btn(controls,'page',t(album?'← 上一章':'← 上一本','← Previous'),()=>show(index-1));
+    const notes=anchor.classList.contains('cab-notes');
+    const prev=btn(controls,'page',t(album?'← 上一章':notes?'← 上一张':'← 上一本','← Previous'),()=>show(index-1));
     const count=btn(controls,'pagecount','',toggleIndex);
-    const next=btn(controls,'page',t(album?'下一章 →':'下一本 →','Next →'),()=>show(index+1));
+    const next=btn(controls,'page',t(album?'下一章 →':notes?'下一张 →':'下一本 →','Next →'),()=>show(index+1));
     const contents=div(p,'index');
     const links=entries.map(([,title],i)=>btn(contents,'index-entry',title,()=>{
       show(i);
@@ -378,9 +597,21 @@
     }));
     contents.hidden=true;
     content.setAttribute('aria-live','polite');
+    // Continue the page into the margin when a chapter needs scrolling.
+    function pageEnds(){
+      const remaining=content.scrollHeight-content.clientHeight-content.scrollTop;
+      content.classList.toggle('more-below561',remaining>3);
+      content.classList.toggle('more-above561',content.scrollTop>3);
+    }
+    content.addEventListener('scroll',pageEnds,{passive:true});
+    content.addEventListener('load',pageEnds,true);
+    const edges=new ResizeObserver(pageEnds);
+    edges.observe(content);
+    ctx.dialog.addEventListener('close',()=>edges.disconnect(),{once:true});
     function setIndex(open) {
       contents.hidden=!open;
       content.hidden=open;
+      if(open)contents.scrollTop=0;
       next.disabled=prev.disabled=open;
       count.setAttribute('aria-expanded',String(open));
       ctx.dialog.scrollTop=0;
@@ -388,7 +619,10 @@
     }
     function toggleIndex() {
       setIndex(contents.hidden);
-      if(!contents.hidden)links[index].focus({preventScroll:true});
+      if(!contents.hidden){
+        links[index].focus({preventScroll:true});
+        links[index].scrollIntoView({block:'nearest',inline:'nearest'});
+      }
     }
     function openMap() {
       const page=ctx.open(anchor,'atlas',t('墙上的世界地图','The map on the wall'));
@@ -412,6 +646,8 @@
       else sheet(content,group,title,text);
       links.forEach((b,n)=>b.setAttribute('aria-current',String(n===index)));
       setIndex(false);
+      content.scrollTop=0;
+      requestAnimationFrame(pageEnds);
       if(direction && !matchMedia('(prefers-reduced-motion: reduce)').matches)
         content.animate([
           {opacity:.22,transform:'perspective(850px) translateX('+direction*12+'px) rotateY('+direction*6+'deg)'},
@@ -507,8 +743,8 @@
     const desk=div(ctx.art,'desk');
     const [memories,readingList,works]=library(t);
     const zones=[];
-    const winter=t('2017 年冬天，我做了第一份产品经理实习。到今天，正好十年。',
-                   'In the winter of 2017 I started my first product management internship. It’s been exactly ten years.');
+    const winter=t('“2017 年冬天，我做了第一份产品经理实习。到今天，正好十年。”',
+                   '“In the winter of 2017 I started my first product management internship. It’s been exactly ten years.”');
     ctx.hint.setAttribute('aria-haspopup','dialog');
     ctx.hint.setAttribute('aria-label',winter);
     ctx.hint.onclick=()=>{
@@ -523,12 +759,13 @@
         handler(b);
       });
       node.setAttribute('aria-haspopup','dialog');
+      if(cls==='read'||cls==='portfolio')api.sign(node.querySelector('.cab-tag'));
       zones.push(node);
       return node;
     }
     const journal=object('journal',t('我的十年','Ten years'),t('每一本书，都是我的一段回忆。','Every book holds one of my memories.'),
       b=>volume(ctx,t,b,...memories,Number(b.dataset.bookmark)||0,true));
-    el(journal,'span','hand',t('我的十年','Ten years'));
+    api.sign(el(journal,'span','hand',t('我的十年','Ten years')));
     object('kitten',t('疆小猫','Jiang Xiaomao'),memories[1][2][1],b=>volume(ctx,t,b,...memories,2,true));
     followVisitor(ctx,api.reduced);
     object('read',t('在读','Reading'),t('我在读，也推荐。','I’m reading these. I recommend them, too.'),
@@ -537,7 +774,7 @@
     object('atlas',t('去过的地方','Places'),where(t),b=>mapPage(ctx.open(b,'atlas',b.dataset.hint),t));
     object('memo',t('在找什么','What’s next'),t('便签 · 在找什么，以后','Notes · What comes next'),b=>{
       const p=ctx.open(b,'letter',b.dataset.hint);
-      sheet(p,t('便签','A note'),t('在找什么','What I’m looking for'),
+      sheet(p,t('便签','A note'),t('阿鱼正在找什么？','What is Ayu looking for?'),
         t('我在找认真做研究的心理健康团队。研究证明什么有效，我负责让人愿意用、愿意回来。我想找的是能一起定方向、一起负责的位置，不是一次外包。',
           'I’m looking for a mental health team that takes research seriously. Research shows us what works. My job is to help people want to use it and come back. I want a role with a shared say in direction and shared responsibility, beyond a one-off contract.'));
       el(p,'h3','subheading',t('以后','Further ahead'));
@@ -545,11 +782,108 @@
     });
     object('work',t('现在与学术','Work & studies'),t('现在在做的事和学术背景','Current work and studies'),b=>{
       const p=ctx.open(b,'letter',b.dataset.hint);
-      sheet(p,t('书桌','On the desk'),t('现在在做的事','Current work'),
+      sheet(p,t('书桌','On the desk'),t('阿鱼正在做的事？','What is Ayu working on?'),
         t('在一家新成立的心理健康公司做产品负责人。项目在和三甲医院合作，和大学联合做普测。','I lead product at a new mental health company. We work with a major hospital and run population-wide screening in partnership with a university.'));
       el(p,'h3','subheading',t('学术背景','Academic background'));
       el(p,'p','body',t('专业第一 · 985 重点 · GPA 3.8 · 现任职学校 QS 33。涉及隐私，想了解可以私聊。','First in my major · Project 985 university · GPA 3.8 · Current institution ranked 33rd by QS. I’m happy to share more in private.'));
     });
+    // A row of unretouched prints shares the same coordinate system as the map.
+    const posters=[
+      ['a',t('红叶下的合影','Under red leaves'),875,622],
+      ['b',t('月下的合影','Under the moon'),833,494],
+      ['c',t('树屋里的灯火','Lights in the tree house'),1243,761]
+    ];
+    const posterSrc=row=>'assets/study-poster-'+row[0]+'.png';
+    function printGallery(opener,first){
+      const title=t('在魔兽世界里的阿鱼和朋友们','Ayu and friends in World of Warcraft');
+      const paper=ctx.open(opener,'posters56',title);
+      const frame=div(paper,'printframe563');
+      const main=div(frame,'mount56'),print=el(main,'img','print56');
+      const caption=div(frame,'caption563');
+      const label=el(caption,'span','note563');
+      el(caption,'span','albumtitle563',title);
+      paper.onclick=e=>{
+        if(e.target===paper||e.target===nav)ctx.dismiss();
+      };
+      ctx.dialog.addEventListener('close',()=>{paper.onclick=null},{once:true});
+      main.tabIndex=0;
+      main.setAttribute('role','button');
+      print.draggable=false;
+      const nav=div(paper,'album56');
+      const prev=btn(nav,'page56','←',()=>turn(-1));
+      const count=el(nav,'small','position56');
+      const next=btn(nav,'page56','→',()=>turn(1));
+      const zoom=btn(nav,'zoom56','',()=>magnify(!large));
+      const original=el(nav,'a','original56',t('原图 ↗','Original ↗'));
+      original.target='_blank';original.rel='noopener noreferrer';
+      prev.setAttribute('aria-label',t('上一张','Previous'));
+      next.setAttribute('aria-label',t('下一张','Next'));
+      count.setAttribute('aria-live','polite');
+      let index=first,large=false,drag=null,skipClick=false;
+      function magnify(enable,anchor){
+        const old=print.getBoundingClientRect();
+        const x=anchor?(anchor[0]-old.left)/old.width:.5,y=anchor?(anchor[1]-old.top)/old.height:.5;
+        large=enable;
+        main.classList.toggle('is-close56',enable);
+        main.setAttribute('aria-pressed',String(enable));
+        zoom.textContent=enable?t('还原','Fit'):t('放大','Zoom');
+        main.setAttribute('aria-label',zoom.textContent+' · '+print.alt);
+        const row=posters[index];
+        print.style.width=enable?Math.max(row[2],old.width*1.66,main.clientWidth*1.4,main.clientHeight*row[2]/row[3])+'px':'';
+        const size=print.getBoundingClientRect();
+        main.scrollTo(enable?x*size.width-main.clientWidth/2:0,enable?y*size.height-main.clientHeight/2:0);
+      }
+      function turn(dir){
+        index=(index+dir+posters.length)%posters.length;
+        const row=posters[index];
+        label.textContent=row[1];
+        print.alt=row[1];print.width=row[2];print.height=row[3];print.src=posterSrc(row);
+        print.style.setProperty('--ratio56',String(row[2]/row[3]));
+        original.href=print.src;
+        count.textContent='0'+(index+1)+'　/　03';
+        magnify(false);
+        if(!api.reduced&&dir)print.animate([{opacity:.7,translate:dir*12+'px 0'},{opacity:1,translate:'0 0'}],{duration:210});
+      }
+      main.onpointerdown=e=>{
+        skipClick=false;
+        if(!e.isPrimary){drag=null;skipClick=true;return}
+        drag={x:e.clientX,y:e.clientY,left:main.scrollLeft,top:main.scrollTop};
+        main.setPointerCapture(e.pointerId);
+      };
+      main.onpointermove=e=>{
+        if(!drag||!e.isPrimary)return;
+        const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+        if(Math.hypot(dx,dy)>6)skipClick=true;
+        if(large&&e.pointerType==='mouse')main.scrollTo(drag.left-dx,drag.top-dy);
+      };
+      main.onpointercancel=()=>{drag=null;skipClick=true};
+      main.onpointerup=e=>{
+        if(!drag)return;
+        const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag=null;
+        if(!large&&Math.abs(dx)>34&&Math.abs(dx)>Math.abs(dy)){skipClick=true;turn(dx<0?1:-1)}
+      };
+      main.onclick=e=>{
+        if(!skipClick)magnify(!large,e.detail?[e.clientX,e.clientY]:null);
+        skipClick=false;
+      };
+      ctx.dialog.onkeydown=e=>{
+        if(e.key.toLowerCase()==='x'&&!e.altKey&&!e.metaKey&&!e.ctrlKey){e.preventDefault();e.stopPropagation();ctx.dismiss();return}
+        if(e.target===main&&['Enter',' '].includes(e.key)){e.preventDefault();magnify(!large);return}
+        if(e.key==='Escape'&&large){e.preventDefault();e.stopPropagation();magnify(false);return}
+        if(large&&e.target===main)return;
+        if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();turn(e.key==='ArrowRight'?1:-1)}
+      };
+      turn(0);
+    }
+    for(const [index,row] of posters.entries()){
+      const print=object('poster56',t('游戏海报 · ','Game print · ')+row[1],t('在魔兽世界里的阿鱼和朋友们　↗','Ayu and friends in World of Warcraft　↗'),node=>printGallery(node,index));
+      print.dataset.poster=row[0];
+      const mat=el(print,'span','mat56');
+      const photo=el(mat,'img','photo56');
+      photo.alt='';photo.draggable=false;photo.width=row[2];photo.height=row[3];photo.src=posterSrc(row);
+      el(mat,'span','printlabel563',row[1]);
+      mat.style.setProperty('--frame56',row[2]+'/'+row[3]);
+    }
     zones.push(lamp(ctx,t));
     const sea=div(ctx.art,'porthole');
     sea.setAttribute('aria-hidden','true');
@@ -557,7 +891,8 @@
     ctx.say(winter);
     let recent=0,pick=-1;
     function shift(dir) {
-      const visible=zones.filter(b=>!b.closest('[inert]'));
+      const visible=zones.filter(b=>!b.closest('[inert],[data-ayu-hidden]'));
+      if(!visible.length)return;
       const chosen=visible.findIndex(b=>b.classList.contains('is-on'));
       pick=(chosen>=0?chosen:pick)+dir;
       pick=(pick+visible.length)%visible.length;
@@ -721,60 +1056,81 @@
     },'offline');
   }
 
-  // A jelly stamp, a fan of paint chips and a portable plotter.
+  // The tools on the pegs are live miniatures. The red fish is the same one
+  // that carried us here. Nothing on the market monitor claims to be a quote.
   function instrument(n) {
-    const jelly=`<g stroke-linejoin="round" stroke-linecap="round">
-      <defs>
-        <linearGradient id="cab-jelly" x1="0" y1="0" x2=".55" y2="1">
-          <stop stop-color="#cff4dd"/><stop offset=".51" stop-color="#54c1ba"/><stop offset="1" stop-color="#31828c"/>
-        </linearGradient>
+    const props=['jelly','cover','stocks'];
+    const name=props[n];
+    const pin='peg-'+name;
+    const colour=(id,stops)=>`<linearGradient id="${pin}-${id}" x1="0" y1="0" x2=".28" y2="1">${stops.map((c,i)=>`<stop offset="${i/(stops.length-1)}" stop-color="${c}"/>`).join('')}</linearGradient>`;
+    const fill=id=>'url(#'+pin+'-'+id+')';
+    const brass=fill('brass'),grain=fill('paper');
+    const thread=`<path d="M39 66Q58 22 99 12Q128 17 163 59" stroke="#8d492d" stroke-width="4" fill="none"/>
+      <path d="M39 65Q58 21 99 11Q128 16 163 58" stroke="#ffe7a3" stroke-width="2" fill="none"/>
+      <circle cx="100" cy="13" r="7" fill="${brass}" stroke="#6b3928" stroke-width="2"/>
+      <circle cx="98" cy="11" r="2.6" fill="#fff3cb"/>`;
+    const jelly=`<defs>
+        ${colour('sea',['#b2f6d9','#3eccc7','#207996','#0e3859'])}
+        <path id="${pin}-drop" d="M22 140Q20 133 37 72Q40 48 59 45Q73 33 92 40Q114 32 136 44Q154 44 160 62Q175 106 179 138Q181 155 155 157Q139 172 107 165Q73 173 55 161Q31 164 22 140Z"/>
       </defs>
-      <path d="M22 91Q65 80 119 93L123 114Q124 134 70 134T17 114Z" fill="#a94736" stroke="#4d2a32" stroke-width="2.5"/>
-      <ellipse cx="70" cy="106" rx="53" ry="20" fill="#f2af67" stroke="#6f3932" stroke-width="2.2"/>
-      <path d="M31 122Q65 132 106 122M28 121L26 120" fill="none" stroke="#f38951" stroke-width="2"/>
-      <path d="M19 100Q25 69 33 46Q36 28 51 30Q69 20 85 29Q101 28 106 45Q116 74 121 98
-               Q123 111 107 111Q94 122 72 116Q50 122 34 111Q17 112 19 100Z"
-            fill="url(#cab-jelly)" stroke="#163d51" stroke-width="2.5"/>
-      <path d="M31 98L42 48M41 106L49 51M95 49L106 102M85 109L83 55" fill="none" stroke="#196777" stroke-width="6" opacity=".43"/>
-      <path d="M34 61L29 85M50 54L45 88M39 101L39 104M95 53L102 86M65 108Q76 111 83 108" fill="none" stroke="#fff7bd" stroke-width="3" opacity=".83"/>
-      <path d="M40 42Q37 35 51 34Q64 25 78 32Q95 32 97 39Q96 45 83 45Q71 51 58 45Q42 46 40 42Z"
-            fill="#b0e7c7" stroke="#66c2b7" stroke-width="1.8"/>
-      <path d="M45 40L52 38M57 37Q66 32 73 35" fill="none" stroke="#fffbd7" stroke-width="3.8"/>
-      <path d="M80 72Q94 63 106 64L97 77L108 90Q92 91 80 84Q56 102 38 79Q55 53 80 72Z"
-            fill="#ff7858" stroke="#a94736" stroke-width="2.2"/>
-      <path d="M48 74Q60 64 73 74M94 79L100 84" fill="none" stroke="#ffd992" stroke-width="3"/>
-      <circle cx="54" cy="78" r="3" fill="#242f4d"/>
-      <circle cx="108" cy="40" r="5.5" fill="#ffca69" stroke="#8a4738" stroke-width="2"/>
-      <path d="M114 16L117 24L124 26L117 29L114 36L112 29L104 26L112 24Z" fill="#ffe7a6"/>
-    </g>`;
-    const fan=['#2c5881','#3c978d','#de8856','#df5143'].map((colour,i)=>`<g transform="rotate(${(i-1.5)*28} 70 119)">
-      <path d="M53 26L86 27L86 118Q86 132 72 133Q56 134 54 119Z" fill="#ead4aa" stroke="#452b31" stroke-width="2"/>
-      <path d="M57 30H83V56H57ZM57 59H83V83H57ZM57 86H83V105H57Z" fill="${colour}"/>
-      <path d="M57 59H83V83H57Z" fill="#ffffd6" opacity=".25"/>
-      <path d="M57 86H83V105H57Z" fill="#fff1bd" opacity=".53"/>
-      <path d="M60 34L78 33M60 36H67" stroke="#f6e8cc" opacity=".56"/>
-      </g>`).join('')+'<circle cx="70" cy="119" r="6" fill="#a56a32" stroke="#492932" stroke-width="2"/><circle cx="68" cy="117" r="2" fill="#fff2b9"/>';
-    const plot=`<g stroke="#222642" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M46 43L49 25H93L95 43" fill="none" stroke="#b37543" stroke-width="6"/>
-      <path d="M17 38Q72 31 123 38L127 115Q122 128 108 127L25 126Q11 125 12 110Z" fill="#c65947"/>
-      <path d="M17 38Q72 31 123 38L122 111Q123 120 113 120L25 117Q15 117 15 106Z" fill="#46777c"/>
-      <path d="M24 50Q68 45 112 49L112 94L23 94Z" fill="#0b3444"/>
-      <path d="M36 52V91M56 52V91M76 52V91M96 51V91M25 62H110M25 77H110" stroke="#becea6" stroke-width="1" opacity=".3"/>
-      <path d="M27 81L36 76 42 85 58 70 69 73 76 57 83 65 90 59 96 71 107 59" fill="none" stroke="#ffdf8f" stroke-width="3.5"/>
-      <path d="M29 103L68 103M29 108L68 108M24 41L95 39" stroke="#f6cb89" opacity=".66"/>
-      <circle cx="86" cy="106" r="6" fill="#f5c781"/><circle cx="105" cy="106" r="6" fill="#d96a55"/>
-    </g>`;
-    return `<svg viewBox="0 0 140 150" aria-hidden="true">
-      <defs>
-        <filter id="cab-chalk-${n}" x="-8%" y="-8%" width="116%" height="116%">
-          <feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="3" seed="${n}" result="chalk"/>
-          <feColorMatrix in="chalk" type="saturate" values="0" result="dust"/>
-          <feDisplacementMap in="SourceGraphic" in2="chalk" scale="2.1" xChannelSelector="R" yChannelSelector="B" result="worn"/>
-          <feComposite in="dust" in2="worn" operator="in" result="fibre"/>
-          <feBlend in="fibre" in2="worn" mode="soft-light"/>
-        </filter>
+      <path d="M12 143Q102 127 188 143L187 153Q186 179 103 185Q11 183 12 153Z" fill="#a34a2d" stroke="#3c2131" stroke-width="3"/>
+      <ellipse cx="100" cy="145" rx="88" ry="30" fill="${brass}" stroke="#723636" stroke-width="3"/>
+      <path d="M25 158Q102 183 170 158M49 175L69 179" stroke="#ffe597" stroke-width="2" fill="none"/>
+      <g class="cab-mould">
+        <use href="#${pin}-drop" fill="${fill('sea')}" stroke="#f6e9ac" stroke-width="3"/>
+        <path d="M30 137Q46 50 52 62L45 145Q52 159 64 151L76 66M127 63L138 144Q145 162 155 145L146 65" stroke="#1c6281" stroke-width="11" opacity=".5" fill="none"/>
+        <path d="M47 61Q43 49 62 48Q74 36 92 44Q116 35 136 47Q155 47 151 59Q150 73 132 69Q115 81 99 73Q81 80 68 71Q48 70 47 61Z" fill="#86e6c8" stroke="#d4fff0" stroke-width="2.4"/>
+        <path d="M56 57Q59 51 69 52Q86 39 97 48M122 48L128 50" fill="none" stroke="#fffee4" stroke-width="4"/>
+        <image class="cab-swim" href="assets/fish.webp" x="43" y="82" width="114" height="48"/>
+        <g stroke="#f6ffea" fill="#e1f7d8" fill-opacity=".13" stroke-width="1.8">
+          <circle class="cab-fizz" cx="40" cy="103" r="4"/><circle cx="51" cy="90" r="2"/><circle class="cab-fizz" cx="143" cy="135" r="5"/>
+        </g>
+        <use href="#${pin}-drop" fill="${grain}" class="cab-tooth"/>
+        <path d="M44 70L38 89M34 110L31 134M65 79L64 87M60 135L60 144M83 160Q110 163 119 156M153 72L159 92" stroke="#fffdce" stroke-width="4.5" fill="none"/>
+      </g>`;
+    const cover=[
+      ['#e44d35','#fb8440','#fbc258'],['#13658a','#18a9ac','#78d1ba'],['#f1994a','#f75b40','#96425a']
+    ].map((tones,i)=>`<g class="cab-chip" style="--angle:${(i-1)*29}deg;--spread:${(i-1)*45}deg">
+      <defs>${colour('chip'+i,tones)}</defs>
+      <path d="M53 36L146 35L144 173Q107 177 54 173Z" fill="#c47847" stroke="#4e2931" stroke-width="3"/>
+      <path d="M53 32L146 31L144 170Q107 174 54 170Z" fill="#ffe4b1" stroke="#c6894a" stroke-width="2"/>
+      <path d="M59 38L140 37L138 146L59 145Z" fill="${fill('chip'+i)}"/>
+      <circle cx="100" cy="85" r="24" fill="#ffdf99"/>
+      <path d="M59 114Q96 107 112 89Q126 75 140 71L138 146L59 145Z" fill="#244877"/>
+      <path d="M59 127Q96 122 117 95Q128 84 139 83L138 146L59 145Z" fill="#125080"/>
+      <path d="M62 133Q113 119 117 99Q128 77 139 78M91 127Q117 118 120 102M66 60q7-2 12 3q4-8 11-6M83 50q4 0 7 2l6-4" fill="none" stroke="#ffdfa6" stroke-width="2.4"/>
+      <path d="M54 33H145V173H54Z" fill="${grain}" class="cab-tooth"/>
+      <path d="M66 154L81 155M118 154H133" stroke="#a3523b" stroke-width="1.8"/>
+      <circle cx="100" cy="156" r="7" fill="${brass}" stroke="#834027" stroke-width="2"/>
+      <circle cx="98" cy="154" r="2" fill="#fff5be"/>
+    </g>`).join('');
+    const stocks=`<defs>
+        ${colour('box',['#e99a4e','#db5238','#973844','#602b40'])}
+        ${colour('glass',['#266879','#073051','#071f3c'])}
       </defs>
-      <g filter="url(#cab-chalk-${n})"><path d="M69 7Q67 20 48 39M69 7Q74 23 95 38" stroke="#d4a466" stroke-width="2" fill="none"/><circle cx="69" cy="7" r="4" fill="#f8d586" stroke="#733532" stroke-width="2"/>${[jelly,fan,plot][n]}</g></svg>`;
+      <path d="M62 49Q58 22 78 25H126Q141 25 139 48" fill="none" stroke="#6e3534" stroke-width="14"/>
+      <path d="M62 45Q58 21 77 24H126Q141 24 139 47" fill="none" stroke="${brass}" stroke-width="8"/>
+      <path d="M32 149L34 171Q39 177 54 173L57 150M141 152L145 174Q156 176 165 171V148" fill="${brass}" stroke="#573345" stroke-width="3"/>
+      <path d="M24 50Q99 39 171 50Q188 52 190 67L190 147Q189 162 169 164L30 164Q10 163 10 149L10 67Q9 50 24 50Z" fill="#733b36" stroke="#321d3a" stroke-width="3"/>
+      <path d="M25 45Q99 34 173 45Q187 47 188 66L188 139Q187 156 168 158L30 158Q11 157 11 139L10 65Q9 46 25 45Z" fill="${fill('box')}" stroke="#ffcd79" stroke-width="2"/>
+      <path d="M28 45Q76 37 125 41M16 68Q14 57 26 53M48 154L86 155" stroke="#ffd787" fill="none" stroke-width="3"/>
+      <path d="M39 55Q91 52 127 57Q141 58 140 77L139 127Q140 144 125 145L40 144Q23 143 23 126L23 73Q23 58 39 55Z" fill="${fill('glass')}" stroke="#593435" stroke-width="4"/>
+      <path d="M35 81H130M34 100H130M34 118H130M54 66V136M81 65V136M108 66V136" stroke="#7db2a3" opacity=".44" stroke-width="1"/>
+      <path class="cab-trace" d="M34 116L48 103L58 109L74 85L84 97L91 91L97 100L119 76L130 85" stroke="#ffdf8a" stroke-width="4.5" fill="none"/>
+      <path d="M32 80Q32 63 49 64L68 63" fill="none" stroke="#bce8db" stroke-width="3" opacity=".65"/>
+      <path d="M35 136H127" stroke="#49988b" stroke-width="2"/>
+      <circle cx="122" cy="76" r="5" fill="#fff2b6" class="cab-dot"/>
+      <g fill="${brass}" stroke="#6d333b" stroke-width="3"><circle cx="163" cy="73" r="13"/><circle cx="163" cy="105" r="13"/></g>
+      <path d="M155 130H175M155 136H175M155 142H175M163 66V73M163 105L171 99" stroke="#6b3137" stroke-width="3"/>
+      <path d="M25 45Q99 34 173 45Q187 47 188 66L188 139Q187 156 168 158L30 158Q11 157 11 139L10 65Q9 46 25 45Z" fill="${grain}" class="cab-tooth"/>`;
+    return `<svg viewBox="0 0 200 192" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <defs>
+        ${colour('brass',['#ffe4a3','#ee9d4d','#a85628'])}
+        <pattern id="${pin}-paper" patternUnits="userSpaceOnUse" width="160" height="160"><image href="assets/paint/grain.webp" width="160" height="160"/></pattern>
+      </defs>
+      ${thread}${[jelly,cover,stocks][n]}
+      <g fill="#ffdda1"><path d="M16 22Q16 35 26 36Q16 37 16 49Q14 38 5 36Q14 34 16 22Z"/><path d="M182 16Q182 25 191 26Q183 26 182 35Q181 27 174 26Q181 25 182 16Z"/></g>
+    </svg>`;
   }
 
   // One frame at a time. Each tool has its own document, shortcuts and styles.
@@ -783,11 +1139,20 @@
     const {id,file,icon}=tool;
     const {t}=api;
     const paper=ctx.open(button,'workspace',title);
-    const url='assets/tools/'+file;
+    const url='assets/tools/'+file+(id==='stocks'&&api.en?'?lang=en':'');
     const bar=div(paper,'toolbar');
     if(id==='stocks')el(bar,'small','disclaimer',t('不构成投资建议。','Not investment advice.'));
     const launch=el(bar,'a','launch',t('独立打开 ↗','New tab ↗'));
     launch.href=url;
+    if(id==='stocks'&&tool.fullURL){
+      try{
+        const destination=new URL(tool.fullURL);
+        if(destination.protocol==='https:'&&!destination.username&&!destination.password){
+          launch.href=destination.href;launch.textContent=t('去站外用完整版 ↗','Full version ↗');
+          launch.referrerPolicy='no-referrer';
+        }
+      }catch{}
+    }
     launch.target='_blank';
     launch.rel='noopener noreferrer';
     launch.setAttribute('aria-label',title+' · '+t('在新窗口打开','Open in a new tab'));
@@ -797,7 +1162,10 @@
     const frame=document.createElement('iframe');
     frame.title=title;
     frame.referrerPolicy='no-referrer';
-    frame.setAttribute('sandbox','allow-scripts allow-downloads allow-modals'+(tool.popups?' allow-popups':''));
+    // News sources open independently with noopener and no referrer. The
+    // local guest session remains isolated from the site and other tools.
+    frame.setAttribute('sandbox','allow-scripts allow-downloads allow-modals'+(tool.popups?' allow-popups':'')+
+      (id==='stocks'&&tool.popups?' allow-popups-to-escape-sandbox':''));
     // A failed frame can still fire 'load'. Wait for the tool's own ready event.
     const session=new AbortController();
     const slow=setTimeout(()=>{
@@ -818,8 +1186,10 @@
         if(width>0&&height>0&&width<dock.clientWidth*.75&&height<dock.clientHeight*.75){
           const standalone=launch.cloneNode(true);
           standalone.className='cab-full-tool';
+          standalone.dataset.tool=id;
           standalone.innerHTML=Number.isInteger(icon)?instrument(icon):'';
           el(standalone,'span','',title+' ↗');
+          if(id==='stocks')el(standalone,'small','solo',t('本机导入自选 · 新闻与公告','Local watchlists · News and filings'));
           standalone.onclick=()=>api.remember('tool');
           dock.replaceChildren(standalone);
           launch.remove();
@@ -879,10 +1249,14 @@
     const {t}=api,ctx=interior(host,api,'workshop');
     const tools=div(ctx.art,'tools');
     const board=window.AyuSettings.tools;
-    const caution=t('我每天在用的股票工具。游客版不用登录。不构成投资建议。','The stock tool I use every day. Guest access requires no sign-in. This is not investment advice.');
+    const caution=t('导入自选清单，查看新闻与公告。无需登录。','Import a watchlist or browse public filings. No sign-in needed.');
     tools.dataset.noPan='';
+    tools.dataset.count=board.length;
+    ctx.frame.dataset.noPan='';
+    tools.setAttribute('role','group');
+    tools.setAttribute('aria-label',t('工具板','Tool board'));
     board.forEach(tool=>{
-      const {id,icon}=tool,title=t(...tool.title),short=t(...tool.label);
+      const {id,icon}=tool,title=t(...tool.title),short=id==='stocks'?title:t(...tool.label);
       const b=btn(tools,'tool');
       b.dataset.tool=id;
       b.setAttribute('aria-haspopup','dialog');
@@ -894,7 +1268,7 @@
       else image.classList.add('cab-tool-label');
       if(!tool.image&&!Number.isInteger(icon))el(image,'span','tool-name',short);
       el(b,'span','tag',title);
-      el(b,'span','brief',short);
+      api.sign(el(b,'span','brief',short));
       ctx.use(b,title,id==='stocks'?caution:title,()=>openTool(ctx,api,b,tool,title));
     });
     lamp(ctx,t);
@@ -905,48 +1279,28 @@
       const hover=i?t('过去已经作废，朝前看','The past is past. Look ahead.'):part;
       hotspot(ctx,ctx.art,i?'waste':'draft',label,hover,b=>{
         const paper=ctx.open(b,'scrap',part);
-        el(paper,'small','type',part);
-        const words=el(paper,'p','fragment');
-        words.setAttribute('aria-live','polite');
-        const from=el(paper,'small','credit');
-        function next(){
-          const [line,source]=stacks[i][picks[i]].split('\n');
-          words.textContent=line;
-          from.textContent=source;
-          picks[i]=(picks[i]+1)%stacks[i].length;
-        }
-        btn(paper,'page',t('再翻一句  →','Another line  →'),next);
-        next();
+        openFolio(ctx,paper,stacks[i],i,picks,t);
       });
     });
-    const group=t('墙上的便签','Notes'),current=t('还在做','In progress'),rules=t('定下来的规矩','Ground rules');
+    const group=t('阿鱼的计划和规矩','Ayu’s plans & rules'),current=t('计划和近况','Plans & updates'),rules=t('定下来的规矩','Ground rules');
     const notes=[
       ['',current+t(' · 深造',' · Further study'),studyPlan(t)],
       ['',current+t(' · 选股器',' · Stock picker'),t('每天在用的股票工具。游客版挂在工具板上。不构成投资建议。','A stock tool I use every day. The guest version is on the board. Not investment advice.')],
       ['',rules+t(' · 版本号',' · Version numbers'),t('苏七镇的版本号分四段，真用上了，一路写到 V1.0.1.3。','Suqi Town used a four-part version number. We got as far as V1.0.1.3.')],
       ['',rules+t(' · 怎么交活',' · Delivery'),t('「先出效果图，再出布局图。布局图是可以根据效果图改变的。」\n「拆完必须自己拼回去，和效果图对一遍才算交。」\n「这章完成」，我说了才算完成。','“Mockup first, layout second. The layout can change to match the mockup.”\n“After you take it apart, put it back together and check it against the mockup before handing it over.”\n“A chapter is done when I say it’s done.”')]
     ];
-    hotspot(ctx,ctx.art,'notes',group,current+' · '+rules,b=>volume(ctx,t,b,group,notes,0));
-    const wish=t('许个愿：你想要什么小工具？留个联系方式，做出来我第一个告诉你。',
-      'Make a wish. What little tool would you like? Leave your contact details and you’ll be the first to know when it’s ready.');
-    const sticky=hotspot(ctx,ctx.art,'wish',t('许个愿','Make a wish'),wish,b=>{
-      const page=ctx.open(b,'wish',wish);
-      el(page,'p','fragment',wish);
-      btn(page,'page',t('写信  ↗','Write a letter  ↗'),()=>{
-        ctx.dismiss();
-        window.ayuLetter(api,1,'','',t('我想要的小工具：','My tool wish: '));
-      });
+    [current,rules].forEach((name,i)=>{
+      const note=hotspot(ctx,ctx.art,'notes',name,group+' · '+name,b=>volume(ctx,t,b,group,notes,i*2));
+      note.classList.add(i?'rules563':'plans563');
+      note.querySelector('.cab-tag').textContent=i?t('规矩','Rules'):t('计划','Plans');
     });
-    const sketch=el(sticky,'span','wish-paper');
-    sketch.innerHTML=`<svg viewBox="0 0 100 85" aria-hidden="true">
-      <path d="M6 6L94 3L96 63 81 79 5 81Z" fill="#ffdc94" stroke="#8b502c" stroke-width="1.6"/>
-      <path d="M81 79L79 62L96 63Z" fill="#d6874f"/>
-      <path d="M14 18L84 15M12 31L86 29M12 44L87 43M11 57L84 55M11 70L74 68" stroke="#b76245" opacity=".3"/>
-      <path d="M52 19L57 34 75 35 61 45 65 62 51 53 36 62 40 45 27 35 44 34Z" fill="#f69f57" stroke="#9f4238" stroke-linejoin="round" stroke-width="2.5"/>
-      <path d="M21 22L27 27M72 23L76 18M24 54L17 57M74 54L80 58" stroke="#b3402a" stroke-width="2" stroke-linecap="round"/>
-      <circle cx="51" cy="7" r="6" fill="#b9322e"/><circle cx="49" cy="5" r="2.5" fill="#ffc490"/>
-    </svg>`;
-    ctx.say(t('顺手做的小工具，如有需要，随意取用呀。','A few tools. Help yourself.'));
+    const wish=t('许个愿，下一件小工具会是什么？','What shall I make next?');
+    const sticky=hotspot(ctx,ctx.art,'wish',t('许愿星罐','Wishing jar'),wish,b=>{
+      const page=ctx.open(b,'wish',wish);
+      window.AyuWishes55.open(page,api,ctx);
+    });
+    el(sticky,'span','wish-paper').innerHTML=window.AyuWishes55.jar('room');
+    ctx.say(t('“顺手做的小工具，如有需要，随意取用呀。”','“A few tools I made. Help yourself.”'));
     return ctx.done;
   };
 })();

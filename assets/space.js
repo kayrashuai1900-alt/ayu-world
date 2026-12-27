@@ -93,6 +93,8 @@
       position(false);
     }, {signal});
     const end = event => {
+      // Touch capture can move from a child sprite to this viewport mid-pan.
+      if(event.type==='lostpointercapture' && event.target!==viewport)return;
       if (!drag || event.pointerId !== drag.id) return;
       if (drag.moving) {
         cancelClick = true;

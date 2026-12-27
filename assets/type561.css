@@ -1,0 +1,70 @@
+/* Original brush lettering stays on painted signs. The same voices and controls across doors and interiors. */
+html:lang(zh){
+ --voice54:"Kaiti SC","STKaiti",KaiTi,"LXGW WenKai",serif;
+ --voice-weight54:400;
+ --s:var(--note54);
+ --script:var(--note54);
+ font-synthesis:none;
+}
+@media(max-width:760px),(max-height:530px){
+ html:lang(zh){--voice54:"LXGW WenKai","Kaiti SC","STKaiti",KaiTi,serif}
+}
+:root{--ui561:clamp(15px,1.23vw,18px);--quote561:clamp(16px,min(1.42vw,2.48vh),21px)}
+/* The same small type for the way in, the room exits and the way back. */
+#stage #top #drive:lang(zh){
+ left:50%;font:400 clamp(16px,min(1.35vw,2.45vh),22px)/1.42 var(--note54);letter-spacing:.18em
+}
+#stage #top .opening .verse #motto:lang(zh),
+#stage :is(#cinema,#town,#tools,#house).exhibit .copy p[id] span:lang(zh),
+#stage #discovery:lang(zh){
+ font-family:var(--voice54);font-weight:400;font-synthesis:none
+}
+#stage #room .room-top :is(#leave,.inside-controls #onward):lang(zh),
+#goodbye .last-words nav button:lang(zh),#goodbye #again:lang(zh){
+ font-family:var(--note54);font-weight:400;letter-spacing:.045em;font-synthesis:none
+}
+#stage #room .room-top #leave:lang(zh){font-size:var(--ui561)}
+#stage #room .room-top .inside-controls #onward:lang(zh):not([hidden]){
+ font-size:clamp(16px,1.28vw,20px);letter-spacing:.055em;font-family:var(--note54)
+}
+#stage #room .inside-controls :is(button:not(#onward)){min-width:42px}
+#stage #room .v5-hearth .hr-actions .hr-write svg{rotate:0deg}
+#stage #room .v5-hearth .hr-actions .hr-write{min-width:44px}
+#stage #room .v5-hearth .hr-actions .life-resume::before{rotate:0deg}
+#stage #room .v5-hearth .hr-actions .life-resume svg{rotate:0deg}
+.cab-scene.v5-cabinet .cab-dialog:not([data-kind=workspace]) .cab-close,
+.atlas55 .cab-close,#stage .v5-hearth .life-pet .life-fold{
+ display:grid;place-items:center;min-width:44px;min-height:44px;width:44px;height:44px;
+ padding:0;font:400 25px/1 Georgia,serif;letter-spacing:0;outline-offset:-6px
+}
+dialog.hr-paper .hr-close{min-height:44px;min-width:44px;outline-offset:-6px}
+dialog.hr-paper .hr-close svg{width:15px;height:15px}
+dialog.hr-paper:lang(zh) :is(.hr-page>h2,.cv-tabs54 button,.cv-identity54 strong){font-family:var(--pen54);font-weight:400}
+dialog.hr-paper:lang(zh) :is(.cv-main54 p,.cv-actions54 button,.post56,.life-play,.sleeve55 summary,.hr-sub){
+ font-family:var(--note54);font-weight:400
+}
+@media(min-width:761px) and (min-aspect-ratio:1/1){
+ #stage #room .v5-hearth .hr-actions{right:calc(3vw + 84px + clamp(12px,1.45vw,28px) * 2)}
+}
+@media(max-width:760px){
+ #stage #room .room-top #leave:lang(zh){font-size:clamp(13px,3.75vw,16px)}
+ #stage #room .room-top .inside-controls #onward:lang(zh):not([hidden]){
+  font-size:clamp(14px,3.86vw,16px);letter-spacing:.03em
+ }
+ #stage #room .inside-controls button:not(#onward){min-width:39px}
+ #stage #room .inside-controls{gap:.6vw}
+ #stage :is(#cinema,#town,#tools,#house).exhibit .copy p[id] span:lang(zh){line-height:1.62;letter-spacing:.025em}
+ #stage #top #drive:lang(zh){font-size:clamp(15px,4.15vw,18px)}
+}
+@media(max-aspect-ratio:4/5){
+ #stage #top .opening .verse #motto:lang(zh){scale:.785;translate:-7.514vw -2.55vh}
+}
+@media(max-height:530px) and (orientation:landscape){
+ #stage #top #drive:lang(zh){font-size:14px}
+}
+@media(max-width:360px) and (orientation:portrait) {
+ #stage #top .opening .verse #motto:lang(zh){font-size:4.67vw}
+}
+@media(max-height:530px) and (orientation:landscape) {
+ #stage #top .opening #shore-profile{translate:-1.79vw 1.3vh}
+}

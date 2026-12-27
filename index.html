@@ -23,6 +23,54 @@
 <link rel="stylesheet" href="assets/gates51.css">
 <link rel="stylesheet" href="assets/arcade51.css">
 <link rel="stylesheet" href="assets/study51.css">
+<link rel="stylesheet" href="assets/workshop52.css">
+<link rel="stylesheet" href="assets/home52.css">
+<link rel="stylesheet" href="assets/voyage52.css">
+<link rel="stylesheet" href="assets/end52.css">
+<link rel="stylesheet" href="assets/stage53.css">
+<link rel="stylesheet" href="assets/life53.css">
+<link rel="stylesheet" href="assets/radar53.css">
+<link rel="stylesheet" href="assets/talk53.css">
+<link rel="stylesheet" href="assets/journey53.css">
+<link rel="stylesheet" href="assets/shore531.css">
+<link rel="stylesheet" href="assets/cinema531.css">
+<link rel="stylesheet" href="assets/river531.css">
+<link rel="stylesheet" href="assets/invitation531.css">
+<link rel="stylesheet" href="assets/ink531.css">
+<link rel="stylesheet" href="assets/cinema54.css">
+<link rel="stylesheet" href="assets/river54.css">
+<link rel="stylesheet" href="assets/hearth54.css">
+<link rel="stylesheet" href="assets/wenkai54/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="assets/wenkai54/lxgwwenkai-light.css">
+<link rel="stylesheet" href="assets/arrival54.css">
+<link rel="stylesheet" href="assets/desk54.css">
+<link rel="stylesheet" href="assets/cv54.css">
+<link rel="stylesheet" href="assets/cinema55.css">
+<link rel="stylesheet" href="assets/river55.css">
+<link rel="stylesheet" href="assets/home55.css">
+<link rel="stylesheet" href="assets/journey55.css">
+<link rel="stylesheet" href="assets/paper55.css">
+<link rel="stylesheet" href="assets/studio55.css">
+<link rel="stylesheet" href="assets/journey56.css">
+<link rel="stylesheet" href="assets/post56.css">
+<link rel="stylesheet" href="assets/studio56.css">
+<link rel="stylesheet" href="assets/study56.css">
+<link rel="stylesheet" href="assets/cinema56.css">
+<link rel="stylesheet" href="assets/arcade56.css">
+<link rel="stylesheet" href="assets/home56.css">
+<link rel="stylesheet" href="assets/type561.css">
+<link rel="stylesheet" href="assets/reel561.css">
+<link rel="stylesheet" href="assets/arcade561.css">
+<link rel="stylesheet" href="assets/desk561.css">
+<link rel="stylesheet" href="assets/home561.css">
+<link rel="stylesheet" href="assets/reel563.css">
+<link rel="stylesheet" href="assets/desk563.css">
+<link rel="stylesheet" href="assets/home563.css">
+<link rel="stylesheet" href="assets/journey563.css">
+
+<link rel="preload" href="assets/arcade-guest-v51.webp" as="image">
+<link rel="preload" href="assets/ride-v52.webp" as="image">
+<link rel="preload" href="assets/step-v52.webp" as="image">
 </head>
 <body>
 <div id="distance" aria-hidden="true"></div>
@@ -88,25 +136,32 @@
   <div id="fronds" aria-hidden="true"></div>
   <div id="outside">
     <header class="mast">
-      <button id="hatch" aria-expanded="false" aria-controls="dive-links dive-sound">
-        <svg width="29" height="21" viewBox="0 0 29 21" aria-hidden="true"><path d="M3 7Q6 4 10 6T18 6T26 6M3 14Q6 11 10 13T18 13T26 13"/></svg>
+      <button id="hatch" aria-expanded="false" aria-controls="dive-links dive-sound sound">
+        <svg width="25" height="22" viewBox="0 0 25 22" aria-hidden="true"><path d="M2 4Q8 3 23 4"/><path d="M2 11Q9 10 21 11"/><path d="M2 18Q8 17 23 18"/></svg>
       </button>
       <div class="instruments" id="dive-sound">
-      <button id="sound" aria-label="静音" aria-pressed="true"><span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="soundtext" class="sr">静音</span></button>
-      <button id="clock" aria-label="切换海面光线"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="12" cy="12" r="9.7"/><path id="hands" d="M12 5v7l4 2"/></svg><span></span></button>
-    </div>
+        <button id="clock" aria-label="切换海面光线"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="12" cy="12" r="9.7"/><path id="hands" d="M12 5v7l4 2"/></svg><span></span></button>
+      </div>
+      <button id="sound" aria-label="静音" aria-pressed="true">
+        <svg class="sea-sound" viewBox="0 0 36 30" width="32" height="27" aria-hidden="true">
+          <path d="M2 21C8 20 9 9 17 6Q26 2 31 13C27 11 22 11 21 15S25 22 33 19"/>
+          <path d="M3 25Q8 27 13 23C18 19 23 30 33 24M10 20Q16 11 18 12"/>
+          <path class="spray" d="m30 6 1-1m-5-2 .3-1M9 8l-.8-.7"/>
+        </svg>
+        <span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <span id="soundtext" class="sr">静音</span>
+      </button>
       <nav id="dive-links" class="links" aria-label="主导航">
-        <button data-locale>EN</button><button id="shortcut">跳过序章</button>
+        <button data-locale>EN</button><button id="nav-profile" class="portrait53" aria-haspopup="dialog"><span><img src="assets/stand-v52.webp" alt="" draggable="false"></span></button>
         <button data-direct="letter"><svg width="25" height="24" viewBox="0 0 26 24" aria-hidden="true"><path d="M2 5Q11 5.6 23.5 4L24 19Q13 18.4 2.4 20ZM3 6l10 8L23 5.2M3 19l7-7M23 18.3l-7-6.8"/></svg><span class="sr">写信</span></button>
       </nav>
     </header>
     <div id="time-note" role="status"></div>
     <div class="journey">
       <section class="chapter present home" id="top" aria-label="海边">
-        <div class="opening"><h1><img fetchpriority="high" src="assets/signature.webp" alt="阿鱼的世界" width="980" height="299"><span>THINKING<br>GYRO</span></h1><div class="verse"><p id="motto"></p></div></div>
-        <button id="plank" aria-haspopup="dialog"><img class="plank-wood" src="assets/shore.webp" alt=""><img class="plank-ayu" src="assets/welcome.webp" alt=""><span></span></button>
+        <div class="opening"><h1><img fetchpriority="high" src="assets/signature.webp" alt="阿鱼的世界" width="980" height="299"><span>THINKING<br>GYRO</span></h1><button id="shore-profile" class="portrait53" aria-haspopup="dialog"><span><img src="assets/stand-v52.webp" alt="" draggable="false"></span></button><div class="verse"><p id="motto"></p></div></div>
         <p id="descent"></p>
-        <button class="dive" id="drive"><span></span><svg width="22" height="33" viewBox="0 0 22 33" aria-hidden="true"><path d="M11.4 2Q10 17 11.1 30M3 21L11 30 19 20"/></svg></button>
+        <button class="dive" id="drive"><span></span></button>
       </section>
     </div>
     <button id="tiny-light" aria-label="唤来小灯鱼" hidden></button>
@@ -118,59 +173,44 @@
   <canvas id="glow" aria-hidden="true"></canvas>
   </div>
   <section id="room" aria-labelledby="room-title" hidden>
-    <div class="room-top"><button id="leave">←　回到海里</button><div class="inside-controls"><button id="music" aria-pressed="true">静音</button><button data-locale>EN</button><span id="room-title"></span></div></div>
+    <div class="room-top">
+      <button id="leave">←</button><span id="room-title"></span>
+      <div class="inside-controls">
+        <button id="music" aria-pressed="true">静音</button><button data-locale>EN</button>
+        <button id="onward" hidden><span></span>
+          <svg width="24" height="18" viewBox="0 0 32 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 11Q13 9 29 10M20 3Q24 8 29 10Q23 12 19 18"/></svg>
+        </button>
+      </div>
+    </div>
     <div id="experience" tabindex="-1"></div>
   </section>
   <p id="discovery" aria-live="polite"></p>
-  <div id="guest" aria-hidden="true">
-    <svg viewBox="0 0 60 86" overflow="visible">
-      <defs><radialGradient id="lamp-bloom"><stop stop-color="#fffa92" stop-opacity=".95"/><stop offset=".29" stop-color="#ffbd42" stop-opacity=".36"/><stop offset="1" stop-color="#ff9b24" stop-opacity="0"/></radialGradient></defs>
-      <g stroke="#102748" stroke-width="2.5" stroke-linejoin="round">
-        <g stroke-width="8"><path class="leg" d="M24 60L22 81 18 81"/><path class="leg" d="M34 60L36 81 40 81"/></g>
-        <path fill="#fff2d9" d="M19 36Q11 45 10 64Q24 72 48 64Q47 48 39 36Z"/>
-        <path fill="#ff7458" stroke-width="1.5" d="M17 39Q4 43 -6 38L-14 48Q-3 45 9 48L21 43Z"/>
-        <g class="head">
-          <path fill="#fff4db" d="M10 30C6 17 15 3 30 3Q48 3 49 25Q53 42 30 42Q14 42 10 30Z"/>
-          <path fill="#ffdaaa" d="M18 28Q19 13 34 12C45 11 49 20 49 26Q50 40 33 39Q17 38 18 28Z" stroke-width="2"/>
-          <path fill="#452e32" d="M18 30Q13 19 28 12Q42 5 51 21Q44 20 40 15Q39 20 32 22L33 17Q29 23 23 24L24 30Z" stroke-width="1.6"/>
-          <g stroke="none">
-            <circle cx="31" cy="27" r="2" fill="#152746"/><circle cx="43" cy="26" r="2" fill="#152746"/>
-            <ellipse cx="27" cy="31" rx="3" ry="2.3" fill="#f19a77"/><circle cx="46" cy="30" r="2" fill="#f19a77"/>
-          </g>
-          <path fill="none" d="M35 31q2 3 5 0" stroke-linecap="round" stroke-width="1.5"/>
-        </g>
-        <path fill="#ff7051" stroke-width="1.5" d="M14 35Q30 43 45 36L46 43Q28 51 13 42Z"/>
-        <path class="hand" stroke-linecap="round" stroke="#162a48" stroke-width="4" d="M20 49L17 58M42 49L54 46"/>
-        <path class="knuckle" stroke-linecap="round" stroke="#fff3d1" stroke-width="7" fill="none" d="M37 50Q61 53 67 29"/>
-        <path class="hood" fill="#fcddb6" d="M11 31C4 12 18 3 30 3Q48 3 49 24L46 34Q28 43 11 31Z"/>
-        <g class="lantern">
-          <circle cx="64" cy="59" r="56" fill="url(#lamp-bloom)" stroke="none"/>
-          <path fill="none" d="M54 46L65 42M58 54Q65 33 71 54" stroke="#202446"/>
-          <path d="M55 55Q63 47 73 55L71 68Q63 74 57 68Z" fill="#ffaf3f" stroke="#ad5125" stroke-width="1.6"/>
-          <ellipse cx="64" cy="61" rx="6" ry="8" fill="#fffbc6" stroke="none"/>
-          <path d="M58 52L71 52M58 70H70" stroke-width="3.6" stroke="#633d32"/>
-        </g>
-      </g>
-    </svg>
-  </div>
+  <div id="guest" aria-hidden="true"></div>
 </main>
 <section id="goodbye" hidden>
+    <button id="ashore" type="button">上岸</button>
     <div class="last-words"><h2 id="thank"></h2>
       <nav><button id="parting"></button><button id="idea"></button><button id="research"></button></nav></div>
     <button id="again"></button><small data-ver></small>
 </section>
 <noscript>阿鱼的世界需要启用 JavaScript。</noscript>
 <script src="assets/config.js"></script>
+
 <script src="assets/world.js"></script>
 <script src="assets/sound.js"></script>
 <script src="assets/qr.js"></script>
 <script src="assets/space.js"></script>
+<script src="assets/talk53.js"></script>
 <script src="assets/play.js"></script>
+<script src="assets/wishes55.js"></script>
 <script src="assets/cabinet.js"></script>
 <script src="assets/hearth.js"></script>
 <script src="assets/coast.js"></script>
 <script src="assets/reefs.js"></script>
 <script src="assets/wildlife.js"></script>
 <script src="assets/lanterns.js"></script>
+<script id="ayu-edits" type="application/json">{"format":"ayu52","copy":{},"desktop":{},"mobile":{},"feltUrl":"","filmUrl":"","stockUrl":"","squish":"https://au-kayraayu001.github.io/suqoi-squishy/"}</script>
+<script src="assets/edits.js"></script>
 <script src="assets/ocean.js"></script>
+
 </body></html>

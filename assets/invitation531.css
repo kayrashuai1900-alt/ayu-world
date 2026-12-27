@@ -1,0 +1,24 @@
+/* The station name remains above the bottle. Its invitation shares the
+   same fade and camera drift, with its own line in the water below. */
+@media(max-aspect-ratio:4/5),(max-width:670px) and (orientation:portrait){
+ #stage :is(#cinema,#town,#tools,#house).exhibit .copy{margin-top:0}
+ #stage :is(#cinema,#town,#tools,#house).exhibit .copy p{
+  position:absolute;left:50%;top:calc(100% + var(--invite-gap));
+  transform:translateX(-50%);width:min(86vw,530px);max-width:none;margin:0;
+  pointer-events:none;text-align:center;
+ }
+ #stage :is(#cinema,#town,#tools,#house).exhibit .copy p[id] span{
+  position:static;display:block;opacity:1;translate:none;margin:0 auto;
+  font:500 clamp(12.5px,min(3.72vw,1.8vh),20px)/1.5 var(--script);
+  max-width:23em;letter-spacing:.014em;color:#ffebc9;text-wrap:balance;
+  text-shadow:0 1px 4px #021330,0 1px 10px #00153588;
+ }
+ #stage :is(#cinema,#town,#tools,#house).exhibit .copy p[id] span:lang(en){
+  font:italic 400 clamp(13px,min(3.76vw,1.8vh),20px)/1.37 Georgia,serif;
+  max-width:26em;letter-spacing:0;
+ }
+ @media(max-height:675px){
+  #stage :is(#cinema,#town,#tools,#house).exhibit .copy p[id] span{line-height:1.34}
+  #stage :is(#cinema,#town,#tools,#house).exhibit .copy p[id] span:lang(en){line-height:1.28}
+ }
+}

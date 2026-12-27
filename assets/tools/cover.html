@@ -1418,5 +1418,11 @@ if(parent!==window){
   });
 }
 </script>
+<script>
+if(parent!==window)window.addEventListener('keydown',e=>{
+ if(e.key.toLowerCase()!=='x'||e.defaultPrevented||e.repeat||e.isComposing||e.metaKey||e.altKey||e.ctrlKey||e.target.closest?.('input,textarea,select,[contenteditable],iframe')||document.querySelector('dialog[open]'))return;
+ parent.postMessage({ayuTool:'escape'},'*');
+});
+</script>
 </body>
 </html>
