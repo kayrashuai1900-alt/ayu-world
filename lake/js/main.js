@@ -9,7 +9,7 @@ import { makeSound } from './app/sound.js';
 const { t, STOPS, SAY } = C;
 
 const q = Object.fromEntries(new URLSearchParams(location.search));
-C.setLang(q.lang || store.get('lang') || ((navigator.language || 'zh').toLowerCase().startsWith('zh') ? 'zh' : 'en'));
+C.setLang(q.lang || store.get('lang') || 'en');  // 默认英文，不看浏览器语言；访客自己切过就记住
 const veil = $('#veil'); $('#veilt').textContent = t(C.UI.loading); document.documentElement.lang = t(['zh-CN', 'en']); document.title = t(C.UI.title);
 
 // 画不出湖的浏览器：把这个世界里的东西直接摆出来

@@ -1,6 +1,6 @@
 // 这个世界里所有的字。每一句都是 [中文, English]。
 // 阿鱼写过、说过、定过的话原样放；为了把路连起来新补的句子，句尾标了 ✎，另有清单给阿鱼过目。
-let lang = 'zh';
+let lang = 'en';
 export const setLang = l => { lang = l === 'en' ? 'en' : 'zh'; };
 export const getLang = () => lang;
 // 手写字体里的弯引号是全角的，英文里换成直的
