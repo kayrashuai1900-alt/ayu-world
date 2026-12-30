@@ -1,0 +1,585 @@
+<!doctype html>
+<!--
+MIT License
+
+Copyright (c) 2026 Ayu Stock Tools contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<title>股票雷达</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  color-scheme:dark;--sea:#081a2a;--deep:#071523;--panel:#10283b;--edge:#29485c;--ink:#fff2d5;
+  --muted:#b2c5ce;--mint:#83d7ca;--gold:#ffd08a;--sun:#ffd08a;--error:#ffb0a0;--lit:#0a2534;
+  --font:ui-sans-serif,system-ui,"PingFang SC","Microsoft YaHei",sans-serif;--title:Georgia,"Songti SC","STSong",serif
+}
+html[data-day]{color-scheme:light;--sea:#faf6ec;--deep:#ebeadd;--panel:#fffdf6;--edge:#b7c9c3;--ink:#112e41;--muted:#456071;--mint:#096765;--gold:#90501a;--error:#992a24}
+body{margin:0;background:radial-gradient(ellipse 80% 60% at 56% 10%,var(--panel),transparent),var(--sea);min-height:100vh;color:var(--ink);font:15px/1.58 var(--font)}
+button,a,input,textarea,select{font:inherit;color:inherit;min-width:0}
+a{color:inherit;text-decoration:none}
+button,a{touch-action:manipulation}
+button{background:none;border:none;padding:0;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,a:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+button:is(:hover,:focus-visible):not(:disabled),a:hover{color:var(--gold)}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:var(--title);font-weight:600;line-height:1.24;letter-spacing:.04em}
+h1{font-size:26px}h2{font-size:25px}h3{font-size:20px}
+small,.muted,footer,p{color:var(--muted);font-size:14px}
+svg{display:block}
+.wrap{width:min(1130px,91%);margin:auto}
+header{display:flex;align-items:center;gap:18px;padding:23px 0;border-bottom:1px solid var(--edge)}
+header h1{display:flex;align-items:center;gap:12px;white-space:nowrap}
+#scope{display:flex;align-items:center;gap:8px;color:var(--mint);font-size:13px;padding:4px 12px;border-left:1px solid var(--edge)}
+#theme{margin-left:auto;min-width:36px;min-height:38px;display:grid;place-content:center}
+#theme svg{width:21px;height:21px}
+header svg{color:var(--gold)}
+main{display:grid;grid-template-columns:minmax(0,2.38fr) minmax(274px,1fr);gap:clamp(28px,5vw,76px);margin:36px 0 40px}
+#tabs{display:flex;align-items:center;gap:clamp(14px,2.7vw,44px);border-bottom:1px solid var(--edge)}
+#tabs button{position:relative;font-size:16px;min-height:44px;padding:0 0 14px;color:var(--muted);white-space:nowrap}
+#tabs [aria-pressed=true]{color:var(--gold);font-weight:600}
+#tabs [aria-pressed=true]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--gold);border-radius:8px}
+#stage{min-width:0}
+.intro{position:relative;isolation:isolate;background:linear-gradient(165deg,#133c55,#092438 77%);color:#fff4d8;border-radius:15px;overflow:hidden;margin:26px 0 15px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:clamp(18px,3.3vw,45px) clamp(16px,2.55vw,36px) clamp(38px,4.8vw,78px);min-height:318px}
+.intro h2{font-size:clamp(23px,2.15vw,33px);letter-spacing:.02em;text-wrap:balance}
+.intro p{color:#c9dce3;line-height:1.85;margin-top:14px;max-width:24em;text-wrap:pretty}
+#radar{width:35%;max-width:236px;flex:none}
+#sweep{transform-origin:110px 110px;animation:scan 13s infinite linear}
+@keyframes scan{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#sweep{animation:none}}
+#waves{width:100%;height:29%;position:absolute;inset:auto 0 0;z-index:-1}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:24px}
+.action{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:14px;min-height:42px;background:none;border:1px solid var(--edge);border-radius:8px;padding:8px 16px}
+.intro .action{border-color:#789aa7;color:#ffecc9}
+.action.primary{background:var(--sun);border-color:var(--sun);color:#2d271f;font-weight:600}
+.action.primary:not(:disabled):is(:hover,:focus-visible){background:#ffdfa9;color:#142c3d}
+.intro .action:not(.primary):hover{color:#ffdfa9}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.meta p{margin-right:auto}
+.slim{font-size:13px;min-height:40px;color:var(--gold);white-space:nowrap}
+#persistence{font-size:13px;line-height:1.8;margin-top:13px}
+aside{align-self:start}
+aside h2{font-size:22px;margin:4px 0 10px}
+aside>p{font-size:13px;margin-bottom:15px}
+.source{display:flex;align-items:center;gap:13px;border-bottom:1px solid var(--edge);padding:13px 0;line-height:1.55}
+.source .mark{display:grid;place-items:center;flex:none;width:36px;height:36px;border:1px solid var(--edge);border-radius:50%;color:var(--mint);font:500 14px var(--title)}
+.source b{display:block;font-size:15px;font-weight:550;line-height:1.5}
+.source small{display:block;font-size:13px}
+.source i{font-style:normal;color:var(--gold);margin-left:auto}
+.source:hover .mark{border-color:var(--mint)}
+footer{display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:12px;padding:18px 0 25px;border-top:1px solid var(--edge)}
+input,textarea,select{padding:10px 12px;border-radius:7px;background:var(--deep);border:1px solid var(--edge);width:100%;min-height:43px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--mint)}
+textarea{resize:vertical;display:block}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:.74}
+.listbar{display:flex;align-items:center;gap:10px;padding:22px 0 13px;flex-wrap:wrap}
+.listbar input{flex:1;min-width:92px}
+.listbar select{width:145px}
+.listbar .action{padding:8px 12px}
+.entry{width:100%;text-align:left;display:grid;grid-template-columns:minmax(88px,1fr) minmax(90px,1fr) auto;align-items:center;gap:12px;padding:16px 0;border-bottom:1px solid var(--edge)}
+.entry:last-child{margin-bottom:8px}
+.entry span,.entry small{display:block;overflow-wrap:anywhere}
+.entry b{font-weight:550;font-variant-numeric:tabular-nums}
+.entry small{font-size:13px}
+.entry .pair{text-align:right}
+.entry .key{color:var(--mint);font-size:13px}
+.entry .edit{color:var(--gold);padding:6px}
+.empty{padding:28px 0}
+.summary{color:var(--mint);font-size:14px;line-height:2;margin:6px 0}
+dialog{background:var(--panel);color:var(--ink);width:min(530px,calc(100% - 24px));padding:25px;border:1px solid var(--edge);border-radius:14px;max-height:90dvh;overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:#020d1bc9}
+dialog h2{margin-right:35px;margin-bottom:14px}
+dialog h3{margin:18px 0 10px}
+dialog p{margin-bottom:12px}
+dialog .actions{margin-top:16px}
+.close{position:absolute;right:12px;top:12px;font-size:24px;min-width:40px;min-height:40px}
+label{font-size:14px;color:var(--muted);display:block;min-width:0}
+label>*{margin-top:5px;color:var(--ink)}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 15px}
+.expanded{grid-column:1/-1}
+.warn{color:var(--error);font-size:14px}
+dialog [role=status]{margin:10px 0 0;white-space:pre-line;font-size:14px}
+dialog [role=status]:empty{display:none}
+dialog .delete{margin-left:auto;color:var(--error)}
+#tip{color:var(--mint);font-size:14px}
+#tip:not(:empty){padding:8px 0}
+#file{padding:12px;font-size:14px}
+#file::file-selector-button{background:var(--panel);color:var(--ink);padding:8px 13px;border-radius:6px;border:1px solid var(--edge);margin-right:10px;cursor:pointer}
+#drop{border:1px dashed var(--mint);padding:15px;border-radius:12px;margin:14px 0}
+#drop.over{outline:2px solid var(--mint)}
+#template{color:var(--mint);font-size:13px;padding-top:10px}
+#alias{margin-bottom:12px}
+#edit [role=status]{overflow-wrap:anywhere}
+@media(max-width:940px){
+ main{grid-template-columns:1fr;gap:36px;margin-top:23px}
+ .intro{min-height:265px}
+ .sources{display:grid;grid-template-columns:1fr 1fr;column-gap:32px}
+}
+@media(max-width:600px){
+ .wrap{width:calc(100% - 34px)}
+ header{gap:10px;padding:13px 0}
+ header h1{font-size:22px;gap:8px}
+ #scope{font-size:12px;padding:2px 0 2px 10px}
+ main{margin:17px 0 27px;gap:27px}
+ h2{font-size:22px}
+ #tabs button{font-size:15px;min-height:38px;padding-bottom:11px}
+ .intro{margin-top:17px;padding:26px 20px 52px;min-height:246px;display:block}
+ .intro h2{max-width:68%;font-size:22px;min-height:55px;display:flex;align-items:center}
+ .intro p{margin-top:12px;font-size:14px;line-height:1.7}
+ .intro .actions{gap:9px;margin-top:18px}
+ #radar{position:absolute;top:8px;right:8px;width:82px}
+ .action{padding:8px 12px;font-size:14px}
+ .sources{grid-template-columns:1fr}
+ .source{padding:11px 0}
+ .listbar{gap:8px}
+ .listbar select{width:40%}
+ .listbar .action{flex:1}
+ .entry{gap:6px}
+ .entry .edit,.entry small{font-size:12px}
+ dialog{padding:20px 16px}
+ input,textarea,select{font-size:16px}
+ .formgrid{gap:9px}
+ .formgrid label{font-size:13px}
+ #scope{overflow-wrap:anywhere}
+ footer{display:block}
+}
+@media(max-width:370px){
+ .wrap{width:calc(100% - 24px)}
+ header h1{font-size:19px}
+ .intro{padding:19px 14px 42px}
+ .intro h2{font-size:20px}
+ .intro .action{padding:7px 9px;font-size:13px}
+ #tabs button{font-size:13px}
+ #radar{width:72px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1><svg aria-hidden="true" width="34" height="34" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="18" cy="18" r="16"/><circle cx="18" cy="18" r="10" opacity=".5"/><path d="M2 18h32M18 2v32" opacity=".5"/><path d="M18 18l10-12"/><circle fill="currentColor" cx="13" cy="23" r="1.8"/></svg><span id="title"></span></h1>
+<div id="scope"></div>
+<button id="theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor"/></svg></button>
+</header>
+<main>
+<section id="stage">
+<nav id="tabs"></nav>
+<div id="body"></div>
+<p id="tip" role="status"></p>
+<p id="persistence"></p>
+</section>
+<aside><h2 id="news"></h2><p id="sourceHint"></p><div class="sources" id="sources"></div></aside>
+</main>
+<footer><span id="notice"></span><span id="edition"></span></footer>
+</div>
+<template id="empty">
+<section class="intro">
+ <div><h2></h2><p></p><div class="actions"></div></div>
+ <svg id="radar" aria-hidden="true" viewBox="0 0 220 220" fill="none">
+   <defs><linearGradient id="ray" x1=".45" y1="0" x2="1" y2=".8"><stop stop-color="#95ead8" stop-opacity="0"/><stop offset="1" stop-color="#95ead8" stop-opacity=".55"/></linearGradient></defs>
+   <g stroke="#85c5c7" opacity=".5"><circle cx="110" cy="110" r="92"/><circle cx="110" cy="110" r="64"/><circle cx="110" cy="110" r="32"/><path d="M110 6v208M6 110h208M43 43l134 134M43 177L177 43" opacity=".51"/></g>
+   <circle cx="110" cy="110" r="100" stroke="#ffda98" opacity=".64" stroke-dasharray="1 7.72" stroke-width="4"/>
+   <g id="sweep"><path d="M110 110V18A92 92 0 0 1 194 73Z" fill="url(#ray)"/><path d="M110 110 194 73" stroke="#91f6e0" stroke-width="2"/></g>
+   <g fill="#ffd08a"><circle cx="110" cy="110" r="4"/><path d="M39 81q21 -13 32 0Q60 95 39 81l-10 7 3-7-3-7Zm110 56q19 -11 27 0-8 12-27 0l-8 6 2-6-2-6Zm-54 28q-14 -10-22 0 8 10 22 0l7 5-1-5 1-5Z"/></g>
+   <g fill="#ffe9bb"><circle cx="99" cy="58" r="2.6"/><circle cx="137" cy="76" r="3.7"/><circle cx="171" cy="121" r="2.5"/></g>
+ </svg>
+ <svg id="waves" viewBox="0 0 750 96" preserveAspectRatio="none" aria-hidden="true">
+   <path d="M0 58Q143 78 313 51T543 56T750 21V96H0" fill="#15506a"/>
+   <path d="M0 54Q144 74 314 48T543 53T750 18" stroke="#83d7ca" opacity=".55" fill="none"/>
+   <path d="M0 73Q116 51 244 75T478 78T750 53V96H0" fill="#207783"/>
+   <path d="M0 83C155 68 235 103 412 83S619 54 750 75V96H0" fill="#12435a"/>
+ </svg>
+</section>
+</template>
+<dialog id="sheet" aria-labelledby="sheetTitle"><button class="close">×</button><h2 id="sheetTitle"></h2><div id="edit"></div></dialog>
+<script>
+'use strict'
+const $=id=>document.getElementById(id),en=new URLSearchParams(location.search).get('lang')==='en',t=(zh,english)=>en?english:zh
+document.documentElement.lang=en?'en':'zh-CN'
+function text(id,zh,english){return $(id).textContent=t(zh,english)}
+document.title=text('title','股票雷达','Stock radar')
+text('scope','本机访客版','Guest mode')
+text('news','新闻与公告','News & filings')
+text('sourceHint','点击到来源网站查看最新发布。','Open the latest updates at their source.')
+text('notice','仅供个人记录，不构成投资建议。','For personal records only. Not investment advice.')
+text('edition','奇思妙想工具房','Ayu’s workshop')
+text('persistence','记录仅在本次打开时保留，离开前请导出。','Records stay in memory for this session. Export before leaving.')
+$('theme').title=t('切换明暗主题','Toggle theme')
+$('theme').setAttribute('aria-label',$('theme').title)
+$('theme').onclick=()=>$('theme').setAttribute('aria-pressed',document.documentElement.toggleAttribute('data-day'))
+const sheet=$('sheet'),edit=$('edit')
+sheet.querySelector('.close').setAttribute('aria-label',t('关闭','Close'))
+sheet.querySelector('.close').onclick=()=>sheet.close()
+sheet.onclose=()=>edit.replaceChildren()
+function node(tag,parent,content,cls){
+ const el=document.createElement(tag)
+ if(content!==undefined)el.textContent=content
+ if(cls)el.className=cls
+ parent.append(el)
+ return el
+}
+function button(parent,content,fn,cls='action'){
+ const b=node('button',parent,content,cls);b.type='button';b.onclick=fn;return b
+}
+function openSheet(title){
+ $('sheetTitle').textContent=title;edit.replaceChildren();if(!sheet.open)sheet.showModal()
+ sheet.scrollTop=0
+}
+const news=[
+ ['沪','SH','上交所','Shanghai Stock Exchange','上市公司公告','Listed company announcements','https://www.sse.com.cn/disclosure/listedinfo/announcement/'],
+ ['深','CN','巨潮资讯','CNINFO','深市等上市公司披露','Mainland company disclosures','https://www.cninfo.com.cn/new/commonUrl?url=disclosure%2Flist%2Fnotice'],
+ ['港','HK','披露易','HKEXnews','港股公告与通告','Hong Kong disclosures','https://www1.hkexnews.hk/search/titlesearch.xhtml?lang='+(en?'en':'zh')],
+ ['美','US','美国证监会','SEC EDGAR','财报与监管文件','Company filings and reports','https://www.sec.gov/edgar/search/'],
+ ['数','NBS','国家统计局','National Bureau of Statistics','中国经济数据发布','China economic releases','https://www.stats.gov.cn/sj/zxfb/'],
+ ['息','Fed','美联储','Federal Reserve','政策新闻与声明','Policy news and statements','https://www.federalreserve.gov/newsevents/pressreleases.htm'],
+ ['历','FOMC','议息日历','FOMC calendar','美联储会议与纪要','Meetings and minutes','https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm']
+]
+for(const [mark,key,cn,title,sub,detail,url] of news){
+ const link=node('a',$('sources'),undefined,'source')
+ link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.referrerPolicy='no-referrer'
+ node('span',link,t(mark,key),'mark').setAttribute('aria-hidden','true')
+ const description=node('span',link)
+ node('b',description,t(cn,title));node('small',description,t(sub,detail));node('i',link,'↗')
+}
+// Only explicitly listed fields ever leave the parser. The source file,
+// account identifiers, credentials and unrecognised columns are discarded.
+const headers={
+ symbol:['代码','股票代码','证券代码','股票代号','证券代号','代号','ticker','symbol','sym','code','stockcode','证券代码symbol'],
+ name:['名称','证券名称','股票名称','name','securityname'],
+ group:['分组','账户别名','账号别名','组合','group','alias','portfolio'],
+ qty:['数量','持仓','持有数量','持仓数量','股票余额','证券数量','股份余额','shares','qty','quantity','units'],
+ cost:['成本','单位成本','成本价','平均成本','持仓成本价','cost','avgcost','basis','averageprice'],
+ price:['价格','参考价','最新价','现价','市价','最新价格','price','last','close','lastprice'],
+ ccy:['币种','货币','交易币种','ccy','currency'],
+ market:['市场','交易市场','证券市场','market','exchange'],
+ date:['日期','记录日期','参考日','priceDate','date','asof'],
+ note:['笔记','备注','note','notes'],
+ type:['类型','类别','type','kind']
+}
+const columnNames=new Map(Object.entries(headers).flatMap(([key,names])=>names.map(v=>[v.toLowerCase(),key])))
+const currencies=['CNY','HKD','USD','EUR','GBP','JPY','AUD','SGD','CAD']
+const trim=x=>typeof x==='string'||typeof x==='number'?String(x).normalize('NFKC').trim():''
+const clean=x=>trim(x).replace(/[\u0000-\u001F\u007F]/g,' ').slice(0,180)
+const amount=x=>{
+ const v=trim(x).replace(/^[$¥￥]/,'')
+ if(!v||v==='--'||v==='—')return ''
+ if(!/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,8})?$/.test(v))return null
+ const n=Number(v.replaceAll(',',''))
+ return n<=1e12?n:null
+}
+function normalize(row){
+ const o={}
+ for(const [k,x] of Object.entries(row)){
+  const key=columnNames.get(trim(k).replace(/[ _-]/g,'').toLowerCase())
+  if(key&&x!=null)o[key]=x
+ }
+ let symbol=trim(o.symbol).toUpperCase().replace(/^['$]/,'')
+ const prefix=symbol.match(/^(SH|SZ|BJ|HK|CN|US)[.:]?(\d{1,6}|[A-Z]{1,6})$/)
+ if(prefix&&(/[.:0-9]/.test(symbol))){o.market=prefix[1];symbol=prefix[2]}
+ if(!/^(?:[A-Z][A-Z0-9]{0,7}(?:[.-][A-Z0-9]{1,4})?|\d{1,6}(?:\.(?:HK|SS|SH|SZ|BJ|T))?)$/.test(symbol))return null
+ const market=trim(o.market).toUpperCase()
+ if(/^\d+$/.test(symbol)){
+  const hk=/港|HK|SEHK/.test(market)||o.ccy==='HKD'||(!market&&!o.ccy&&(symbol.length===4||symbol.length===5))
+  if(hk&&symbol.length<=5)symbol=symbol.padStart(5,'0')+'.HK'
+  else if(/SH|SZ|BJ|CN|沪|深|北京|上海|深圳/.test(market)||symbol.length<4)symbol=symbol.padStart(6,'0')
+ }else if(/^\d{1,5}\.HK$/.test(symbol))symbol=symbol.padStart(8,'0')
+ const currency=trim(o.ccy).toUpperCase()
+ const ccy=currencies.includes(currency)?currency:
+     /港|HK/.test(currency)||symbol.endsWith('.HK')?'HKD':/日元/.test(currency)||symbol.endsWith('.T')?'JPY':
+     /美元/.test(currency)?'USD':/^\d/.test(symbol)?'CNY':'USD'
+ const qty=amount(o.qty),price=amount(o.price),cost=amount(o.cost)
+ if([qty,price,cost].includes(null))return null
+ const date=/^\d{4}-\d{2}-\d{2}$/.test(trim(o.date))?trim(o.date):''
+ const group=clean(o.group).slice(0,24)
+ if(/\d{7,}/.test(group))return null
+ return {symbol,name:clean(o.name).slice(0,56),group,ccy,qty,cost,price,date,note:clean(o.note),type:/^(?:paper|模拟|sim)$/i.test(trim(o.type))?'paper':'watch'}
+}
+const rows=[],tabs=[t('自选清单','Watchlist'),t('我的持仓','Holdings'),t('模拟组合','Paper portfolio')]
+let page=0,query='',group=''
+const identity=r=>JSON.stringify([r.type,r.group,r.ccy,r.symbol])
+function parseTable(raw){
+ const s=raw.replace(/^\uFEFF/,'').trim()
+ if(!s)throw Error(t('请先选择文件或粘贴清单。','Choose a file or paste a list.'))
+ if(s.length>1048576)throw Error(t('请使用 1 MB 以内的清单。','Use a list smaller than 1 MB.'))
+ if(/^[\[{]/.test(s)){
+  let data;try{data=JSON.parse(s)}catch{throw Error(t('JSON 文件格式有误。','Invalid JSON file.'))}
+  const records=Array.isArray(data)?data:data?.records||data?.watchlist||(data?.holdings?.length?data.holdings:data?.positions)
+  if(!Array.isArray(records))throw Error(t('未找到自选或持仓清单。','No watchlist or holdings found.'))
+  return records.map(item=>item&&typeof item==='object'?item:{symbol:item})
+ }
+ const first=s.split(/[\r\n]/,1)[0]
+ const sep=first.includes('\t')?'\t':first.includes(';')?';':','
+ const table=[];let row=[],value='',q=false
+ for(let i=0;i<=s.length;i++){
+  const c=i<s.length?s[i]:'\n'
+  if(c==='"'){
+   if(q&&s[i+1]==='"'){value+='"';i++}else q=!q
+  }else if(!q&&(c===sep||c==='\n'||c==='\r')){
+   row.push(value.trim());value=''
+   if(c!==sep){if(row.some(Boolean))table.push(row);row=[]}
+  }else value+=c
+ }
+ if(q||!table.length)throw Error(t('引号或数据格式有误。','Invalid delimiters or quotes.'))
+ const cols=table[0].map(v=>columnNames.get(trim(v).replace(/[ _-]/g,'').toLowerCase()))
+ if(cols.includes('symbol'))return table.slice(1).map(r=>Object.fromEntries(cols.flatMap((key,i)=>key?[[key,r[i]]]:[])))
+ if(cols.some(Boolean)||table.some(r=>r.length>1&&r.some(v=>!/^['$]?(?:[A-Z][A-Z.:-]{0,9}|\d{4,6}(?:\.[A-Za-z]+)?)$/i.test(v))))throw Error(t('多列清单请加「代码」表头，或仅粘贴股票代码。','Multi-column lists need a Symbol header. Alternatively paste symbols only.'))
+ return table.flat().flatMap(line=>line.split(/[\s，、；]+/)).filter(Boolean).map(symbol=>({symbol}))
+}
+function download(content,type,filename){
+ const url=URL.createObjectURL(new Blob([content],{type}))
+ const a=node('a',document.body);a.href=url;a.download=filename;a.click();a.remove()
+ setTimeout(()=>URL.revokeObjectURL(url),10000)
+}
+const csvCell=v=>'"'+(/^[=+@-]/.test(String(v))?"'":'')+String(v).replaceAll('"','""')+'"'
+function csv(template){
+ const keys=Object.keys(headers).filter(k=>k!=='market')
+ const lines=[keys.map(k=>en?k:headers[k][0])]
+ if(!template)rows.forEach(row=>lines.push(keys.map(k=>row[k])))
+ download('\uFEFF'+lines.map(l=>l.map(csvCell).join(',')).join('\r\n'),'text/csv;charset=utf-8',template?'radar-template.csv':'radar.csv')
+}
+function importer(){
+ openSheet(t('导入自选或持仓','Import a list'))
+ node('p',edit,t('从券商导出清单，只保留代码、名称、数量、成本等必要列。请勿填写账号、密码或密钥。','Export your list and keep only relevant columns. Do not include account numbers, passwords or keys.'))
+ const drop=node('div',edit);drop.id='drop'
+ const label=node('label',drop,t('本机文件 · CSV、TSV、TXT 或 JSON','Local file · CSV, TSV, TXT or JSON'))
+ const file=node('input',label);file.type='file';file.id='file';file.accept='.csv,.tsv,.txt,.json'
+ const tpl=button(drop,t('下载 CSV 空白模板 ↓','Download CSV template ↓'),()=>csv(true),'slim');tpl.id='template'
+ const alias=node('input',node('label',edit,t('账户别名（可选）','Account alias (optional)')))
+ alias.id='alias';alias.maxLength=24;alias.autocomplete='off'
+ alias.placeholder=t('给未分组的记录起个名字','For records without a group')
+ const paste=node('textarea',node('label',edit,t('或粘贴代码，用逗号或换行分开','Or paste symbols, separated by commas or newlines')))
+ paste.rows=3;paste.maxLength=1048576;paste.placeholder=t('也可以从表格复制，首行包含「代码」。','You can paste a table with a Symbol header.')
+ const preview=node('div',edit);preview.setAttribute('role','status')
+ const controls=node('div',edit,undefined,'actions')
+ const submit=button(controls,t('确认导入','Import'),commit,'action primary');submit.disabled=true
+ button(controls,t('取消','Cancel'),()=>sheet.close())
+ let additions=[],revision=0,sourceRows=[]
+ function parse(src){
+  sourceRows=[]
+  try{
+   const records=parseTable(src)
+   if(!records.length||records.length>2000)throw Error(t('每次支持 1 至 2,000 行。','Import 1–2,000 rows at a time.'))
+   sourceRows=records.map(normalize)
+  }
+  catch(err){submit.disabled=true;preview.className='warn';preview.textContent=err.message;return}
+  refresh()
+ }
+ function refresh(){
+  additions=[];submit.disabled=true;preview.className='warn'
+  try{
+   const label=clean(alias.value)
+   if(/\d{7,}/.test(label))throw Error(t('请填写昵称，不要输入账号。','Use a nickname instead of an account number.'))
+   const known=new Set(rows.map(identity))
+   let skipped=0,duplicate=0
+   for(const item of sourceRows){
+    if(!item){skipped++;continue}
+    const row={...item}
+    if(!row.group)row.group=label
+    if(page===2)row.type='paper'
+    const key=identity(row)
+    if(known.has(key)){duplicate++;continue}
+    additions.push(row);known.add(key)
+   }
+   const num=additions.length
+   preview.textContent=t('可导入 '+num+' 条 · 重复 '+duplicate+' 条 · 无效 '+skipped+' 条',num+' new · '+duplicate+' duplicate · '+skipped+' invalid')+'\n'+additions.slice(0,6).map(r=>r.symbol).join(' · ')+(num>6?' …':'')
+   if(num){submit.disabled=false;preview.className='summary'}
+  }catch(err){preview.textContent=err.message}
+ }
+ async function read(f){
+  const id=++revision;submit.disabled=true;additions=[];sourceRows=[];paste.value=''
+  if(!f||f.size>1048576){preview.textContent=t('请选择 1 MB 以内的文件。','Select a file up to 1 MB.');return}
+  try{
+   const data=await f.arrayBuffer();if(id!==revision||!edit.contains(preview))return
+   let s=new TextDecoder().decode(data)
+   if(s.includes('\ufffd'))s=new TextDecoder('gb18030').decode(data)
+   parse(s)
+  }catch{preview.textContent=t('无法读取文件，请改用粘贴。','File unreadable. Try pasting instead.')}
+ }
+ file.onchange=()=>read(file.files[0])
+ alias.oninput=()=>{if(sourceRows.length)refresh()}
+ drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')}
+ drop.ondragleave=()=>drop.classList.remove('over')
+ drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');read(e.dataTransfer.files[0])}
+ paste.oninput=()=>{revision++;file.value='';parse(paste.value)}
+ function commit(){
+  if(!additions.length||submit.disabled)return
+  rows.push(...additions)
+  sheet.close();navigate(additions.every(r=>r.type==='paper')?2:0)
+  $('tip').textContent=t('已加入 '+additions.length+' 条记录。',additions.length+' records imported.')
+ }
+}
+function editor(record){
+ const title=record?t('编辑记录','Edit record'):page===2?t('添加模拟持仓','Add a paper holding'):t('添加股票','Add stock')
+ openSheet(title)
+ // Local editing has no submission target, even when embedded in a sandbox.
+ const form=node('div',edit)
+ const fields=node('div',form,undefined,'formgrid'),inputs={}
+ function field(key,label,type='text',values){
+  const parent=node('label',fields,label,key==='note'?'expanded':'')
+  const input=inputs[key]=node(values?'select':'input',parent);input.name=key;input.autocomplete='off'
+  if(values)values.forEach(([v,l])=>{node('option',input,l).value=v})
+  else{input.type=type;input.maxLength=key==='group'?24:key==='note'?180:56}
+  if(record)input.value=record[key]
+  else if(key==='group')input.value=group
+  else if(key==='type')input.value=page===2?'paper':'watch'
+  if(['qty','price','cost'].includes(key))input.inputMode='decimal'
+  return input
+ }
+ const symbol=field('symbol',t('股票代码 *','Symbol *'));symbol.required=true
+ field('name',t('名称','Name'))
+ field('group',t('分组或账户别名','Account alias'))
+ field('type',t('类型','Type'),'',[['watch',t('自选 / 持仓','Watch / owned')],['paper',tabs[2]]])
+ field('qty',t('持有数量','Shares'))
+ field('ccy',t('币种','Currency'),'',[['',t('按代码识别','From symbol')],...currencies.map(c=>[c,c])])
+ field('cost',t('每股成本','Cost per share'))
+ field('price',t('自填参考价','Manual price'))
+ field('date',t('记录日期','As of'),'date')
+ field('note',t('备注','Notes'))
+ const err=node('p',form,undefined,'warn');err.setAttribute('role','status')
+ const controls=node('div',form,undefined,'actions')
+ const save=button(controls,t('保存记录','Save'),commit,'action primary')
+ if(record)button(controls,t('移除','Remove'),e=>{
+  if(!e.currentTarget.dataset.confirm){e.currentTarget.dataset.confirm='1';e.currentTarget.textContent=t('确认移除','Confirm removal');return}
+  rows.splice(rows.indexOf(record),1);sheet.close();navigate(page)
+ },'slim delete')
+ form.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&e.target.matches('input')){e.preventDefault();save.click()}}
+ function commit(){
+  if(!symbol.reportValidity())return
+  const item=normalize(Object.fromEntries(Object.entries(inputs).map(([key,input])=>[key,input.value])))
+  if(!item){err.textContent=t('请核对代码、数量、币种和价格。账户仅填别名。','Check symbol and amounts. Use only an account alias.');return}
+  if(rows.some(r=>r!==record&&identity(r)===identity(item))){err.textContent=t('分组内已有此代码，请修改原记录。','Symbol already in this group. Edit it instead.');return}
+  if(record)Object.assign(record,item);else rows.push(item)
+  sheet.close();navigate(item.type==='paper'?2:page===1&&item.qty>0?1:0)
+ }
+ symbol.focus()
+}
+function exporter(){
+ openSheet(t('导出全部记录','Export all records'))
+ node('p',edit,t('文件将包含你的自选、持仓、模拟组合和备注。请在自己的设备上妥善保管。JSON 适合下次导入。','This file includes all watchlists, portfolios and notes. Keep it private. Use JSON to import again.'))
+ const controls=node('div',edit,undefined,'actions')
+ button(controls,t('备份 JSON ↓','Backup JSON ↓'),()=>download(JSON.stringify({records:rows},null,2),'application/json','radar.json'),'action primary')
+ button(controls,t('导出 CSV ↓','Export CSV ↓'),()=>csv(false))
+}
+const money=n=>n.toLocaleString(en?'en-US':'zh-CN',{maximumFractionDigits:4})
+function navigate(i){
+ page=i;query='';group='';$('tip').textContent=''
+ for(const b of $('tabs').children)b.setAttribute('aria-pressed',String(Number(b.dataset.tab)===i))
+ const body=$('body');body.replaceChildren()
+ const pool=rows.filter(r=>page===2?r.type==='paper':r.type==='watch'&&(page!==1||r.qty>0))
+ if(!pool.length){
+  body.append($('empty').content.cloneNode(true))
+  body.querySelector('h2').textContent=[
+   t('带上你的自选股','Bring your watchlist'),
+   t('按账户整理持仓','Track your holdings'),
+   t('试算一个组合','Try a paper portfolio')
+  ][page]
+  body.querySelector('p').textContent=[
+   t('导入券商导出的清单，或直接粘贴股票代码。无需登录，文件只在本机读取。','Import a broker export or paste symbols. No sign-in. Files are read on this device only.'),
+   t('填写数量、成本和参考价，按分组和币种汇总。参考价由你提供，不接入实盘。','Enter shares, costs and prices. Review totals by group and currency. No broker connection.'),
+   t('记录假设的数量和价格。模拟组合单独存放，不会下单。','Use hypothetical shares and prices, separate from your holdings. No orders are sent.')
+  ][page]
+  const controls=body.querySelector('.actions')
+  button(controls,page===2?t('导入模拟清单','Import paper list'):t('导入清单','Import list'),importer,'action primary').id='import'
+  button(controls,t('＋ 手动添加','＋ Add stock'),()=>editor()).id='add'
+ }else{
+  const actions=node('div',body,undefined,'listbar')
+  const input=node('input',actions);input.type='search';input.placeholder=t('搜索代码、名称','Symbol or name');input.setAttribute('aria-label',input.placeholder)
+  const groups=node('select',actions);groups.setAttribute('aria-label',t('筛选分组','Filter groups'))
+  node('option',groups,t('全部分组','All groups')).value=''
+  for(const name of new Set(pool.map(r=>r.group).filter(Boolean)))node('option',groups,name).value=name
+  button(actions,t('导入清单','Import list'),importer).id='import'
+  button(actions,t('＋ 添加','＋ Add'),()=>editor(),'action primary').id='add'
+  const meta=node('p',body),summary=node('div',body,undefined,'summary'),list=node('div',body)
+  function render(){
+   const shown=pool.filter(r=>(!group||r.group===group)&&[r.name,r.symbol].join(' ').toLowerCase().includes(query.toLowerCase()))
+   meta.textContent=t(shown.length+' 条记录 · 参考价均为手动录入，点按记录可修改。',shown.length+' records · Prices are manual. Select a record to edit.')
+   summary.replaceChildren();list.replaceChildren()
+   const totals=new Map()
+   for(const r of shown){
+    const line=button(list,undefined,()=>editor(r),'entry')
+    const left=node('span',line),right=node('span',line,undefined,'pair')
+    node('b',left,[r.symbol,r.name].filter(Boolean).join(' · '))
+    node('small',left,[r.group,r.date].filter(Boolean).join(' · '),'key')
+    if(r.note)node('small',left,r.note)
+    const valued=r.qty>0&&r.price!==''
+    if(valued){
+     const value=r.qty*r.price
+     totals.set(r.ccy,(totals.get(r.ccy)||0)+value)
+     node('b',right,r.ccy+' '+money(value))
+     node('small',right,money(r.qty)+' × '+money(r.price))
+     if(r.cost!=='')node('small',right,t('账面差额 ','Difference ')+money((r.price-r.cost)*r.qty))
+    }else{
+     node('b',right,r.price===''?t('未填参考价','No price'):r.ccy+' '+money(r.price))
+     if(r.qty>0)node('small',right,t('数量 ','Shares ')+money(r.qty))
+    }
+    node('span',line,'›','edit')
+   }
+   if(totals.size)summary.textContent=t('有参考价的持仓合计  ','Priced positions  ')+[...totals].map(([k,v])=>k+' '+money(v)).join('  ·  ')
+  }
+  input.oninput=()=>{query=input.value.trim();render()}
+  groups.onchange=()=>{group=groups.value;render()}
+  render()
+ }
+ if(rows.length){
+  const bottom=node('div',body,undefined,'meta')
+  button(bottom,t('导出全部记录 ↓','Export all ↓'),exporter,'slim').id='export'
+  button(bottom,t('清空本次记录','Clear session'),()=>{
+   openSheet(t('清空本次记录？','Clear this session?'))
+   node('p',edit,t('所有分组和模拟记录都将清空。可先导出备份。','All groups and paper records will be cleared. Export a copy first if needed.'))
+   const actions=node('div',edit,undefined,'actions')
+   button(actions,t('取消','Cancel'),()=>sheet.close())
+   button(actions,t('确认清空','Clear all'),()=>{rows.length=0;sheet.close();navigate(0)},'action warn')
+  },'slim muted')
+ }
+}
+tabs.forEach((label,i)=>{button($('tabs'),label,()=>navigate(i),'tab').dataset.tab=i})
+navigate(0)
+addEventListener('pageshow',e=>{
+ if(!e.persisted)return
+ if(sheet.open)sheet.close()
+ rows.length=0
+ navigate(0)
+})
+if(parent!==window){
+ // The host keeps the frame hidden until ready. Do not rely on a paint.
+ setTimeout(()=>{
+  parent.postMessage({ayuTool:'ready',width:innerWidth,height:innerHeight},'*')
+ },80)
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!sheet.open&&!e.defaultPrevented&&!e.repeat&&!e.isComposing)
+   parent.postMessage({ayuTool:'escape'},'*')
+ })
+}
+</script>
+<script>
+if(parent!==window)window.addEventListener('keydown',e=>{
+ if(e.key.toLowerCase()!=='x'||e.defaultPrevented||e.repeat||e.isComposing||e.metaKey||e.altKey||e.ctrlKey||e.target.closest?.('input,textarea,select,[contenteditable],iframe')||document.querySelector('dialog[open]'))return;
+ parent.postMessage({ayuTool:'escape'},'*');
+});
+</script>
+</body>
+</html>
