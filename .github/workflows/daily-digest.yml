@@ -1,0 +1,21 @@
+# 每天早上叫一下网站后台：如果有前一天的对话，就汇总成一封寄给阿鱼。
+# 后台自己会判断寄过没有，多叫几次也只寄一封，没有新对话就不寄。
+name: 小屋日报
+on:
+  schedule:
+    - cron: '13 22 * * *' # 悉尼夏令时 9:13，冬令时 8:13（GitHub 按 UTC 算，可能晚几分钟到几十分钟）
+    - cron: '13 23 * * *' # 一小时后再叫一次，防止第一次没成
+  workflow_dispatch:
+permissions: {}
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 叫后台结算
+        run: |
+          out=$(curl -sS --max-time 70 --retry 2 --retry-all-errors \
+            -H 'Origin: https://ayu.thinkinggyro.com' -H 'Content-Type: application/json' -d '{}' \
+            https://1559872509-52gklae2wn.ap-hongkong.tencentscf.com/ayu/hello)
+          echo "$out"
+          echo "$out" | grep -Eq '"digest":"(sent|empty|wait)"'
