@@ -17,7 +17,7 @@
 
 **[进入湖边的小屋](https://kayrashuai1900-alt.github.io/ayu-world/lake/)**
 
-[ayu.thinkinggyro.com](https://ayu.thinkinggyro.com/) 的备用地址，文件在 [lake/](lake/)。主站打不开时，从这里进。备用站不能寄信，也不能和 AI 阿鱼聊天，短片要从主站读取。
+[ayu.thinkinggyro.com](https://ayu.thinkinggyro.com/) 的备用地址，文件在 [lake/](lake/)。主站打不开时，从这里进。短片要从主站读取；寄信和 AI 阿鱼靠腾讯云上的后台。
 
 ## 本地打开
 
