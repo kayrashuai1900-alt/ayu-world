@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 240" stroke-linecap="round" stroke-linejoin="round">
+  <!-- An original cartridge label. The little peach jelly squashes on the surface of a wave. -->
+  <defs>
+    <linearGradient id="sea" x2=".35" y2="1">
+      <stop stop-color="#092151"/><stop offset="1" stop-color="#22839b"/>
+    </linearGradient>
+    <radialGradient id="candy" cx=".32" cy=".17" r=".85">
+      <stop stop-color="#fff3b3"/><stop offset=".42" stop-color="#ffb36f"/>
+      <stop offset=".83" stop-color="#ff7e66"/><stop offset="1" stop-color="#d65258"/>
+    </radialGradient>
+    <path id="star" d="M-21 0Q-3-3 1-27 5-3 19 1 2 5 0 23-5 2-21 0" fill="#fff3ad"/>
+    <g id="foam" fill="none" stroke-width="3">
+      <path stroke="#8ce6da" d="M6-10C-9-22-25 7-7 12 9 18 18-2 7-10"/>
+      <path stroke="#fffac1" d="M-9-4Q-7-10-3-9"/>
+    </g>
+  </defs>
+  <path fill="url(#sea)" d="M0 0h384v240H0z"/>
+  <path fill="#052958" opacity=".65" d="M0 159Q39 124 92 159T177 174L279 146Q321 115 384 146v94H0Z"/>
+  <path fill="#57bdb8" d="M0 170Q29 129 101 164 176 200 286 165 344 142 384 129V240H0Z"/>
+  <path fill="#117692" d="M0 180Q46 160 93 177T280 180Q347 162 384 172V240H0Z"/>
+  <path d="M0 166Q39 137 89 161M384 127Q350 149 308 154" fill="none" stroke="#a1ecdf" stroke-width="5"/>
+  <use href="#star" transform="translate(55 74) rotate(-12)"/>
+  <use href="#star" transform="translate(321 98) rotate(19) scale(.78)"/>
+  <use href="#star" transform="translate(264 28) scale(.48)"/>
+  <use href="#foam" transform="translate(300 56) scale(1.18)"/>
+  <use href="#foam" transform="translate(80 128) scale(.76)"/>
+  <use href="#foam" transform="translate(334 42) scale(.51)"/>
+  <use href="#foam" transform="translate(99 38) scale(.48)"/>
+  <ellipse cx="189" cy="191" rx="127" ry="24" fill="#123559" opacity=".7"/>
+  <g transform="translate(10 -9) rotate(-6 185 136)">
+    <path fill="url(#candy)" stroke="#683347" stroke-width="6" d="M89 163C100 149 108 114 121 81Q134 39 193 43 245 42 253 91C258 123 281 142 285 165Q289 188 251 188 225 189 217 194 190 208 166 193 151 186 130 191 90 198 84 181Q82 172 89 163Z"/>
+    <path fill="#ffe6a4" opacity=".52" d="M119 96Q124 41 190 47 239 45 245 85Q199 49 119 96"/>
+    <path fill="none" stroke="#fffbd4" stroke-width="10" d="M137 83Q144 66 162 66"/>
+    <path fill="none" stroke="#ffeb93" stroke-width="4.5" d="M102 148Q114 112 120 101M96 174q-5 12 20 12M163 188q28 15 44 4M246 82q8 30 18 39"/>
+    <g fill="#351f39">
+      <ellipse cx="153" cy="119" rx="8" ry="10"/><ellipse cx="215" cy="117" rx="8" ry="10"/>
+      <path fill="none" stroke="#351f39" stroke-width="7" d="M172 130q11 17 23-1"/>
+    </g>
+    <ellipse cx="136" cy="139" rx="15" ry="8.5" fill="#ee5a51"/>
+    <ellipse cx="232" cy="138" rx="15" ry="8.5" fill="#ee5a51"/>
+    <path fill="#ffe9a0" opacity=".8" d="M176 60a4 4 0 1 0 1 .1M252 154l11 15-8-4ZM142 169l12-3 4 6-12 3Z"/>
+  </g>
+  <g stroke="#ffd47b" fill="none" stroke-width="6">
+    <path d="M101 75 85 64M98 94l-20-4M277 107l15-12M283 124l23-7"/>
+  </g>
+  <path fill="none" stroke="#7ad8ca" stroke-width="4" d="M18 187q11-3 26-2M0 205q48-15 71-3M292 191q35 2 65-11M133 216q39 6 78 0M263 210q9-4 25-4"/>
+  <path fill="none" stroke="#ffe793" stroke-width="4" d="M78 181q-19 3-12 12M86 201l25 6M286 199q27-7 19-12"/>
+</svg>

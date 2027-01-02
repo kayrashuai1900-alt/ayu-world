@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 410 148">
+  <defs>
+    <linearGradient id="hood" x1=".3" y1="0" x2=".6" y2="1"><stop stop-color="#fff2c8"/><stop offset=".43" stop-color="#edd098"/><stop offset=".98" stop-color="#b86c55"/></linearGradient>
+    <linearGradient id="hair" x1=".4" y1="0" x2=".46" y2="1"><stop stop-color="#39314a"/><stop offset=".69" stop-color="#111b32"/></linearGradient>
+    <linearGradient id="seat" x1=".45" y1="0" x2=".49" y2="1"><stop stop-color="#c54b43"/><stop offset=".32" stop-color="#912f32"/><stop offset="1" stop-color="#431d32"/></linearGradient>
+  </defs>
+  <g stroke="#091429" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Warm light catches both shoulders in front of the red sofa. -->
+    <path fill="url(#hood)" d="M63 122Q61 81 100 76L142 77Q174 78 187 121Z"/>
+    <path fill="url(#hair)" d="M53 110Q73 87 71 64C63 0 140-17 169 32Q177 50 175 63C171 103 200 117 191 127Q132 139 66 127Q47 126 53 110Z"/>
+    <path d="M69 105Q85 87 80 58Q78 20 112 13Q133 9 150 23" stroke="#eb9c75" stroke-width="3" fill="none"/>
+    <path d="M76 119Q101 100 98 76M119 119Q134 103 134 96M155 57Q150 89 164 112" stroke="#424055" stroke-width="3.5" fill="none"/>
+    <path fill="url(#hood)" d="M234 123Q240 88 269 77L298 76Q328 74 346 124Z"/>
+    <path fill="url(#hood)" d="M236 68C229 21 269 8 298 13C329 18 347 57 325 85Q300 120 257 99Q238 87 236 68Z"/>
+    <path d="M246 51Q267 7 308 27" stroke="#fff6dc" stroke-width="4" fill="none"/>
+    <path fill="#ff704b" d="M238 86Q274 108 324 86L330 97Q324 112 253 109L226 126 208 122 238 101Z"/>
+    <path fill="#db4041" d="M227 118Q242 100 265 100L271 111 257 128Z"/>
+    <path fill="url(#seat)" d="M0 165Q-1 122 18 117Q92 99 195 112Q208 114 208 132Q208 111 228 111Q329 104 391 116Q412 119 413 166Z"/>
+    <path d="M13 128Q66 105 185 119M230 118Q315 109 390 124" stroke="#ff8752" stroke-width="3" fill="none"/>
+    <path d="M208 132V154" stroke="#691f32" stroke-width="3" fill="none"/>
+  </g>
+</svg>

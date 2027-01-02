@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="690 548 293 201" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="w" x2=".2" y2="1">
+      <stop stop-color="#ffca87"/><stop offset=".2" stop-color="#ae7971"/><stop offset=".6" stop-color="#45517f"/><stop offset="1" stop-color="#1c2651"/>
+    </linearGradient>
+    <linearGradient id="s" x2=".4" y2="1">
+      <stop stop-color="#f7b379"/><stop offset=".5" stop-color="#795575"/><stop offset="1" stop-color="#2e325f"/>
+    </linearGradient>
+    <linearGradient id="edge" x2=".6" y2=".42">
+      <stop stop-color="#152454"/><stop offset=".7" stop-color="#2d2c58"/><stop offset="1" stop-color="#252a51"/>
+    </linearGradient>
+    <linearGradient id="stone" x2=".12" y2=".95">
+      <stop stop-color="#ffd993"/><stop offset=".16" stop-color="#9c6e77"/><stop offset=".24" stop-color="#c6957e"/>
+      <stop offset=".38" stop-color="#7b5266"/><stop offset=".39" stop-color="#516192"/><stop offset=".6" stop-color="#2a3565"/><stop offset="1" stop-color="#111738"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#fff59b" stop-opacity=".77"/><stop offset=".34" stop-color="#ffbe5a" stop-opacity=".55"/><stop offset="1" stop-color="#e0884d" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- Low masonry retaining wall aligned with the far side of the stone steps. -->
+  <path d="M796 566L849 602 858 607 863 665 790 627Z" fill="url(#stone)" stroke="#241f4d" stroke-width="2"/>
+  <path d="M796 565l56 34 4 5-3 4-58-36Z" fill="#cf8c6c" stroke="#563854"/>
+  <path d="M797 565l53 34m-51-27 50 32" stroke="#ffe1a0" stroke-width="3"/>
+  <path d="M797 580l61 37m-64-14 62 36m-46-40 1 15m17-17 1 21m17-9 1 22" stroke="#20204b" stroke-width="1.7"/>
+  <!-- Widening stone risers at the foot of the bridge. -->
+  <path d="M714 606l84-8 46 31 29 34-58 51-57-36-37-12Z" fill="url(#w)"/>
+  <path d="M716 610l86-4 12 4 2 11-87 3Z" fill="url(#s)" stroke="#452c4b"/>
+  <path d="M722 614l91-4M742 614l36-3" stroke="#ffcb86" stroke-width="3"/>
+  <path d="M730 621l84-5 14 5 3 12-89 6Z" fill="url(#w)" stroke="#472840"/>
+  <path d="M733 626l92-5m-53 3 36-4" stroke="#ffd991" stroke-width="3"/>
+  <path d="M742 634l87-6 13 6 4 11-91 7Z" fill="url(#s)" stroke="#542d47"/>
+  <path d="M746 639l94-5m-70 3 19-2m33-1h14" stroke="#ffca91" stroke-width="3.5"/>
+  <path d="M752 648l92-7 10 5 3 12-88 7Z" fill="url(#w)" stroke="#432343"/>
+  <path d="M759 653l94-7m-66 3 34-2m11-1 8-1" stroke="#ffda93" stroke-width="3.5"/>
+  <path d="M772 661l86-8 14 6 1 7-82 14Z" fill="url(#w)"/>
+  <path d="M779 666l90-8" stroke="#ffcf87" stroke-width="3"/>
+  <path d="M787 673l80-11m-39 14 32-9m-22 18 31-9m-74 17 74-23" stroke="#ad777b" stroke-width="3" opacity=".6"/>
+  <!-- The near parapet terminates at the existing lamp post. -->
+  <path d="M713 584L773 632l24 12 4 78-44-18-44-29Z" fill="url(#edge)" stroke="#211c4b" stroke-width="2"/>
+  <path d="M714 611l59 46m-57-30 58 48m-55-31 53 46m-50-29 47 42m-34-74v14m21 1v16m-18 2v15" stroke="#303a63" stroke-width="2"/>
+  <path d="M716 587l63 42 3 11-12 6-57-49Z" fill="url(#w)" stroke="#553454" stroke-width="1.5"/>
+  <path d="M718 588l60 41-7 5-54-42Z" fill="#e59a6b"/>
+  <path d="M718 587l59 42m-58-35 52 40" stroke="#ffdd94" stroke-width="2.6"/>
+  <ellipse cx="858" cy="654" rx="97" ry="58" fill="url(#glow)" opacity=".29"/>
+  <path d="M729 612l20-2m0 16 23-4m20 15 30-4m-30 18 28-3m-15 17 23-3" stroke="#fff3b4" stroke-width="2"/>
+</svg>

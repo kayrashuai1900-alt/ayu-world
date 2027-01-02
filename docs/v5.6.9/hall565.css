@@ -1,0 +1,377 @@
+/* Riverside. Doorways remain visible together in both original paintings. */
+#stage .quay565 .pw-town-paint::after,#stage .neon565 .pw-race-paint::after{
+ content:"";position:absolute;inset:0;pointer-events:none;mask:none;
+ background:linear-gradient(#020b258c,transparent 15%,transparent 78%,#03091d8c)
+}
+#stage .quay565 :is(.town-entry,.town-felt){
+ position:absolute;inset:20% auto auto 7%;width:36%;height:55%;z-index:2;display:block;
+ background:none;padding:0;clip-path:none;cursor:pointer;border:none;border-radius:40% 40% 8% 8%
+}
+#stage .quay565 .town-entry{inset:31% auto auto 66%;width:32%;height:47%;border-radius:8%}
+#stage .quay565[data-art=portrait] .town-felt{inset:30% auto auto 5%;width:38%;height:23%}
+#stage .quay565[data-art=portrait] .town-entry{inset:47% auto auto 56%;width:43%;height:25%}
+/* The door frame clips the same artwork, player and moving glass as the
+   interior. Every coordinate belongs to the painting, never the viewport. */
+.quay565 .porch569{
+ position:absolute;left:64.86%;top:38.8%;width:39.5%;height:32.85%;
+ background:url(townplay-568.png) 0 0/100% 100% no-repeat;
+ clip-path:polygon(22.1% 8%,78.1% .5%,78.1% 100%,22.1% 92.5%);
+ isolation:isolate;pointer-events:none;
+}
+.quay565[data-art=portrait] .porch569{
+ left:64.3%;top:44.33%;width:30.65%;height:25.4%;
+ background-image:url(townplay-phone-568.png);
+ clip-path:polygon(1.9% 34%,98.1% 29.7%,98.1% 100%,1.9% 89.2%)
+}
+.quay565 .porch569::after{
+ content:"";position:absolute;inset:0;z-index:5;pointer-events:none;transition:opacity .23s;
+ background:linear-gradient(90deg,#1e090d 20%,transparent 28% 72%,#170818 80%),
+ linear-gradient(177deg,#1e0e17aa 6%,transparent 17% 88%,#2c100dd9 99%);
+}
+.quay565[data-art=portrait] .porch569::after{
+ background:linear-gradient(90deg,#200a12a8,transparent 10% 90%,#200913ad),
+ linear-gradient(176deg,#1c0819cc 31%,transparent 39% 84%,#411b1299 96%);
+}
+.quay565 .porch569 .glass565{
+ position:absolute;left:30.35%;top:26.65%;width:39.2%;height:24.75%;
+ z-index:4;clip-path:url(#wideGlass565);overflow:hidden;background:#051837;
+}
+.quay565[data-art=portrait] .porch569 .glass565{
+ left:16.5%;top:42.59%;width:68.5%;height:17.75%;clip-path:url(#tallGlass565);
+}
+.quay565 .glass-edges565{position:absolute;width:0;height:0;pointer-events:none}
+#stage .quay565.crossing569 .porch569{
+ clip-path:none;z-index:10;transform-origin:0 0;will-change:transform
+}
+.quay565 canvas.jamb569{position:absolute;inset:0;width:100%;height:100%;z-index:11;pointer-events:none}
+#stage .quay565.crossing569 :is(#guest,.quay-sign565,.quay-voice565,.quay-spark565),
+#stage .quay565.crossing569 .porch569::after{opacity:0!important;transition:opacity .12s}
+#stage .quay565 [data-quay]::after,#stage .quay565 .quay-sign565::before{content:none}
+#stage .quay565 :is(.town-entry,.town-felt)::before{
+ content:"";inset:0;position:absolute;background:radial-gradient(ellipse closest-side,#ffe1924d,transparent);opacity:0;transition:opacity .45s
+}
+#stage .quay565[data-toward="0"] .town-felt::before,#stage .quay565[data-toward="1"] .town-entry::before{opacity:1}
+/* The physical lettering and brass fittings now belong to the painting.
+   Transparent sign hit areas stay aligned by using the same coordinate system. */
+#stage .quay565 .quay-sign565{
+ position:absolute;inset:14.2% auto auto 9%;width:30.4%;height:14%;min-height:0;max-width:none;
+ display:block;cursor:pointer;pointer-events:auto;padding:0;z-index:3;translate:none;rotate:none;
+ background:none;border:none;box-shadow:none;outline-offset:1px;
+}
+#stage .quay565 .quay-sign565:focus-visible{outline:2px solid #ffe0a2;border-radius:28%}
+#stage .quay565 .cottage-link53{inset:28.7% auto auto 72%;width:25%;height:12%}
+#stage .quay565[data-art=portrait] .town-felt-link{inset:29.5% auto auto 4%;width:36.5%;height:7%}
+#stage .quay565[data-art=portrait] .cottage-link53{inset:46.4% auto auto 63%;width:35%;height:6.5%}
+#stage .quay565 .quay-sign565>*{
+ position:absolute;inset:auto auto 99% 50%;translate:-50%;width:max-content;
+ color:#fff2c7;letter-spacing:.045em;white-space:nowrap;opacity:0;
+ font:400 clamp(13px,1.24vw,22px)/1.6 var(--voice54,serif);
+ text-shadow:0 2px 3px #071632,0 0 5px #071632,0 0 12px #071632;
+ transition:opacity .18s;
+}
+#stage .quay565 .quay-sign565:lang(en) .quay-ink565,#stage .quay565 .caption569 .quay-ink565,
+#stage .quay565[data-toward="0"] .quay-stitch565{opacity:1}
+#stage .quay565 .quay-sign565:lang(en) .quay-stitch565,#stage .quay565 .caption569 .quay-stitch565{bottom:-29%}
+#stage .quay565 :is(.quay-sign565,.quay-ink565)::before,
+#stage .quay565 :is(.quay-sign565,.quay-ink565)::after{content:none}
+#stage .neon565 .brass-text565::before,
+#stage .neon565 .figurine-name565::before,#stage .neon565 button.pw-sit::before{
+ content:"";display:inline-block;position:relative;inset:auto;flex:none;border:0;margin:0 .4em 0 0;width:.29em;height:.29em;vertical-align:middle;
+ background:#fffde4;border-radius:50%;box-shadow:0 0 .19em .05em #ffeb8d,0 0 .55em .23em #ffac44,0 0 1em .33em #ffa142;opacity:.96
+}
+.quay-voice565{
+ display:flex;position:absolute;bottom:max(9px,env(safe-area-inset-bottom));left:50%;translate:-50%;z-index:4;
+ justify-content:center;align-items:center;gap:.45em;max-width:60%;width:max-content;min-height:43px;pointer-events:none;
+ font:400 clamp(15px,1.38vw,24px)/1.55 var(--voice54,var(--pen54));color:#fff1d4;text-shadow:0 1px 2px #06152e,0 2px 6px #080923;
+ text-wrap:balance;text-align:center
+}
+.quay-face565{display:block;flex:none;width:2.12em;aspect-ratio:1;border:1px solid #ffd98c;border-radius:50%;background:#122445 url(stand-v52.webp) center 6%/108% auto no-repeat}
+.quay565[data-art=portrait] .quay-voice565{bottom:max(60px,8%);max-width:90%;font-size:clamp(14px,3.9vw,19px)}
+.quay-spark565{position:absolute;width:.35%;height:.26%;border-radius:50%;pointer-events:none;background:#ffee99;box-shadow:0 0 6px 2px #ffa64c;left:calc(56% + var(--n)*1.8%);top:calc(63% - var(--n)*1.6%);opacity:0}
+.quay565[data-art=portrait] .quay-spark565{left:calc(54% + var(--n)*2.75%);top:calc(43% - var(--n)*1.9%)}
+@media(prefers-reduced-motion:no-preference){
+ .quay-spark565{animation:echo565 2.8s calc(var(--n)*-.94s) ease-in-out infinite}
+ .neon565 .figurine-name565{animation:glimmer565 5s ease-in-out infinite}
+ .neon565 :nth-child(2)>.machine-genre565,.neon565 :nth-child(2)>.figurine-name565{animation-delay:-2.4s}
+ .neon565 :is(.machine-genre565,.figurine-name565,.pw-sit)::before{animation:glimmerDot565 2.8s ease-in-out infinite}
+}
+@keyframes echo565{0%,100%{opacity:0;scale:.2}40%{opacity:.85;scale:1.4 .76}70%{opacity:.06}}
+@keyframes glimmer565{0%,100%{opacity:.78}45%,55%{opacity:1}}
+@keyframes glimmerDot565{0%,100%{scale:.83;filter:brightness(.8)}50%{scale:1.18;filter:brightness(1.3)}}
+#stage .felt-story53 .town-felt-art{background:url(riverhall-569.png) 3% 50%/cover no-repeat}
+#stage .felt-story53 .town-felt-art::before,#stage .felt-story53 .town-felt-art::after{content:none}
+.felt-player53 .pw-grid.no-still::before{background-image:url(riverhall-569.png)}
+
+/* All hit areas share the actual painted plane. No floating selection panel. */
+#stage #room :is(.neon565,.quay565) .original-cover568{position:absolute;inset:0;z-index:1;pointer-events:none;background:url(townplay-567.png) 0 0/100% 100% no-repeat}
+#stage #room :is(.neon565,.quay565) .original-cover568.rally{clip-path:polygon(12.4% 32.3%,24.6% 32.3%,24.6% 47.7%,12.4% 47.7%)}
+#stage #room :is(.neon565,.quay565) .original-cover568.squish{clip-path:polygon(12.4% 50.9%,24.6% 50.9%,24.6% 66.9%,12.4% 66.9%)}
+#stage #room :is(.neon565,.quay565)[data-art=portrait] .original-cover568{background-image:url(townplay-phone-567.png)}
+#stage #room :is(.neon565,.quay565)[data-art=portrait] .original-cover568.rally{clip-path:polygon(17.64% 17.4%,39.14% 17.4%,39.14% 27.2%,17.64% 27.2%)}
+#stage #room :is(.neon565,.quay565)[data-art=portrait] .original-cover568.squish{clip-path:polygon(40.35% 17.4%,61.85% 17.4%,61.85% 27.2%,40.35% 27.2%)}
+#stage #room :is(.neon565,.quay565) .playing-intro567{
+ position:absolute;inset:0;z-index:2;pointer-events:none;background:url(ayu-playing-567.png) 0 0/100% 100% no-repeat;
+ clip-path:polygon(25% 43%,38% 43%,42% 48%,47% 51%,47% 67%,42% 71%,42% 86%,25% 86%);
+ transition:opacity .17s ease;
+}
+#stage #room :is(.neon565,.quay565) .playing-intro567.has-noticed{opacity:0}
+#stage #room :is(.neon565,.quay565)[data-art=portrait] .playing-intro567{
+ background-image:url(ayu-playing-phone-567.png);
+ clip-path:polygon(7% 55%,29% 55%,46% 58%,46% 72%,41% 83%,6% 83%);
+}
+#stage #room .neon565 .pw-cartridges{
+ display:block;position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;
+ transform:none;translate:none;rotate:none;padding:0;container-type:normal;background:none;filter:none;box-shadow:none;
+ border:0;opacity:1;overflow:visible;pointer-events:none;z-index:5
+}
+#stage #room .neon565 .pw-cartridges::before,#stage #room .neon565 .pw-cartridges::after,
+#stage #room .neon565 .arcade-hit565::before,#stage #room .neon565 .arcade-hit565::after{content:none}
+#stage #room .neon565[data-art] .arcade-hit565{
+ position:absolute;display:block;inset:var(--y) auto auto var(--x);width:var(--w);height:var(--h);
+ padding:0;margin:0;transform:none;translate:none;scale:1;rotate:none;opacity:1;border:0;background:transparent;
+ max-width:none;max-height:none;min-width:0;min-height:0;filter:none;aspect-ratio:auto;overflow:visible;
+ box-shadow:none;border-radius:9px;pointer-events:auto;touch-action:manipulation;cursor:pointer;outline-offset:2px;
+ z-index:4;isolation:isolate;container-type:normal;
+}
+#stage #room .neon565 .arcade-hit565:disabled,#stage .neon565 [hidden]{display:none!important}
+#stage #room .neon565 .arcade-hit565:focus-visible{outline:2px dashed #ffe0a2}
+#stage #room .neon565 .brass-text565,#stage .neon565 .now-playing565{
+ display:flex;align-items:center;justify-content:center;position:absolute;inset:auto auto auto 50%;translate:-50% -50%;width:max-content;
+ font:400 clamp(14px,min(1.53vw,2.38vh),29px)/1.18 var(--pen54);color:#ffeabc;white-space:nowrap;
+ letter-spacing:.055em;pointer-events:none;padding:.14em .45em;
+ background:radial-gradient(ellipse closest-side,#24122da6,transparent);
+ text-shadow:0 1px 2px #190310,0 2px 4px #190310,0 0 8px #150c22,0 0 13px #180522
+}
+#stage #room .neon565 .brass-text565:lang(en){font:600 clamp(12px,1.05vw,22px)/1.2 Georgia;letter-spacing:0}
+#stage #room .neon565 .brass-text565::before{animation:glimmerDot565 2.8s ease-in-out infinite}
+#stage #room .neon565 .arcade-hit565:is(:hover,:focus-visible) .brass-text565{
+ color:#fff8d4;filter:drop-shadow(0 0 .32em #ffa327);animation:none
+}
+.neon565 .tape565{--x:12.4%;--y:32.3%;--w:12.2%;--h:15.4%}
+.neon565 .tape565[data-game=squish]{--y:50.9%;--h:16%}
+#stage #room .neon565 .tape565 .brass-text565{top:103%;font-size:clamp(13px,min(1.32vw,2.23vh),25px)}
+#stage #room .neon565 .tape565 .brass-text565:lang(en){font-size:clamp(11px,1vw,19px)}
+#stage #room .neon565 .tape565[aria-pressed=true] .brass-text565{animation:none;color:#ffeda4}
+#stage #room .neon565 .tape565[aria-pressed=true] .brass-text565::before{background:#f4ffbf;box-shadow:0 0 .22em .1em #faff95,0 0 .5em .25em #26ffda}
+#stage #room .neon565 .tape565[aria-pressed=true],#stage #room .neon565 .tape565:is(:hover,:focus-visible){box-shadow:inset 0 0 19px #ffe48883,0 0 20px #fff79a80;border-radius:14%}
+#stage #room .neon565 .rack-label565{top:28.15%;left:18.45%;letter-spacing:.13em;color:#fff2cd}
+#stage #room .neon565 .rack-label565::before{content:none}
+.neon565 .glass565{--x:30.35%;--y:26.65%;--w:39.2%;--h:24.75%}
+#stage #room .neon565 .glass565{clip-path:url(#wideGlass565);overflow:hidden;background:#051837}
+#stage #room .neon565 .glass565:is(:hover,:focus-visible){filter:brightness(1.14)}
+:is(.neon565,.quay565) .crt565,:is(.neon565,.quay565) .crt565 :is(img,video){inset:0;width:100%;height:100%;position:absolute;object-fit:fill;display:block;pointer-events:none}
+:is(.neon565,.quay565) .crt565 video{opacity:0;transition:opacity .2s}
+:is(.neon565,.quay565) .crt565 video.live55{opacity:1}
+:is(.neon565,.quay565) .crt565::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 19px 4px #071130cc;pointer-events:none;
+ background:linear-gradient(147deg,#a2e2ff1f,transparent 34%,#061d3d09),repeating-linear-gradient(0deg,#040c200b 0 1px,transparent 1px 3px)}
+.neon565 .sticks565{--x:38%;--y:52%;--w:35%;--h:8.2%}
+.neon565 .launch565{--x:43.1%;--y:60.05%;--w:15%;--h:5.9%}
+#stage #room .neon565 .launch565 .brass-text565{top:50%;font-size:clamp(16px,min(1.75vw,3.1vh),31px)}
+.neon565 .slot565{--x:47.25%;--y:65.5%;--w:6.8%;--h:10.8%}
+.neon565 .stool565{--x:58%;--y:69.3%;--w:11.8%;--h:22.1%}
+#stage #room .neon565 .stool565 .brass-text565{top:31%}
+#stage #room .neon565 .stool565[aria-pressed=true] .brass-text565{top:82%}
+.neon565 .pw-host-seat{--x:26.4%;--y:44.1%;--w:11.5%;--h:39%}
+.neon565 .glass-case565{--x:80.35%;--y:29%;--w:18.3%;--h:34.9%}
+#stage #room .neon565 .glass-case565 .brass-text565{top:95%;font-size:clamp(17px,min(1.68vw,3vh),30px)}
+#stage #room .neon565 .glass-case565:is(:hover,:focus-visible){background:radial-gradient(closest-side,#fff2ad33,transparent)}
+#stage .neon565 .now-playing565{top:24.1%;left:50%;font-size:clamp(12px,min(1.16vw,2.1vh),24px);font-family:var(--voice54,var(--pen54));z-index:3}
+#stage .neon565 .now-playing565:lang(en){font-size:min(1.02vw,2vh);letter-spacing:0}
+#stage .neon565 .host-line565{
+ position:absolute;left:31.3%;top:43.1%;translate:-50% -100%;padding:.44em .83em;white-space:nowrap;
+ font:400 clamp(14px,min(1.28vw,2.3vh),26px)/1.5 var(--voice54,var(--pen54));letter-spacing:.02em;
+ border-radius:1em 1em 1em .5em;border:1px solid #f9cb89;box-shadow:1px 3px 11px #20071755;
+ color:#291b2b;background:#fff2cf;text-shadow:none;z-index:7;cursor:pointer
+}
+.neon565 .host-line565::after{content:"";position:absolute;top:98%;left:47%;border:solid transparent;border-width:.56em .33em 0;border-top-color:#fff2cf}
+#stage #experience .neon565>#guest::after{filter:drop-shadow(1px 4px 3px #251015a8);scale:-1 1}
+#stage #experience .neon565>#guest[data-pose=sit]::after{background:url(arcade-companion-v51.webp) no-repeat center bottom/contain}
+/* The cartridge lifted off the shelf keeps its actual painted cover. */
+.neon565 .inserted565{
+ position:absolute;z-index:8;pointer-events:none;border-radius:13%;box-shadow:0 3px 12px #140d22;
+ background:url(townplay-567.png) 14.12% 38.18%/819.67% 649.35% no-repeat;
+}
+.neon565 .inserted565[data-game=squish]{background-position:14.12% 60.6%;background-size:819.67% 625%}
+.neon565[data-art=portrait] .inserted565{
+ background-image:url(townplay-phone-567.png);background-position:22.47% 19.29%;background-size:465.12% 1020.41%
+}
+.neon565[data-art=portrait] .inserted565[data-game=squish]{background-position:51.4% 19.29%}
+#stage #room .neon565[data-art=portrait] .glass565{--x:16.5%;--y:42.59%;--w:68.5%;--h:17.75%;clip-path:url(#tallGlass565)}
+.neon565[data-art=portrait] .tape565{--x:17.64%;--y:17.4%;--w:21.5%;--h:9.8%}
+.neon565[data-art=portrait] .tape565[data-game=squish]{--x:40.35%;--y:17.4%;--h:9.8%}
+#stage #room .neon565[data-art=portrait] .rack-label565{left:39.5%;top:14.8%;font-size:clamp(15px,4.5vw,26px)}
+#stage #room .neon565[data-art=portrait] .tape565 .brass-text565{top:122%;font-size:clamp(13px,3.68vw,24px)}
+#stage #room .neon565[data-art=portrait] .tape565 .brass-text565:lang(en){font:600 2.95vw/1 Georgia}
+.neon565[data-art=portrait] .glass-case565{--x:62.8%;--y:7%;--w:26.8%;--h:21.5%}
+#stage #room .neon565[data-art=portrait] .glass-case565 .brass-text565{top:105.5%;font-size:clamp(15px,4.25vw,24px)}
+.neon565[data-art=portrait] .sticks565{--x:31%;--y:60.5%;--w:58%;--h:5.8%}
+.neon565[data-art=portrait] .launch565{--x:39.3%;--y:65.4%;--w:23%;--h:4.85%}
+#stage #room .neon565[data-art=portrait] .launch565 .brass-text565{font-size:clamp(15px,4.3vw,24px)}
+#stage .neon565[data-art=portrait] .now-playing565{top:41%;left:50%;font-size:clamp(11px,3.12vw,18px);letter-spacing:0}
+#stage .neon565[data-art=portrait] .now-playing565:lang(en){font-size:2.8vw}
+.neon565[data-art=portrait] .slot565{--x:45%;--y:69%;--w:13%;--h:6.6%}
+.neon565[data-art=portrait] .pw-host-seat{--x:8%;--y:56%;--w:23%;--h:24%}
+.neon565[data-art=portrait] .stool565{--x:63%;--y:71.4%;--w:24%;--h:15.2%}
+#stage .neon565[data-art=portrait] .host-line565{left:50%;top:55.4%;width:max-content;max-width:88%;white-space:normal;text-align:center;font-size:clamp(12px,3.5vw,19px)}
+#stage .neon565[data-art=portrait] .host-line565::after{left:25%}
+#stage .case565{background:linear-gradient(#071328ce,#070b21dc),url(townplay-565.png) center / cover}
+#stage .case565.scrapbook565{padding-bottom:calc(13px + env(safe-area-inset-bottom));padding-top:calc(86px + env(safe-area-inset-top))}
+#stage .case565 .memo-book56{top:calc(69px + env(safe-area-inset-top))}
+#stage .case-index565{position:absolute;top:calc(15px + env(safe-area-inset-top));left:50%;translate:-50% 0;z-index:3;display:flex;gap:1.8em;
+ font:400 clamp(15px,1.4vw,23px)/1.4 var(--voice54,var(--pen54));white-space:nowrap}
+#stage .case-index565 button{min-height:40px;padding:0 .1em;color:#efe0c7;text-shadow:0 1px 4px #051128;font:inherit}
+#stage .case-index565 button:is([aria-current],:hover,:focus-visible){color:#ffd886;text-decoration:underline;text-underline-offset:.45em}
+@media(max-width:760px){
+ #stage .case-index565{top:calc(42px + env(safe-area-inset-top));gap:0;width:90%;justify-content:space-between;font-size:clamp(13px,3.75vw,18px)}
+ #stage .case565 .memo-book56{top:calc(62px + env(safe-area-inset-top))}
+ #stage .case565.scrapbook565{padding-top:calc(96px + env(safe-area-inset-top));padding-bottom:26px}
+}
+@media(prefers-reduced-motion:reduce){#stage .neon565 *{animation:none!important;transition:none!important}}
+
+#stage #room .neon565 .brass-text565{pointer-events:auto;cursor:pointer}
+#stage #room .neon565 .rack-label565{min-height:34px}
+#stage #room .neon565[data-art=landscape] .glass-case565 .brass-text565::after{content:attr(data-role);order:-1}
+#stage #room .neon565[data-art=landscape] .glass-case565 .brass-text565::before{order:-2}
+#stage #room .neon565[data-art=landscape] .glass-case565 .brass-text565{font-size:clamp(15px,1.44vw,24px);white-space:pre}
+#stage .neon565 .now-playing565{padding:.06em .62em;text-shadow:0 1px 3px #000,0 0 4px #110616;
+ background:linear-gradient(90deg,transparent,#100a06e3 14%,#100a06e3 86%,transparent)}
+#stage #room .neon565 .launch565 .brass-text565{letter-spacing:.11em}
+#stage #room .neon565 .tape565 .brass-text565{pointer-events:auto}
+#stage .neon565 .glass-edges565{position:absolute;width:0;height:0;pointer-events:none}
+#stage .neon565 .loading565{cursor:progress}
+@media(max-aspect-ratio:4/3) and (min-aspect-ratio:94/100){
+ #stage .neon565 .now-playing565{font-size:1.5vw}
+}
+@media(max-height:480px){
+ #stage #room .neon565[data-art=landscape] .launch565 .brass-text565{font-size:clamp(12px,3.7vh,17px)}
+ #stage .neon565 .now-playing565{font-size:10px}
+}
+
+/* A small invitation at the edge of the hall, away from the active games. */
+#stage #room .neon565[data-art] .game-wish566{
+ --x:77%;--y:41%;--w:4%;--h:9%;z-index:8;overflow:visible;
+}
+#stage #room .neon565 .wish-caption566{
+ position:absolute;left:50%;top:91%;translate:-50% 0;white-space:nowrap;
+ font:400 clamp(12px,1.05vw,18px)/1.35 var(--pen54);letter-spacing:.06em;
+ color:#ffebc1;text-shadow:0 1px 3px #190b18,0 0 8px #190b18;
+ opacity:.9;transition:opacity .2s;
+}
+#stage #room .neon565 .game-wish566:is(:hover,:focus-visible) .wish-caption566{opacity:1}
+#stage #room .neon565 .game-wish566:is(:hover,:focus-visible){box-shadow:0 0 14px #ffd48a88}
+#stage #room .neon565[data-art=portrait] .game-wish566{--x:89%;--y:47%;--w:11%;--h:9%}
+#stage #room .neon565[data-art=portrait] .game-wish566 .wish-caption566{left:auto;right:0;translate:0 0;top:88%;font-size:clamp(12px,3vw,17px)}
+
+/* Labels sit on the wood and brass of the display rather than floating above it. */
+#stage #room .neon565 .rack-label565{
+ min-height:0;padding:.2em .55em;font-size:clamp(12px,min(1.14vw,1.9vh),21px);
+ color:#ffe6b0;background:linear-gradient(180deg,#75462c,#4d291e 54%,#714128);
+ border:1px solid #c69157;border-radius:3px;box-shadow:inset 0 0 0 1px #2e1c19,0 2px 3px #140c19a0;
+ text-shadow:0 1px #321c19;letter-spacing:.06em;pointer-events:none;cursor:default;
+}
+#stage #room .neon565 .tape565 .brass-text565{
+ top:94%;display:flex;flex-direction:column;gap:.12em;padding:.17em .48em .2em;
+ font-size:clamp(12px,min(1.12vw,1.9vh),21px);line-height:1.08;letter-spacing:.025em;
+ background:linear-gradient(180deg,#806043,#4b3021 60%,#755036);border:1px solid #bf996a;border-radius:2px;
+ box-shadow:inset 0 0 0 1px #33271c,0 2px 3px #100b1b99;text-shadow:0 1px #2f1a18;
+}
+#stage #room .neon565 .tape565 .brass-text565::before{display:none}
+#stage #room .neon565 .tape565 .cartridge-genre568{font:400 .88em/1.15 var(--voice54,var(--pen54));color:#f7d6a3;letter-spacing:.015em;white-space:nowrap}
+#stage #room .neon565 .glass-case565 .brass-text565,
+#stage #room .neon565 .launch565 .brass-text565,
+#stage #room .neon565 .stool565 .brass-text565{
+ background:linear-gradient(180deg,#89603b,#53301d 65%,#795133);border:1px solid #c9a66a;border-radius:3px;
+ box-shadow:inset 0 0 0 1px #38251b,0 1px 3px #140b17a0;text-shadow:0 1px #2e1813;
+}
+#stage #room .neon565 .glass-case565 .brass-text565::before,
+#stage #room .neon565 .launch565 .brass-text565::before,
+#stage #room .neon565 .stool565 .brass-text565::before{display:none}
+#stage #room .neon565[data-art=portrait] .rack-label565{font-size:clamp(12px,3.15vw,18px);min-height:0}
+#stage #room .neon565[data-art=portrait] .tape565 .brass-text565{top:108%;font-size:clamp(12px,3.1vw,18px)}
+#stage #room .neon565[data-art=portrait] .tape565 .cartridge-genre568{font-size:.88em}
+
+/* Keep the action above the horizon, in the same moving screen on either side. */
+:is(.neon565,.quay565) .crt565[data-preview=rally] img{
+ object-fit:cover;object-position:50% 89%;background:#192947
+}
+:is(.neon565,.quay565) .crt565[data-preview=rally]::after{
+ box-shadow:inset 0 0 11px #0c122d85;
+ background:linear-gradient(144deg,#ffe4c520,transparent 32% 90%,#1b244c44),
+ repeating-linear-gradient(0deg,#040c2010 0 1px,transparent 1px 3px)
+}
+.quay565 .crt565::after{box-shadow:inset 0 0 4px #080c2d77!important;background:none!important}
+.pad-light569{
+ position:absolute;top:55.6%;left:45.4%;width:2.3%;height:1.7%;border-radius:50%;
+ translate:-50% -50%;opacity:0;pointer-events:none;
+ background:#ecffde;box-shadow:0 0 .4em .12em #44ffda,0 0 .9em .2em #49f4ff;
+}
+.pad-light569.b{left:44.75%;top:57.6%}
+[data-art=portrait] .pad-light569{top:63.1%;left:41.95%;width:3.35%;height:.76%}
+[data-art=portrait] .pad-light569.b{left:41.5%;top:64.2%}
+@media(prefers-reduced-motion:no-preference){
+ .playing-intro567::before,.playing-intro567::after{
+   content:"";position:absolute;inset:0;background:inherit;pointer-events:none;
+ }
+ .playing-intro567::before{background-image:url(townplay-568.png);clip-path:url(#widePad569)}
+ .playing-intro567::after{
+   clip-path:url(#wideArm569);transform-origin:40% 62.55%;
+   animation:tap-wrist569 3.9s ease-in-out infinite
+ }
+ [data-art=portrait] .playing-intro567::before{background-image:url(townplay-phone-568.png);clip-path:url(#tallPad569)}
+ [data-art=portrait] .playing-intro567::after{clip-path:url(#tallArm569);transform-origin:33.82% 67.71%}
+ .playing-intro567.has-noticed::after{animation-play-state:paused}
+ .playing-intro567:not(.has-noticed) .pad-light569{animation:arcade-tap569 3.9s linear infinite}
+ .playing-intro567:not(.has-noticed) .pad-light569.b{animation-name:arcade-accent569}
+ @keyframes tap-wrist569{
+   0%,29%,74%,100%{transform:rotate(-2deg)}
+   9%,19%,55%,65%,84%{transform:rotate(-3.6deg)}
+   14%,22%,60%,69%,89%{transform:rotate(0)}
+ }
+ @keyframes arcade-tap569{0%,12%,18%,20%,26%,58%,65%,100%{opacity:0}14%,22%,60%{opacity:.8}}
+ @keyframes arcade-accent569{0%,67%,74%,87%,95%,100%{opacity:0}69%,89%{opacity:.8}}
+}
+/* The rack already has a painted wooden header. Letter it directly. */
+#stage #room .neon565 .rack-label565{
+ left:18.9%;top:28.7%;background:none;box-shadow:none;border:0;padding:0;
+ text-shadow:0 1px 2px #3e1009,0 0 4px #26080c;color:#fff2c6
+}
+#stage #room .neon565[data-art=portrait] .rack-label565{left:42%;top:15.2%}
+#stage #room .neon565 .stool565 .brass-text565,
+#stage #room .neon565 .launch565 .brass-text565{
+ background:none;box-shadow:none;border:none;color:#ffe6b1;
+ text-shadow:0 1px 1px #170710,0 1px 4px #230716,0 0 7px #0e0616
+}
+#stage #room .neon565 .stool565 .brass-text565{top:19%;color:#fff7d8}
+#stage #room .neon565 .stool565[aria-pressed=true] .brass-text565{visibility:hidden}
+#stage #room .neon565[data-art=portrait] .stool565 .brass-text565{top:16%}
+#stage #room .neon565[data-art=portrait] .game-wish566 .wish-caption566{writing-mode:vertical-rl;top:92%;right:28%;letter-spacing:.105em}
+#stage #room .neon565 .launch565 .brass-text565{top:53%;font-size:clamp(14px,min(1.48vw,2.5vh),24px)}
+#stage #room .neon565[data-art=portrait] .launch565 .brass-text565{font-size:clamp(14px,4.1vw,20px)}
+#stage .neon565 .host-line565{left:34.4%;top:42.6%;width:max-content;max-width:17.6%;white-space:normal;text-wrap:balance;line-height:1.45}
+#stage .neon565[data-art=portrait] .host-line565{left:22%;top:55%;width:max-content;max-width:38.5%;line-height:1.4;font-size:clamp(12px,3.25vw,17px)}
+#stage .neon565[data-art=portrait] .host-line565::after{left:47%}
+@media(max-height:490px){
+ #stage .quay565 .quay-voice565{min-height:26px;font-size:13px;bottom:8px}
+}
+
+#stage .neon565[data-art=landscape] .host-line565::after{left:37%}
+#stage .neon565[data-art=portrait] .host-line565:lang(en){max-width:57%;left:31%}
+#stage .neon565[data-art=portrait] .host-line565:lang(en)::after{left:27%}
+#stage #room .neon565[data-art=portrait] .game-wish566 .wish-caption566:lang(en){letter-spacing:.02em}
+#stage .quay565 .porch569 .glass565{box-shadow:none}
+#stage .quay565 .porch569 :is(.crt565 img,.crt565 video){image-rendering:auto}
+@media(min-aspect-ratio:93/100) and (max-aspect-ratio:4/3){
+ #stage #room .neon565[data-art=landscape] .rack-label565{font-size:1.14vw}
+ #stage .neon565[data-art=landscape] .host-line565{font-size:clamp(12px,1.48vw,17px)}
+}
+
+#stage .quay565.crossing569 .pw-town-paint{background:#220f12!important}
+#stage .quay565.crossing569 .pw-town-paint::after,
+#stage .quay565.crossing569 :is(.town-entry,.town-felt,.quay-voice565,#guest){visibility:hidden}
+#stage .quay565.crossing569 .porch569::after{display:none}
+@media(min-aspect-ratio:4/3){
+ #stage .neon565 .host-line565{padding-inline:.7em}
+}
+@media(prefers-reduced-motion:reduce){
+ #stage .quay565 .porch569 *{animation:none!important;transition:none!important}
+}

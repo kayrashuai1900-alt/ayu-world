@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 968 298" preserveAspectRatio="none">
+ <defs>
+  <linearGradient id="summer" x2="0" y2="1"><stop stop-color="#0d5a99"/><stop offset=".31" stop-color="#74ccdd"/><stop offset=".56" stop-color="#fff2af"/><stop offset=".57" stop-color="#36b4b8"/><stop offset="1" stop-color="#18437c"/></linearGradient>
+  <linearGradient id="autumn" x2="0" y2="1"><stop stop-color="#482b62"/><stop offset=".30" stop-color="#db5e65"/><stop offset=".54" stop-color="#ffbb59"/><stop offset=".58" stop-color="#c54954"/><stop offset=".98" stop-color="#1b235a"/></linearGradient>
+  <linearGradient id="winter" x2="0" y2="1"><stop stop-color="#152753"/><stop offset=".36" stop-color="#3157a9"/><stop offset=".58" stop-color="#9eebed"/><stop offset=".60" stop-color="#5cadce"/><stop offset="1" stop-color="#1a477c"/></linearGradient>
+  <radialGradient id="lit"><stop stop-color="#fffcd0"/><stop offset=".32" stop-color="#ffe588" stop-opacity=".65"/><stop offset=".97" stop-color="#ffe085" stop-opacity="0"/></radialGradient>
+  <path id="cape" d="M0 174L0 113 23 128 30 126 67 146 83 141 116 163 134 170 170 155 198 139 210 142 226 128 242 134V173L178 170 120 172Z"/>
+  <g id="sea">
+   <path fill="currentColor" d="M125 174l66 2-75 4 28-4ZM99 184l72-1 18 2-76 3Zm47 9 39-4-3 5-27 1-48 5 26-5zm-43 18 31-5 4 4 19-5 33-2-40 11Zm24 6 17 4 37-5-11 5-23 4-43-5Zm27 13 14-1-5 4-17 7-20-8Zm-46 21 31-6 14 5 43-4-40 10-21-6ZM25 182l29 6 12-2-40-7Zm183 27 27-1-17 6-18-1ZM53 207l19 7 35-13-32 9Zm64 53-17-3-13 1 11 1Z"/>
+   <path stroke="#ecf9e4" stroke-linecap="round" fill="none" opacity=".6" stroke-width="1.7" d="M45 176l24 5 30 0M139 192l17 2m20 15 19-7 26 2M150 225l16-6 8 4M80 196l29 2M105 240l24-6 10 3M196 243l14-9 23 1"/>
+  </g>
+  <path id="cloud" fill="currentColor" d="M8 29L11 23Q20 19 34 23C35 14 46 10 50 14Q65-7 76 10 84 5 90 19L110 23 104 26 48 27 29 31ZM112 30h12l-6 3Z"/>
+  <g id="petals" fill="#ffbfaf"><path d="M-3 4Q-23-1-17-9L-12-7-11-13Q1-9-3 4ZM0 2Q-11-16-1-18L4-14 8-18Q16-5 0 2ZM2 2Q19-13 20-4L17-1 21 3Q15 13 2 2ZM-3 2Q4 18-4 18L-9 15-13 17Q-17 8-3 2Z"/><circle r="5" fill="#fff4ae"/></g>
+  <path id="fir" fill="#163661" d="M-14 0-4-18-11-16-3-31-8-30 0-52 9-31 5-33 12-16 6-18 16 0Z"/>
+ </defs>
+ <!-- Spring keeps the moonlight of the original painting, with a flowering branch. -->
+ <path d="M221 16Q192 64 128 56M191 41Q173 48 153 1M161 55Q132 65 124 87M203 37L191 77" stroke="#392443" fill="none" stroke-width="5"/>
+ <use href="#petals" transform="translate(177 39) rotate(12) scale(.76)"/><use href="#petals" transform="translate(193 74) rotate(7) scale(.62)"/>
+ <use href="#petals" transform="translate(127 59) scale(.49)"/><use href="#petals" transform="translate(143 65) scale(.54)"/>
+ <g transform="translate(242)">
+  <path fill="url(#summer)" d="M0 0h242v298H0z"/>
+  <circle fill="url(#lit)" cx="139" cy="78" r="64"/><circle fill="#fff9bc" cx="139" cy="78" r="24"/>
+  <use href="#cloud" color="#fff6d3" x="24" y="75"/><use href="#cloud" color="#ffe2ae" x="146" y="91"/>
+  <use href="#cape" fill="#107986"/><use href="#sea" color="#fff1a4"/>
+  <path d="M148 132v45l-31-4ZM153 144l17 29-17 3" fill="#fff9d2"/><path fill="#952f26" d="M119 178l50-1-6 6h-39Z"/>
+  <path stroke="#204565" d="M155 112q7-4 11 1 2-5 8-6M102 122q5-1 8 3 3-5 8-4" stroke-width="2.5" fill="none"/>
+ </g>
+ <g transform="translate(484)">
+  <path fill="url(#autumn)" d="M0 0h242v298H0z"/>
+  <circle fill="url(#lit)" cx="148" cy="136" r="75"/><circle fill="#fff5b1" cx="148" cy="136" r="32"/>
+  <path fill="#fdd498" d="M19 88l98-3-41 6-58-2Zm148 39 68-7-35 10-72 2Zm-91 9 48 3 28 2-73-1Z"/>
+  <use href="#cape" fill="#472f55"/><use href="#sea" color="#ffdb78"/>
+  <path fill="#141f4b" d="M6 172l68-19 9 5 28 6-8 9Zm161 4 75-28v27Z"/>
+ </g>
+ <g transform="translate(726)">
+  <path fill="url(#winter)" d="M0 0h242v298H0z"/>
+  <path d="M81 108Q110-5 164 50C190 73 220 74 244 5" stroke="#5bead1" opacity=".36" stroke-width="24" fill="none"/>
+  <path d="M79 121Q103 9 159 51T246 47" stroke="#62ffcb" opacity=".79" stroke-width="3" fill="none"/>
+  <circle r="45" cx="130" cy="87" fill="url(#lit)" opacity=".47"/>
+  <path fill="#f6ffff" d="M137 66Q118 92 149 96C119 129 89 72 137 66Z"/>
+  <path fill="#3679a6" d="M0 165l67-46 8 7 27-28 11 13 11-2 24 35 36-27 47 31 11-3v30H0Z"/>
+  <path fill="#e7faff" d="M75 126l27-28 11 13 10-2 18 26-19-16-12 7-9-12ZM157 137l27-20 22 14-17-5-3 7-9-6Z"/>
+  <use href="#cape" fill="#2a5984"/><use href="#sea" color="#c6faff"/>
+  <path d="M0 236l34 8 31 8 46 3 43 10 33-23 17-6 38-7v69H0Z" fill="#bfd9ec"/>
+  <use href="#fir" x="44" y="242"/><use href="#fir" x="74" y="260"/><use href="#fir" x="187" y="261"/><use href="#fir" x="216" y="246"/>
+ </g>
+</svg>

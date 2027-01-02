@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 360" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="sky" x2=".035" y2="1">
+      <stop stop-color="#213770"/><stop offset=".19" stop-color="#7b5075"/><stop offset=".42" stop-color="#fc8055"/><stop offset=".54" stop-color="#ffd57d"/><stop offset="1" stop-color="#ffd6ab"/>
+    </linearGradient>
+    <linearGradient id="sea" x2=".06" y2="1">
+      <stop stop-color="#c76e6b"/><stop offset=".18" stop-color="#ed9860"/><stop offset=".55" stop-color="#566093"/><stop offset="1" stop-color="#122c64"/>
+    </linearGradient>
+    <linearGradient id="road" x2="0" y2="1">
+      <stop stop-color="#bc685f"/><stop offset=".5" stop-color="#493f61"/><stop offset="1" stop-color="#181c49"/>
+    </linearGradient>
+    <linearGradient id="enamel" x2=".02" y2="1">
+      <stop stop-color="#fffaa6"/><stop offset=".09" stop-color="#ffb057"/><stop offset=".24" stop-color="#f5613c"/><stop offset=".6" stop-color="#de342f"/><stop offset="1" stop-color="#8a1931"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#ffea77"/><stop offset=".52" stop-color="#ffb537" stop-opacity=".55"/><stop offset="1" stop-color="#ff9b33" stop-opacity="0"/>
+    </radialGradient>
+    <g id="line" stroke="#fff0a2">
+      <path d="M255 194l-15 8" stroke-width="2"/><path d="M226 209l-25 13" stroke-width="4"/>
+      <path d="M181 235l-39 20" stroke-width="7"/><path d="M111 274L36 314" stroke-width="10"/>
+    </g>
+    <g id="rivet"><path fill="#1a2354" d="M-4 0l2-44h5L4 0Z"/><path d="M-1-33v-9" stroke="#ffdb72" stroke-width="6"/></g>
+    <g id="palm">
+      <path d="M2 40Q0-10 17-56" stroke="#2e2240" stroke-width="7" fill="none"/>
+      <path d="M17-56q-38 0-45 26 9-9 20-11l-3-5 8 3 21-10Q-8-73-37-57q16-1 21 4l2-3 5 3L17-56q-11-27-40-16 18 0 24 11l2-5 3 5 11 5Q21-96 56-79 39-78 32-67l-4-4 1 5-12 10Q44-73 61-39L28-53l-4-7 1 6L17-56q31 11 16 39l-7-24-5-3Z" fill="#1c2452"/>
+    </g>
+  </defs>
+  <style>
+    .speed{transform-origin:270px 187px}
+    @media (prefers-reduced-motion:no-preference){
+      .wheel{animation:sway 5.1s ease-in-out infinite alternate}
+      .car{animation:bob .62s ease-in-out infinite alternate}
+      .speed{animation:pass 1.5s cubic-bezier(.69,.18,.91,.45) infinite}
+      .pair{animation-delay:-.75s}
+      .cloud{animation:drift 14s ease-in-out infinite alternate}
+      .light{animation:shimmer 1s ease-in-out infinite alternate}
+    }
+    @keyframes pass{0%{transform:scale(.13);opacity:.1}15%{opacity:1}100%{transform:scale(2);opacity:1}}
+    @keyframes sway{0%,100%{transform:translate(-18px,-2px)}40%{transform:translate(13px,0)}77%{transform:translate(7px,3px)}}
+    @keyframes bob{0%{transform:translateY(1px)}35%{transform:translateY(-1.5px)}55%{transform:translateY(.5px)}100%{transform:translateY(-1px)}}
+    @keyframes drift{to{transform:translateX(-44px)}}@keyframes shimmer{to{opacity:.47}}
+  </style>
+  <rect width="540" height="360" fill="url(#sky)"/>
+  <circle cx="267" cy="157" r="151" fill="url(#glow)"/>
+  <circle cx="267" cy="157" r="58" fill="#fff8af"/>
+  <g class="cloud" fill="#ffa96a">
+    <path d="M-14 92q65-19 108-15 43-16 83 5h32L78 93ZM312 74q46-12 93-10l42-9 87 8 104 2Zm75 26 114-11 126 9Z"/>
+    <path d="M61 107l97-6 74 2-88 4ZM232 60l67-4-7 4Z" fill="#ffde8c"/>
+  </g>
+  <path fill="#845164" d="M0 127l103 15 31-7 41 23 43-6 35 18 106-36 62 12 74-30 45 18v56H0Z"/>
+  <path d="M0 164h540v178H0Z" fill="url(#sea)"/>
+  <path d="M235 168l59-2-13 3h-46l-23 5h91l-3 3-53-1-33 7 66-5 32 3-58 3h-52l23-6-10 1" fill="#fff389"/>
+  <path d="M0 124L81 150 109 143 130 148 165 174 210 181 211 204 0 276ZM540 109l-73 42-17-8-58 34-76 11 106 24 118 10Z" fill="#25335c"/>
+  <path d="M-166 361L267 187 749 361Z" fill="url(#road)"/>
+  <path d="M-24 310L263 188 -22 333ZM574 305L278 189 564 326Z" fill="#ffd786"/>
+  <g class="speed"><use href="#rivet" transform="translate(100 250)"/><use href="#rivet" transform="translate(440 250)"/><use href="#palm" transform="translate(108 200)"/><use href="#palm" transform="translate(432 202) scale(-1 1)"/></g>
+  <g class="speed pair"><use href="#rivet" transform="translate(100 250)"/><use href="#rivet" transform="translate(440 250)"/><use href="#palm" transform="translate(108 200)"/><use href="#palm" transform="translate(432 202) scale(-1 1)"/></g>
+  <path stroke="#fff2bd" stroke-width="5" stroke-dasharray="33 100" d="M-26 352L265 188M559 351L275 188" fill="none" class="light"/>
+  <g class="wheel">
+    <ellipse cx="270" cy="319" rx="119" ry="13" fill="#101331" opacity=".84"/>
+    <g class="car" stroke="#461c30" stroke-width="4">
+      <rect x="183" y="276" width="32" height="47" rx="6" fill="#061329"/>
+      <rect x="325" y="276" width="32" height="47" rx="6" fill="#061329"/>
+      <path d="M178 270l22-12 20-38q5-8 50-8t50 8l20 38 22 12-6 40-172 1Z" fill="url(#enamel)"/>
+      <path d="M227 224q44-8 86 0l16 30H211Z" fill="#192646"/>
+      <path d="M234 226l-12 23h8l14-23m10-1-11 23" stroke="#fcad6f" opacity=".6"/>
+      <path d="M179 267h182l3 4-187 2Z" fill="#ff9f4c"/>
+      <path d="M187 281h166v17H187Z" fill="#431b30"/>
+      <path d="M190 305h160" stroke="#ee603c"/>
+      <path d="M194 287h31m90 0h31" stroke="#ff7134" stroke-width="10"/>
+      <path d="M194 287h27m96 0h26" stroke="#fff079" stroke-width="4"/>
+      <path d="M254 286h32v10h-32Z" fill="#fff5b5" stroke-width="1"/>
+      <path d="M207 309h13m100 0h13" stroke="#1b192b" stroke-width="6"/>
+    </g>
+    <g class="light"><circle cx="207" cy="289" r="30" fill="url(#glow)"/><circle cx="333" cy="289" r="30" fill="url(#glow)"/></g>
+  </g>
+</svg>
