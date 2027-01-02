@@ -10,7 +10,7 @@ export function makeSky() {
     vertexShader: `varying vec3 vD; void main(){ vD=position; vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.); gl_Position=p.xyww; }`,
     fragmentShader: LIGHT + /* glsl */`
 varying vec3 vD;
-uniform vec3 uZen,uMid,uLow,uEdge,uHalo,uCl,uCd,uDisc,uMoonDir; uniform float uCa,uStar,uAur,uMoon;
+uniform vec3 uZen,uMid,uLow,uEdge,uHalo,uCl,uCd,uDisc,uMoonDir; uniform float uCa,uStar,uAur,uMoon,uOver;
 float stars(vec3 d, float den, float sz){
   vec3 a=abs(d); vec2 uv; float f;                       // 贴在一个方盒子上，不会在头顶挤成一团
   if(a.y>a.x&&a.y>a.z){uv=d.xz/a.y;f=1.;}else if(a.x>a.z){uv=d.yz/a.x;f=2.;}else{uv=d.xy/a.z;f=3.;}
@@ -39,7 +39,7 @@ void main(){
     float lit=clamp((n-n2)*5.+.52,0.,1.);
     vec3 cc=mix(uCd,uCl,lit); cc+=uHalo*pow(sd,8.)*.55;
     c=mix(c,cc,k*uCa*1.25);
-    float e=fbm(vec2(atan(d.x,-d.z)*5.5+uTime*.002,y*34.+2.)); float band=smoothstep(.50,.72,e)*smoothstep(.02,.055,y)*smoothstep(.24,.08,y);
+    float e=fbm(vec2(atan(d.x,-d.z)*5.5+uTime*.002,y*34.+2.)); float band=smoothstep(.50,.72,e)*smoothstep(.02,.055,y)*smoothstep(.24,.08,y)*smoothstep(3.10,2.60,abs(atan(d.x,-d.z)));
     c=mix(c,mix(uCd,uCl,az)+uHalo*pow(sd,10.)*.4,band*uCa*.75);
   }
   // 太阳
@@ -64,7 +64,19 @@ void main(){
       vec3 cl=mix(vec3(.20,.78,.48),vec3(.36,.34,.80),smoothstep(.04,.36,h));
       a+=cl*v*ray*m;
     }
-    c+=a*uAur*.34;
+    c+=a*uAur*.34*smoothstep(3.10,2.35,abs(ang));      // 正南是角度的接缝，极光在那一段收住
+  }
+  // 躺在阁楼床上往上看：极光正好漫过头顶，两道弯弯的光带，光丝朝着天顶
+  if(uOver*uAur>.01&&y>.2){
+    vec2 q=d.xz/y; vec3 a=vec3(0.);
+    for(int i=0;i<2;i++){
+      float fi=float(i), u=q.x*(1.05+fi*.3)+fi*3.1+.22*sin(q.x*2.3+uTime*.06+fi);
+      float e0=-(1.18-.62*fi)+.30*sin(u*1.6+uTime*.075+fi*1.7)+.10*sin(u*4.1-uTime*.12), h=q.y-e0;
+      float ray=.50+.50*vnoise(vec2((q.x-q.y*.10)*17.+uTime*.30,fi*9.)); ray*=.55+.60*vnoise(vec2(q.x*5.-uTime*.16,fi*5.+uTime*.05));
+      float v=smoothstep(-.03,.07,h)*exp(-max(h,0.)*(2.7-fi*.5));
+      a+=mix(vec3(.20,.80,.50),vec3(.42,.34,.82),smoothstep(.10,.85,h))*v*ray*(.72+.4*vnoise(vec2(u*1.1+uTime*.04,fi*3.)));
+    }
+    c+=a*uAur*uOver*.62*smoothstep(.2,.42,y);
   }
   // 月亮
   if(uMoon>.01){ float md=dot(d,uMoonDir); c+=vec3(.95,.97,1.)*smoothstep(.99990,.99994,md)*2.2*uMoon+vec3(.42,.52,.80)*(pow(max(md,0.),160.)*.30+pow(max(md,0.),14.)*.07)*uMoon; }

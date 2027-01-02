@@ -1,0 +1,52 @@
+/* 手机上的字号：横竖都算。阿鱼 12-31 定的：手机上的字不要太大。放在最后加载，盖过前面的 */
+@media (max-width:700px),(max-height:500px) and (pointer:coarse){
+  /* 画面上的字：左上角一行，右上角几个小图标，底下正中一条 */
+  #veil p{font-size:17px}
+  #top{padding-left:max(6px,env(safe-area-inset-left));padding-right:max(4px,env(safe-area-inset-right))}
+  #time{font-size:15px;padding:0 10px}#time span{font-size:13px}#time i{margin:0 8px;height:11px}
+  #top nav>*{min-width:38px;padding:0 7px;font-size:13.5px}
+  #foot{bottom:max(10px,env(safe-area-inset-bottom));padding:0 16px}
+  #cap{font-size:15px;line-height:1.6}#hint{font-size:13px}
+  #ways button,#ways a{font-size:14px;padding:0 11px}#ways #fwd{font-size:15px}
+  /* 一行放不下时，顺手的去处自己站一行，「出门」和「往前走」还在一起 */
+  #side:not(:empty){flex:1 0 100%;order:-1;justify-content:center}#side:not(:empty)>*{min-height:38px}
+  .hot{font-size:13.5px}.say{font-size:15px;padding:7px 13px 6px}
+  #picks{gap:7px}.pick{font-size:14px;padding:6px 14px 5px}
+  .x{font-size:14px}.btn{font-size:16.5px}.link{font-size:15.5px}
+  /* 点开的页 */
+  .print figcaption{font-size:17.5px}
+  .leaf{font-size:16px}.leaf h2{font-size:22.5px}.leaf h3{font-size:20px}.leaf .when{font-size:14px}.leaf .big{font-size:18px}.leaf .end{font-size:18px}
+  .sheet .ink{font-size:16px}.sheet .mew{font-size:14.5px}.sheet.tale h2{font-size:22px}.sheet.tale p{font-size:16px}.sheet.last .years,.sheet.last .stay{font-size:20px}
+  .toolbox header{font-size:16.5px}.reel p{font-size:18px}
+  .cine .tabs button,.under .cine .tabs button{font-size:15.5px}.cine .head h2{font-size:19px}.frame b{font-size:15px}
+  .now h3{font-size:19px}.now .q{font-size:15px}
+  .letter{font-size:17px}.letter h2{font-size:23px}.letter textarea,.letter input[type=text]{font-size:17px}.letter .state{font-size:16px}
+  .card h2{font-size:24px}.card .one{font-size:17.5px}.card dl{font-size:14.5px}.card dt{font-size:16px}
+  .journal h2{font-size:23px}.journal h3{font-size:18px}.journal p,.journal textarea{font-size:16.5px}
+  #thing .note{font-size:17px}
+  #thing .quote blockquote{font-size:19px}#thing .quote h2{font-size:23px}#thing .quote li{font-size:16.5px}#thing .quote .sub{font-size:14px}
+  #thing .shelf p{font-size:16.5px}#thing .spine{font-size:16.5px}
+  #thing .radio h2{font-size:20px}#thing .radio a{font-size:16px}
+  #thing .told .words,#thing .catch .words,#thing .town .words,#thing .tvp .words{font-size:16.5px}
+  #thing .told .words h2,#thing .catch .words h2,#thing .album h2{font-size:22.5px}
+  #thing .plank{font-size:16.5px}
+  #thing .sign .tell h2{font-size:24px}#thing .sign .tell p{font-size:17px}
+  #thing .stall>p{font-size:18px}#thing .tag b{font-size:18.5px}
+  #thing .album .print figcaption{font-size:14.5px}
+  #thing .town h2,#thing .tvp h2{font-size:22.5px}
+  #thing .squish{font-size:18px}#thing .post .back{font-size:17px}
+  #thing .mapp h2{font-size:23px}#thing .road button{font-size:15.5px}
+  #newsp h2{font-size:15px}#newsp .what{font-size:15.5px}#newsp .go{font-size:14px}#thing .newsc h2{font-size:22px}
+  /* 书墙、电脑屏幕、和阿鱼说话 */
+  #thing .lib h2{font-size:23px}#thing .lib .hint,#thing .lib .lbl{font-size:14.5px}.spine,#thing .lib .spine{font-size:15.5px}.spine.add{font-size:14.5px}#thing .reading .shelfback .link{font-size:15px}
+  #thing .onscreen h2{font-size:21px}#thing .onscreen h3{font-size:17.5px}#thing .onscreen .foot{font-size:15.5px}
+  #thing .ask h2{font-size:20px}
+  /* 已经在手机上了，用不着扫码 */
+  #thing .qr,#thing .scanw{display:none}
+  /* 键盘弹出来时让出位置 */
+  .thing{padding-bottom:calc(max(20px,env(safe-area-inset-bottom)) + var(--kb,0px))}
+  #thing .rooms h2{font-size:18px}#thing .rooms .grid button{font-size:15.5px}
+  /* 书墙：两排书一屏看得全 */
+  #thing .lib{gap:8px}#thing .lib .rack{min-height:0;padding:10px 10px 0;border-bottom-width:10px}#thing .lib .spine{height:calc(var(--h)*.84);padding:10px 0 9px}:lang(en) #thing .lib .spine{height:calc(var(--h)*.96);font-size:13.5px}#thing .lib .lbl{gap:.1em;line-height:1.45}#thing .lib .spine .by{font-size:11px}
+  #thing .ask{height:min(560px,calc(100dvh - 90px - var(--kb,0px)))}
+}

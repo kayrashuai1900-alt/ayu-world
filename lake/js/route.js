@@ -1,32 +1,28 @@
-// 一条路，十一站。镜头就是来客的眼睛：一次手势走一站，天色跟着往前走。
+// 一条路，八站。镜头就是来客的眼睛：一次手势走一站。
 import * as THREE from '../vendor/three.module.js';
 
 // cam [x, 眼睛离地多高, z]（abs 为真时第二个数是绝对高度），look 看向哪里
+// 路上、路口、院子，进屋，在窗边坐下。想出去走走：码头、苏七镇、露天电影，再回屋。
 export const STOPS = [
-  { id: 'road',   cam: [11.4, 1.35, 63.5], look: [1.2, 5.8, 36], fov: 37, sr: 36, sd: 24, camP: [11.3, 1.35, 63.2], lookP: [0.4, 6.4, 40.4], fovP: 76 },
+  { id: 'road',   cam: [11.4, 1.35, 63.5], look: [1.2, 9.6, 36], fov: 47, sr: 36, sd: 24, camP: [11.3, 1.5, 70], lookP: [2.4, 7.4, 40], fovP: 78 },
   { id: 'cross',  cam: [10.9, 1.55, 40.6], look: [9.4, 5.0, 32.2], fov: 40, sr: 16, sd: 9, camP: [10.5, 1.6, 44.6], lookP: [9.9, 5.4, 32], fovP: 70 },
-  { id: 'yard',   cam: [3.5, 1.50, 9.3], look: [-2.3, 3.25, 5.0], fov: 34, sr: 14, sd: 8, camP: [3.6, 1.5, 9.6], lookP: [-2.4, 3.5, 5.0], fovP: 56 },
-  { id: 'porch',  cam: [3.95, 3.72, -.9], abs: 1, look: [2.55, 3.2, -3.6], fov: 36, sr: 8, sd: 3, camP: [4.0, 3.8, -.5], lookP: [2.6, 3.25, -3.6], fovP: 52 },
-  { id: 'desk',   cam: [17.55, 1.62, -5.2], look: [19.5, 2.72, -7.9], fov: 37, sr: 10, sd: 4, camP: [16.7, 1.5, -4.1], lookP: [19.5, 3.2, -8.0], fovP: 56 },
+  { id: 'yard',   cam: [8.7, 1.5, 6.9], look: [9.9, 3.72, -.2], fov: 40, sr: 12, sd: 6, camP: [9.0, 1.5, 7.6], lookP: [9.95, 3.8, -.2], fovP: 62 },
+  { id: 'home',   cam: [9.78, 4.12, -1.2], abs: 1, look: [8.2, 3.7, -8.2], fov: 66, sr: 7, sd: 2.2, camP: [9.95, 4.1, -.95], lookP: [8.7, 4.2, -8.2], fovP: 92 },
+  { id: 'seat',   cam: [6.15, 3.80, -7.76], abs: 1, look: [9.6, 3.72, -12.5], fov: 60, sr: 8, sd: 3, camP: [6.15, 3.80, -7.72], lookP: [8.2, 3.9, -12.5], fovP: 84 },
   { id: 'dock',   cam: [7.25, 2.15, -16.4], abs: 1, look: [2.9, 1.3, -30], fov: 40, sr: 20, sd: 10, fovP: 60 },
   { id: 'town',   cam: [-8.75, 1.95, -24.95], abs: 1, look: [-12.75, .78, -26.75], fov: 34, sr: 6, sd: 4.4, camP: [-8.1, 2.1, -24.6], fovP: 50 },
-  { id: 'games',  cam: [-11.1, 1.35, -4.3], look: [-14.1, 1.75, -7.0], fov: 38, sr: 8, sd: 4, camP: [-10.6, 1.45, -3.7], fovP: 56 },
   { id: 'cinema', cam: [-13.6, 1.5, 7.6], look: [-27.1, 3.3, .65], fov: 33, sr: 16, sd: 8, camP: [-19.4, 1.5, 2.9], lookP: [-27.1, 3.9, .65], fovP: 52 },
-  { id: 'dinner', cam: [-3.24, 1.12, .56], look: [-5.6, 2.55, -1.9], fov: 44, sr: 8, sd: 3, camP: [-2.9, 1.2, .9], lookP: [-4.15, 2.72, -1.5], fovP: 62 },
-  { id: 'dawn',   cam: [5.0, 1.6, 17.6], look: [8.7, 3.9, -1.0], fov: 38, sr: 28, sd: 14, camP: [7.2, 1.6, 17], lookP: [9.4, 4.4, -1], fovP: 56 },
 ];
+export const HOME = 3, SEAT = 4, DOCK = 5, TOWN = 6, CINEMA = 7;
 // 两站之间怎么走：中间经过的点 [x, z, 眼高, 是否绝对高度]
 export const LEGS = [
   { via: [[10.9, 52], [10.6, 45]] },
-  { via: [[9.6, 35], [8.2, 26], [6.6, 17], [5.6, 12]] },
-  { via: [[4.2, 6.6], [4.9, 3.0], [4.9, .6, 1.45]] },
-  { via: [[5.4, 1.1, 1.5], [9.6, 2.3], [14.6, 1.4], [16.4, -1.8]] },
-  { via: [[14.4, -8.6], [10.4, -11.8], [8.6, -13.3, 1.55], [7.9, -14.4, 2.15, 1]] },
+  { via: [[9.6, 35], [8.5, 26], [7.7, 17], [8.2, 11]] },
+  { via: [[9.5, 3.4], [9.93, 1.0, 4.02, 1], [9.96, -.2, 4.06, 1], [9.9, -.7, 4.1, 1]], dur: 5.4 },
+  { via: [[9.9, -3.3, 4.08, 1], [9.75, -5.4, 4.06, 1], [8.9, -6.3, 4.02, 1], [8.2, -6.42, 3.98, 1], [7.2, -6.9, 3.9, 1]], near: 1, dur: 6.2 },
+  { via: [[8.0, -9], [7.9, -14.4, 2.15, 1]], fade: 1, dur: 6 },
   { via: [[6.35, -19.2, 2.15, 1], [3.5, -19.1, 1.2, 1], [-2.6, -22.0, 1.35, 1]], boat: [.46, 1] },
-  { via: [[-10.4, -21.2, 1.3, 1], [-12.3, -16.2, 1.2, 1], [-12.3, -13.2], [-12.0, -8.6]], boat: [0, .52] },
-  { via: [[-11.6, .2], [-13.2, 4.6]], near: 1 },
-  { via: [[-12.5, 3.8], [-8.2, 3.0], [-5.0, 2.0]] },
-  { via: [[-1.5, 3.6, 1.6], [3.0, 9.5, 1.6]], fade: 1, dur: 7 },
+  { via: [[-10.4, -21.2, 1.3, 1], [-12.3, -16.2, 1.2, 1], [-12.3, -13.2], [-12.0, -8.6], [-11.4, -3.2], [-12.0, 1.4], [-13.2, 4.6]], boat: [0, .33], dur: 9 },
 ];
 export const MOOR = { p: [3.0, -19.2], f: [-.900, -.435] };
 
@@ -43,8 +39,20 @@ export function makeRail(H, portrait) {
     return { ...l, curve, len, dur: l.dur || Math.max(3.0, Math.min(7.5, len / 3.4 + 1.2)) };
   });
   const qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), qf = new THREE.Quaternion(), p2 = new THREE.Vector3();
-  // k：0 到 10 的连续位置。整数就是站在某一站。
-  function pose(k, out) {
+  // k：0 到 7 的连续位置。整数就是站在某一站。
+  // 往回走（dir < 0）时不是倒着退：先转过身，朝着要去的方向走，到了再转向那一站原来看的地方。
+  const fv = new THREE.Vector3(), eu = new THREE.Euler(0, 0, 0, 'YXZ'), turn = { leg: -1, s: 0 };
+  const yawPitch = q => { fv.set(0, 0, -1).applyQuaternion(q); return [Math.atan2(-fv.x, -fv.z), Math.asin(Math.max(-1, Math.min(1, fv.y)))]; };
+  const arc = (a, b) => { const d = b - a; return Math.atan2(Math.sin(d), Math.cos(d)); };
+  function poseBack(L, i, a, b, t, out) {
+    const s = 1 - t; L.curve.getPointAt(t, out.pos); lookQ(out.pos, a.at, qa); lookQ(out.pos, b.at, qb);
+    L.curve.getPointAt(Math.max(0, t - Math.max(.08, 5 / L.len)), p2); p2.y = out.pos.y - .12; if (p2.distanceToSquared(out.pos) < .01) qf.copy(qa); else lookQ(out.pos, p2, qf);
+    const [yb, pb] = yawPitch(qb), [yf, pf] = yawPitch(qf), [ya, pa] = yawPitch(qa);
+    let d1 = arc(yb, yf); if (turn.leg !== i || s < .02) { turn.leg = i; turn.s = d1 >= 0 ? 1 : -1; } else if (Math.abs(d1) > 2.2 && Math.sign(d1) !== turn.s) d1 += turn.s * Math.PI * 2;   // 接近正背后时，认准一个方向转到底
+    const w1 = sm(0, .42, s), w2 = sm(.54, 1, s), y1 = yb + d1 * w1, p1 = pb + (pf - pb) * w1, yaw = y1 + arc(y1, ya) * w2, pitch = p1 + (pa - p1) * w2;
+    out.quat.setFromEuler(eu.set(pitch, yaw, 0));
+  }
+  function pose(k, out, dir) {
     k = Math.max(0, Math.min(stops.length - 1, k)); const i = Math.min(legs.length - 1, Math.floor(k)), t = k - i;
     if (t < 1e-5 || k >= stops.length - 1) { const s = stops[Math.round(k)]; out.pos.copy(s.pos); lookQ(s.pos, s.at, out.quat); out.fov = s.fov; out.sr = s.sr; out.sd = s.sd; out.speed = 0; return out; }
     const L = legs[i], a = stops[i], b = stops[i + 1];
@@ -52,10 +60,11 @@ export function makeRail(H, portrait) {
       const s = t < .5 ? a : b; out.pos.copy(s.pos); lookQ(s.pos, s.at, out.quat);
       if (t < .5) { out.pos.y += sm(0, .5, t) * .55; } out.fov = s.fov; out.sr = s.sr; out.sd = s.sd; out.speed = 0; return out;
     }
+    if (dir < 0 && !L.near) poseBack(L, i, a, b, t, out); else {
     L.curve.getPointAt(t, out.pos); lookQ(out.pos, a.at, qa); lookQ(out.pos, b.at, qb);
     if (L.near) out.quat.slerpQuaternions(qa, qb, sm(.05, .95, t));
     else { L.curve.getPointAt(Math.min(1, t + Math.max(.08, 5 / L.len)), p2); p2.y = out.pos.y - .12; if (p2.distanceToSquared(out.pos) < .01) qf.copy(qb); else lookQ(out.pos, p2, qf);
-      out.quat.slerpQuaternions(qa, qf, sm(0, .34, t)); out.quat.slerp(qb, sm(.58, 1, t)); }
+      out.quat.slerpQuaternions(qa, qf, sm(0, .34, t)); out.quat.slerp(qb, sm(.58, 1, t)); } }
     const u = sm(.1, .9, t); out.fov = a.fov + (b.fov - a.fov) * u; out.sr = a.sr + (b.sr - a.sr) * u; out.sd = a.sd + (b.sd - a.sd) * u; out.speed = 1; return out;
   }
   // 船：停在码头，或者载着来客
@@ -72,19 +81,16 @@ export function makeRail(H, portrait) {
   return { stops, legs, pose, boat, railPoint };
 }
 
-// 喜多带路：每一段它跑在前面
+// 喜多带路：每一段它跑在前面。进了屋，它回自己的垫子
 export const DOG = {
-  spots: [[5.5, 12], [8.5, 36.3], [-1.3, 6.5], [3.3, -.7, 2.6], [18.0, -6.0], [5.3, -22.2, .64], 'boat', [-12.5, -5.5], [-16.9, 4.7], [-3.79, .86], [8.9, 1.25]],
+  spots: [[8.6, 9], [8.5, 36.3], [8.75, 1.7], [9.0, -4.35, 2.66], [7.5, -4.5, 2.59], [5.3, -22.2, .64], 'boat', [-16.9, 4.7]],
   legs: [
-    [[6.6, 20], [8.4, 29]],
-    [[8.6, 30], [6.8, 20], [4.6, 10]],
-    [[2.6, 5.5], [4.6, 2.4], [4.7, .2, 2.5]],
-    [[5.4, .9], [9.6, 2.4], [14.6, 1.6], [16.6, -2.2]],
-    [[14.5, -9.5], [10, -12.2], [8.5, -13.5, .5], [7.2, -16.5, .64], [6.2, -19.6, .64]],
-    [[6.1, -19.8, .64], [5.2, -19.5, .5], [3.9, -19.4, .22]],
-    [[-12.5, -15.2, .2], [-12.4, -13.4], [-12.8, -9]],
-    [[-14, 0]],
-    [[-12, 3.6], [-6, 2.4]],
+    [[7.9, 18], [8.4, 29]],
+    [[8.6, 30], [7.9, 20], [8.5, 10]],
+    [[9.5, 1.0], [9.95, -.3, 2.59], [9.7, -2.6, 2.59]],
+    [[8.4, -4.4, 2.59]],
     [],
+    [[6.1, -19.8, .64], [5.2, -19.5, .5], [3.9, -19.4, .22]],
+    [[-12.5, -15.2, .2], [-12.4, -13.4], [-12.8, -9], [-12.5, -5.5], [-14, 0]],
   ],
 };

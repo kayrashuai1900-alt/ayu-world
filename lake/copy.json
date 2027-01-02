@@ -1,0 +1,37 @@
+{
+ "news": [
+  {
+   "id": "v31-house",
+   "date": "2027-01-01",
+   "ver": "v3.1",
+   "text": [
+    "湖边的屋子能进来住了：有炉火、有书墙，阁楼上给你留了一张床。",
+    "You can now stay in the house by the lake: a fire, a wall of books, and a bed for you up in the loft."
+   ],
+   "to": "a:loft",
+   "way": "dot"
+  },
+  {
+   "id": "v31-town",
+   "date": "2027-01-01",
+   "ver": "v3.1",
+   "text": [
+    "工作台上多了一座毛毡苏七镇，点一下就能走进去玩。",
+    "There is a little felt Suqi Town on the desk. Tap it and walk in."
+   ],
+   "to": "p:model",
+   "way": "dot"
+  },
+  {
+   "id": "v31-ask",
+   "date": "2027-01-01",
+   "ver": "v3.1",
+   "text": [
+    "我不在的时候，屋里的 AI 阿鱼可以陪你聊。",
+    "When I’m not around, the AI Ayu in the house can keep you company."
+   ],
+   "to": "p:ask",
+   "way": "dot"
+  }
+ ]
+}
