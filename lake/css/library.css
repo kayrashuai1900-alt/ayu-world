@@ -1,0 +1,41 @@
+/* 书墙：书脊立在一条木板上，浮在屋子前面 */
+#thing .lib{width:min(940px,100%);display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(10px,2.2vh,24px);color:var(--lit);text-shadow:var(--halo)}
+#thing .lib .top{display:grid;gap:6px;justify-items:start}
+#thing .lib h2{font:clamp(28px,3.2vw,40px)/1.25 var(--hand)}
+#thing .lib .hint{font:clamp(17px,1.5vw,20px)/1.6 var(--hand);opacity:.92}
+#thing .lib .top .btn{margin-top:6px;text-shadow:none}#thing .lib .top .btn small{font:14px var(--read);opacity:.7}
+#thing .lib .row{display:grid;grid-template-columns:minmax(0,13.5em) minmax(0,1fr);gap:clamp(12px,2.4vw,30px);align-items:end}
+#thing .lib .lbl{font:clamp(17px,1.5vw,20px)/1.6 var(--hand);display:grid;gap:.5em;padding-bottom:20px}
+#thing .lib .rack{display:flex;align-items:flex-end;gap:5px;padding:16px 16px 0;min-height:120px;border-bottom:13px solid #6f4c31;border-radius:0 0 3px 3px;box-shadow:0 14px 22px -14px rgba(10,6,3,.9),inset 0 -1px 0 #8a6344;overflow-x:auto;overflow-y:visible;scrollbar-width:none}
+#thing .lib .rack::-webkit-scrollbar{display:none}
+.spine{flex:none;position:relative;writing-mode:vertical-rl;display:flex;align-items:center;gap:10px;height:var(--h);width:var(--w);padding:14px 0 12px;background:var(--c);color:#fbf3e2;font:19px/1 var(--hand);letter-spacing:.06em;text-shadow:0 1px 1px rgba(0,0,0,.35);border-radius:3px 3px 1px 1px;box-shadow:inset 3px 0 0 rgba(255,255,255,.13),inset -5px 0 7px rgba(0,0,0,.26),inset 0 -9px 0 rgba(0,0,0,.14),0 8px 14px -8px rgba(0,0,0,.7);transition:transform .2s cubic-bezier(.2,.8,.3,1);cursor:pointer;overflow:hidden;white-space:nowrap}
+.spine:hover,.spine:focus-visible{transform:translateY(-13px)}.spine:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.spine .ti{overflow:hidden;text-overflow:ellipsis;max-height:100%}
+.spine .by{font:12.5px/1 var(--read);opacity:.78;margin-inline-start:auto;letter-spacing:.04em}
+.spine.mark::before{content:"";position:absolute;top:0;left:50%;width:9px;height:30px;margin-left:-4.5px;background:var(--red);clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%);box-shadow:0 1px 2px rgba(0,0,0,.4)}
+.spine.mark{padding-top:38px}
+.spine.add{--c:transparent;--w:46px;--h:176px;color:var(--lit);border:1.5px dashed rgba(255,244,222,.6);box-shadow:none;margin-left:12px;font-size:17px}
+:lang(en) .spine{font-size:14.5px;letter-spacing:.01em}:lang(en) #thing .lib{gap:10px}
+#thing .lib .yours{font:16px/1.6 var(--hand);opacity:.85}
+#thing .reading{width:min(1000px,100%);display:grid;gap:8px;justify-items:center}
+#thing .reading .shelfback .link{color:var(--lit);text-shadow:var(--halo);font:17px var(--hand)}
+.leaf.txt{justify-content:flex-start;gap:.35em}.leaf.txt.zh p{text-indent:2em}.leaf.txt .when{text-indent:0}
+.leaf.eps{justify-content:flex-start;gap:1.1em}.leaf.eps .ep{display:grid;gap:.1em}.leaf.eps .aside{color:var(--lake)}
+.leaf.front .when{margin-top:-.2em}
+#thing .letter.rec textarea{height:108px}#thing .letter.rec input[type=text]{margin-top:6px}#thing .letter.rec .link{font:16px var(--hand);color:var(--soft)}
+@media(max-width:760px){#thing .lib .row{grid-template-columns:minmax(0,1fr);gap:4px}#thing .lib .lbl{padding-bottom:0}.spine{font-size:17px}
+  #thing .lib .rack{padding:16px 10px 0;gap:4px}#thing .lib .spine{flex:0 1 var(--w);min-width:35px}#thing .lib .spine.add{margin-left:8px}}      /* 屏幕窄就把书脊收窄一点，一排都放得下 */
+
+/* 显示屏上的那一页：一块亮着的屏，字是白的 */
+#thing .onscreen{width:min(720px,100%);padding:clamp(22px,3.4vw,40px) clamp(22px,3.6vw,44px);border-radius:14px;background:linear-gradient(160deg,rgba(26,36,58,.82),rgba(14,20,34,.88));box-shadow:0 0 0 1px rgba(190,215,255,.16),0 0 60px -10px rgba(120,170,255,.35),var(--lift);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#eef3ff;display:grid;gap:clamp(12px,2vh,20px)}
+#thing .onscreen h2{font:clamp(26px,3vw,36px)/1.25 var(--hand)}
+#thing .onscreen ul{list-style:none;margin:0;padding:0;display:grid}
+#thing .onscreen li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 18px;align-items:center;padding:14px 0;border-top:1px solid rgba(190,215,255,.14)}
+#thing .onscreen h3{font:clamp(20px,2vw,24px)/1.35 var(--hand)}
+#thing .onscreen li p{font:15.5px/1.7 var(--read);color:#c9d4ea;max-width:34em;text-wrap:pretty}
+#thing .onscreen small{font:12.5px/1.6 var(--read);color:#8e9bb6}
+#thing .onscreen .dot{font:13px/1 var(--read);color:#9fe0b8;display:flex;align-items:center;gap:7px;white-space:nowrap}
+#thing .onscreen .dot::before{content:"";width:7px;height:7px;border-radius:50%;background:#7fdca4;box-shadow:0 0 8px #7fdca4}
+#thing .onscreen .btn{background:#eef3ff;color:#16203a;text-shadow:none;white-space:nowrap}
+#thing .onscreen .foot{font:clamp(18px,1.7vw,21px)/1.6 var(--hand);color:var(--gold);border-top:1px solid rgba(190,215,255,.14);padding-top:14px}
+@media(max-width:560px){#thing .onscreen li{grid-template-columns:1fr}}

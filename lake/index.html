@@ -2,31 +2,49 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<link rel="canonical" href="https://ayu.thinkinggyro.com/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ayu.thinkinggyro.com/">
+<meta property="og:title" content="阿鱼的世界 Ayu's World">
+<meta property="og:description" content="湖边的一间小屋，阿鱼带着一只猫和一只狗住在这里。进来坐坐。A small house by a lake, where Ayu lives with a cat and a dog. Come in and sit by the window.">
+<meta property="og:image" content="https://kayrashuai1900-alt.github.io/ayu-world/lake/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <title>Ayu's World</title>
-<meta name="claude:search" content="阿鱼的世界，一个可以走进去的个人主页。访客沿着一条路从傍晚走到天亮，经过十一站：路口、院子、廊下的猫、树下的书桌、码头、湖心的苏七镇、游戏角、露天电影院、晚饭和天亮，沿路可以翻手记本、看四季短片、钓鱼、给阿鱼留言。画面是实景风格的 3D 湖边小屋，有昼夜变化，文字是手写体，支持中文和英文。也可以叫它 3D 个人网站、沉浸式作品集。">
+<meta name="claude:search" content="阿鱼的世界，一个可以走进去的个人主页。湖边一间小屋，阿鱼带着一只猫和一只狗住在这里。访客沿路走到门口，被请进屋，可以看她的书桌、书架、电视里的短片，也可以在窗边坐下，什么都不做。时间跟着访客的钟，四季跟着北半球的月份。">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Ayu's World 阿鱼的世界. Walk from dusk to dawn along a lake and get to know Ayu: her short films, games and products, and the people and animals she cares about.">
-<meta name="theme-color" content="#ecd9bd">
+<meta name="description" content="Ayu's World 阿鱼的世界. A small house by a lake, where Ayu lives with a cat and a dog. Come in, look around, and sit by the window as long as you like.">
+<meta name="theme-color" content="#0f1c30">
 <link rel="preload" href="font/yozai-m.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/things.css">
+<link rel="stylesheet" href="css/library.css">
+<link rel="stylesheet" href="css/ask.css">
+<link rel="stylesheet" href="css/phone.css">
 </head>
 <body>
 <canvas id="c" aria-hidden="true"></canvas>
 <div id="veil" role="status"><p><span id="veilt">Lighting the lamps</span><i></i></p></div>
+<script>(function(){var l='';if(location.hash||/[?&](h|season|walk|now)=/.test(location.search))document.getElementById('veil').className='plain';try{l=new URLSearchParams(location.search).get('lang')||(JSON.parse(localStorage.getItem('ayu-lake-v1')||'{}')||{}).lang||''}catch(e){}
+if(!l)l=/^zh/i.test((navigator.languages&&navigator.languages[0])||navigator.language||'')?'zh':'en';if(l==='zh'){document.documentElement.lang='zh-CN';document.title='阿鱼的世界';document.getElementById('veilt').textContent='正在点灯'}})()</script>
 <header id="top">
-  <button id="where" type="button"></button>
+  <button id="time" type="button"></button>
   <nav aria-label="Settings">
     <button id="quick" type="button"></button>
+    <button id="news" type="button" hidden><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.4 16.6v-5.2a5.6 5.6 0 0111.2 0v5.2l1.6 1.9H4.8z"/><path d="M10.2 21.2h3.6"/></svg></button>
+    <button id="lamp" type="button" aria-pressed="true" hidden><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="shade" d="M8.4 3.5h7.2l3 8.2H5.4z"/><path d="M12 11.7v8.6M8.4 20.5h7.2"/></svg></button>
     <button id="lang" type="button"></button>
-    <button id="snd" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/><path class="wave" d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+    <button id="snd" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/><path class="wave" d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
   </nav>
 </header>
 <main>
   <div id="hots"></div>
   <div id="says"></div>
-  <div id="cap" aria-live="polite"></div>
-  <div id="picks"></div>
-  <div id="ways"><button id="back" type="button" hidden></button><button id="fwd" type="button"><span></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><p id="hint"></p></div>
+  <div id="foot">
+    <div id="cap" aria-live="polite"></div>
+    <p id="hint" class="gone"></p>
+    <div id="picks"></div>
+    <div id="ways"><button id="back" type="button" hidden></button><div id="side"></div><button id="fwd" type="button"><span></span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+  </div>
   <div id="thing" class="thing" hidden></div>
   <div id="flat" hidden></div>
 </main>

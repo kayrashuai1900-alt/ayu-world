@@ -3,48 +3,99 @@
 let lang = 'en';
 export const setLang = l => { lang = l === 'en' ? 'en' : 'zh'; };
 export const getLang = () => lang;
+export const VERSION = 'v3.2  2027-01-01';   // 地图右下角的小字，用来确认线上是哪一版
 // 手写字体里的弯引号是全角的，英文里换成直的
 export const t = p => p == null ? '' : typeof p === 'string' ? p : lang === 'en' ? (p[1] ?? p[0]).replace(/[’‘]/g, "'").replace(/[“”]/g, '"') : p[0];
 
 export const UI = {
   title: ['阿鱼的世界', 'Ayu’s World'], motto: ['Make the world just a little better.', 'Make the world just a little better.'],
   loading: ['正在点灯', 'Lighting the lamps'], enter: ['走过去', 'Walk in'],
-  walk: ['往前走', 'Walk on'], back: ['回头', 'Back'], hintKeys: ['滚轮、空格或点这里', 'Scroll, press space, or tap here'], hintTouch: ['上滑，或点这里', 'Swipe up, or tap here'],
-  resume: ['赶时间？看阿鱼简历', 'In a hurry? See Ayu’s card'], map: ['这是哪儿', 'Where am I'], sound: ['声音', 'Sound'], soundOn: ['声音开着', 'Sound on'], soundOff: ['声音关着', 'Sound off'],
+  walk: ['往前走', 'Walk on'], back: ['回头', 'Back'], hintKeys: ['滚一下滚轮，也能往前走', 'You can scroll to walk, too'], hintTouch: ['往上滑也能走', 'You can swipe up, too'], dots: ['鼠标靠近小点，看看那是什么', 'Move near a dot to see what it is'], dotsTouch: ['亮着的小点都能点', 'You can tap the small lights'],
+  resume: ['简历', 'Résumé'], map: ['这是哪儿', 'Where am I'], sound: ['声音', 'Sound'], soundOn: ['声音开着', 'Sound on'], soundOff: ['声音关着', 'Sound off'],
   close: ['放回去', 'Put it back'], prev: ['上一页', 'Previous'], next: ['下一页', 'Next'], shut: ['合上', 'Close'], closer: ['拿近看', 'Look closer'],
-  again: ['再走一遍', 'Walk it again'], copy: ['复制', 'Copy'], copied: ['已复制', 'Copied'], open: ['打开', 'Open'], newTab: ['在新窗口打开', 'Open in a new tab'],
+  again: ['回屋', 'Back to the house'], copy: ['复制', 'Copy'], copied: ['已复制', 'Copied'], open: ['打开', 'Open'], newTab: ['在新窗口打开', 'Open in a new tab'],
   nogl: ['你的浏览器画不出这片湖。下面是这个世界里的东西，可以直接看。', 'Your browser can’t draw this lake. Here is what’s in this world, to read directly.'],
   lang: ['EN', '中'], langLabel: ['Switch to English', '切换到中文'], you: ['你', 'You'],
 };
 
-// ---------- 十一站 ----------
 export const STOPS = [
-  { id: 'road', clock: '18:40', name: ['路上', 'The road'], lines: [
+  { id: 'road', name: ['路上', 'On the road'], lines: [
+    ['在冰岛那次，我看到了我的 dreamland，所以我想留在这里。', 'That time in Iceland, I saw my dreamland. So I want to stay here.'],           // 阿鱼原话，英文 ✎
     ['2023 年夏末，我一个人开着一辆特斯拉环冰岛。', 'Late summer, 2023. I drove a Tesla around Iceland on my own.'],
-    ['有一段三百公里，路上一个人也没有。', 'For three hundred kilometres there was nobody else on the road.'],
     ['直到湖边出现一间小屋，一个男人和他的金毛正在做晚饭。那一刻很安静。', 'Then a small house appeared by a lake. A man and his golden retriever were making dinner. It was very quiet.'],
-    ['后来，我也做了一间。', 'Later, I made one of my own.'],                              // ✎
-    ['你正好路过。', 'And you happen to be passing by.'] ] },                            // ✎
-  { id: 'cross', clock: '19:00', name: ['路口', 'The crossroads'], lines: [['喜多来接你了。', 'Xiduo has come to meet you.']] },   // ✎
-  { id: 'yard', clock: '19:25', name: ['院子', 'The yard'], lines: [] },
-  { id: 'porch', clock: '19:50', name: ['廊下', 'The porch'], lines: [['有只猫在睡觉。', 'A cat is asleep here.']] },             // ✎
-  { id: 'desk', clock: '20:10', name: ['树下的书桌', 'The desk under the birch'], lines: [['每一本书，都是我的一段回忆。', 'Every book holds one of my memories.']] },
-  { id: 'dock', clock: '20:35', name: ['码头', 'The dock'], lines: [['这些东西对我来说，是有人陪伴过的记忆。', 'To me, these are memories of people who kept me company.']] },
-  { id: 'town', clock: '21:05', name: ['苏七镇', 'Suqi Town'], lines: [
+    ['我是阿鱼。我喜欢把想法变成可以体验的东西。', 'I’m Ayu. I like turning ideas into things you can experience.'],
+    ['后来，我也给自己做了一间。我和一只猫、一只狗住在这里。', 'Later, I made one of my own. I live here with a cat and a dog.'],                 // ✎
+    ['你正好路过。进来坐坐吧。', 'And you happen to be passing by. Come in and sit for a while.'] ] },          // ✎
+  { id: 'cross', name: ['路口', 'The crossroads'], lines: [['喜多来接你了。', 'Xiduo has come to meet you.']] },   // ✎
+  { id: 'yard', name: ['门口', 'At the door'], lines: [], fwd: ['进屋', 'Go inside'] },
+  { id: 'home', name: ['屋里', 'Inside'], fwd: ['到窗边坐下', 'Sit by the window'], back: ['出门', 'Step outside'], lines: [['这里是我主要生活的地方。随便看，随便坐。', 'This is where I mostly live. Look around, sit anywhere.']] },      // ✎
+  { id: 'seat', name: ['窗边', 'By the window'], fwd: ['出门走走', 'Go for a walk'], back: ['站起来', 'Stand up'], lines: [['这个位子是给你留的。什么都不做也可以。', 'This seat was kept for you. You don’t have to do anything.']] },   // ✎
+  { id: 'dock', back: ['回屋', 'Back to the house'], name: ['码头', 'The dock'], lines: [['这些东西对我来说，是有人陪伴过的记忆。', 'To me, these are memories of people who kept me company.']] },
+  { id: 'town', name: ['苏七镇', 'Suqi Town'], lines: [
     ['8 个月。我把我们的爱情，做成了一座可以走进去的小镇。欢迎你来。', '8 months. I turned our love story into a small town you can walk into. Welcome.'],
     ['人们常说，人与人相遇的缘分，是万分之一的偶然。所以我们歌颂爱情。', 'People say that two people meeting is a one-in-ten-thousand chance. That is why we sing about love.'] ] },
-  { id: 'games', clock: '21:30', name: ['游戏角', 'The game corner'], lines: [['7 天。我做的另一款赛车游戏，陪我开一局？', '7 days. Another game I made, a racing one. Fancy a round?']] },
-  { id: 'cinema', clock: '22:10', name: ['爱 AI 电影院', 'The AI cinema'], lines: [['2 周，40 集。零剪辑基础的我，和 AI 小克拍了一部迷你剧。来看看？', '2 weeks, 40 episodes. I had never edited a film, and I made a mini-series with my AI partner Xiaoke. Come and see?']] },
-  { id: 'dinner', clock: '23:00', name: ['开饭', 'Dinner'], lines: [] },
-  { id: 'dawn', clock: '05:50', name: ['天亮', 'Dawn'], lines: [] },
+  { id: 'cinema', name: ['爱 AI 电影院', 'The AI cinema'], short: ['电影院', 'Cinema'], lines: [['2 周，40 集。零剪辑基础的我，和 AI 小克拍了一部迷你剧。来看看？', '2 weeks, 40 episodes. I had never edited a film, and I made a mini-series with my AI partner Xiaoke. Come and see?']] },
 ];
+
+// ---------- 屋里 ----------
+export const HOME = {
+  ayu: ['阿鱼', 'Ayu'], desk: ['工作台', 'The workbench'], shelf: ['书墙', 'The book wall'], music: ['唱片和电台', 'Records and radio'], film: ['幕布', 'The film screen'], madeName: ['我做过的东西', 'Things I made'],
+  made: [['Phantom 无人机', 'Phantom drone'], ['Action 运动相机', 'Action camera'], ['RoboMaster S1', 'RoboMaster S1'], ['机甲大师赛的 mini 奖杯', 'RoboMaster mini trophy']], madeLine: ['这些都是我曾经做出来的产品和相关的项目。', 'These are products I once made, and the projects around them.'],
+  madeBook: ['翻到手记里那一页', 'Open that page in the notebook'], card: ['名片', 'Business card'], cardLine: ['Trip 公司，高级产品经理负责人。', 'Trip. Senior product manager, team lead.'], badge: ['工牌', 'My badge'], badgeLine: ['HKUST 的工牌，上面有一只火鸟。', 'My HKUST badge, with the firebird on it.'], putBack: ['放回去', 'Put it back'],   // ✎ 这一行是照她列的物件写的   // ✎ 英文是我译的
+  loft: ['阁楼客房', 'The guest loft'], lie: ['躺下，看星星', 'Lie down and watch the stars'], lieDay: ['躺一会儿', 'Lie down for a while'], lieLine: ['这张床是留给你的。', 'This bed is for you.'], sleep: ['睡到天亮', 'Sleep until morning'], getUp: ['起来', 'Get up'], night: ['晚安。', 'Good night.'], morning: ['早。你在这儿住了一晚。', 'Good morning. You stayed the night.'],   // ✎ 客房
+  townModel: ['毛毡版苏七镇', 'Suqi Town, in felt'], townStory: ['这个小镇的来历', 'How this town came to be'], townDone: ['看好了', 'Done looking'],   // ✎ 工作台上的小模型
+  guest: ['给你备好的', 'Set out for you'], guestLine: ['毛巾是干净的，拖鞋在床边。想住几天都行。', 'Clean towels, and slippers by the bed. Stay as many days as you like.'], craft: ['手工桌', 'The craft table'], felt: ['毛毡小镇', 'The felt town'], tools: ['小工具', 'Small tools'], flower: ['花房', 'The flower corner'], easel: ['画架', 'The easel'], easelLine: ['画到一半。画的就是窗外这片湖。', 'Half finished. It’s the lake outside this window.'],   // ✎
+  tv: ['电视', 'The TV'], table: ['岛台', 'The kitchen island'], stove: ['炉边', 'By the stove'],
+  window: ['窗边的位子', 'The window seat'], rooms: ['屋里逛逛', 'Around the house'], door: ['出门走走', 'Go for a walk'], back: ['站回屋中间', 'Step back'], look: ['动一动鼠标，可以四处看', 'Move the mouse to look around'], lookTouch: ['左右拖一拖，可以四处看', 'Drag sideways to look around'],
+  laptop: ['电脑里的小工具', 'Small tools on the laptop'], films: ['看我们拍的短片', 'Watch our films'], playRally: ['开一局落日飞车', 'Play Sunset Rally'], rallyMore: ['这个游戏', 'About this game'], bigger: ['去露天电影看大的', 'Watch on the big screen outside'], off: ['关掉电视', 'Turn the TV off'],
+  talk: ['和阿鱼聊聊', 'Talk to Ayu'], leave: ['我该走了', 'I should go'], goHome: ['回屋', 'Back to the house'], goSeat: ['回窗边坐着', 'Back to the window seat'],
+  journal: ['你的手账', 'Your journal'], lightOn: ['开灯', 'Lights on'], lightOff: ['关灯', 'Lights off'], season: ['换个季节', 'Another season'], seasons: [['春', 'Spring'], ['夏', 'Summer'], ['秋', 'Autumn'], ['冬', 'Winter']], today: ['回到今天', 'Back to today'],
+  wx: [['晴', 'clear'], ['多云', 'cloudy'], ['下雨', 'rain'], ['下雪', 'snow'], ['起雾', 'fog']],
+  part: [['深夜', 'late night'], ['清晨', 'early morning'], ['上午', 'morning'], ['中午', 'midday'], ['下午', 'afternoon'], ['傍晚', 'evening'], ['夜里', 'night']],
+  rest: ['“想坐多久都行。”动一下鼠标，字就回来。', '“Stay as long as you like.” Move the mouse and the words come back.'], restTouch: ['“想坐多久都行。”点一下屏幕，字就回来。', '“Stay as long as you like.” Tap and the words come back.'],
+  doing: {                                                                                // ✎ 阿鱼在做什么，她自己说
+    type: ['我在干活，远程办公。你随意，有事叫我。', 'I’m working, remotely. Make yourself at home, and call me if you need me.'],
+    craft: ['我在做手工。你随意。', 'I’m making something by hand. Make yourself at home.'],
+    cook: ['我在做饭，一会儿就好。', 'I’m cooking. It won’t be long.'],
+    read: ['我在看书。你随意。', 'I’m reading. Make yourself at home.'],
+    fish: ['我在钓鱼。小声点，鱼会跑。', 'I’m fishing. Quietly, or the fish will go.'],
+    doze: ['（她看着书睡着了。）', '(She fell asleep over her book.)'],
+  },
+};
+export const TIME = {                                                                     // ✎ 左上角的钟
+  title: ['这里的时间', 'Time here'], season: ['换季节', 'Change the season'], date: ['年月日', 'Date'], clock: ['时间', 'Time'], speed: ['倍速', 'Speed'],
+  year: ['年', 'Year'], month: ['月', 'Month'], day: ['日', 'Day'], hour: ['点', 'Hour'], minute: ['分', 'Minute'],
+  rates: [['real', ['照常', 'As usual']], ['hour', ['一分钟一小时', '1 min = 1 hour']], ['day', ['一分钟一天', '1 min = 1 day']], ['year', ['一分钟一年', '1 min = 1 year']]],
+  now: ['回到现在', 'Back to now'], map: ['地图', 'Map'],
+  arrive: ['刚进来的时候，湖边总是这片极光夜。拨一拨，就换成你要的时间。', 'When you first arrive, the lake is always in this aurora night. Turn a wheel to choose your own time.'],
+  holdNote: ['钟点停在 {t}，日子在往前走。', 'The hour holds at {t} while the days run on.'], zone: ['你的时区：', 'Your time zone: '],
+};
+export const JOURNAL = {                                                                  // ✎
+  title: ['你的手账', 'Your journal'], sub: ['这一本是你的。只存在你自己的设备上，别人看不到，阿鱼也看不到。', 'This one is yours. It is kept only on your own device. Nobody else can read it, not even Ayu.'],
+  first: ['第一次来', 'First visit'], nth: ['第 {n} 次来', 'Visit {n}'], and: ['，', ', '], end: ['。', '.'], you: ['你', 'You '],
+  write: ['写点什么', 'Write something'], ph: ['今天想记下的事', 'Something to remember from today'], saved: ['记下了', 'Saved'],
+  did: { in: ['进了屋', 'came inside'], sat: ['在窗边坐了一会儿', 'sat by the window'], slept: ['在阁楼住了一晚', 'slept in the loft'], cat0: ['摸了求求', 'stroked Qiuqiu'], film: ['看了短片', 'watched a film'], town: ['去了苏七镇', 'went to Suqi Town'], rally: ['开了一局落日飞车', 'drove a round of Sunset Rally'],
+    squish: ['捏了捏捏乐', 'played with the squishy'], book: ['翻了阿鱼的手记', 'read Ayu’s notebook'], tool: ['用了小工具', 'tried a small tool'], fish: ['钓了鱼', 'went fishing'], radio: ['听了收音机', 'listened to the radio'], letter: ['给阿鱼写了信', 'wrote to Ayu'], talk: ['和阿鱼聊了聊', 'talked with Ayu'] },
+  none: ['路过', 'passed by'],
+};
+export const RADIO2 = {                                                                   // ✎
+  on: ['打开收音机', 'Turn the radio on'], off: ['关掉收音机', 'Turn the radio off'], next: ['换个台', 'Next station'],
+  band: ['换一类', 'Another kind'], more: ['再找几个台', 'Find more stations'], tuning: ['正在调台…', 'Tuning…'],
+  stations: [['湖边', 'Lakeside'], ['炉火', 'Fireside'], ['清晨', 'First light']], playing: ['正在放：', 'Playing: '],
+  house: ['屋子自己弹的', 'The house’s own tunes'],
+  fallback: ['外面的台这会儿接不上，先听屋子自己弹的。', 'The stations are out of reach just now, so the house is playing its own tunes.'],
+  none: ['没找到新的台。', 'No new stations turned up.'],
+  note: ['这些是世界各地电台自己的直播，声音从电台直接传过来。', 'These are live broadcasts from stations around the world, straight from each station.'],
+};
+
 export const SAY = {
-  hello: [['Hi～欢迎你来，我的朋友！我是阿鱼。', 'Hi! Welcome, my friend. I’m Ayu.'], ['饭还要一会儿，先到处走走吧。', 'Dinner will be a while. Have a wander first.']],   // 第二句 ✎
+  hello: [['Hi～欢迎你来，我的朋友！我是阿鱼。', 'Hi! Welcome, my friend. I’m Ayu.'], ['门开着，进来吧。', 'The door’s open. Come in.']],   // 第二句 ✎
+  again: [['你又来啦。', 'You’re back.'], ['门没锁，进来吧。', 'The door’s never locked. Come in.']],                  // ✎ 回头客
   cat: ['它叫求求。', 'This is Qiuqiu.'],                                                // ✎
   petHint: ['摸摸它', 'Stroke the cat'],
   ke: ['你好呀，我是小克，和阿鱼一起干活的 AI 伙伴。想看哪一集？我给你留了好位置。', 'Hello! I’m Xiaoke, the AI partner who works with Ayu. Which episode would you like? I saved you a good seat.'],
   keNext: ['下一集也不错哦。', 'The next one is good, too.'],
-  seat: ['饭好了，坐吧。这个位子是给你留的。', 'Dinner’s ready. Sit down. This seat was kept for you.'],          // ✎
+  seat: ['坐吧。', 'Have a seat.'],          // ✎
   ask: ['今天想和我聊点什么？', 'What would you like to talk about today?'],
   seen: {
     film: ['你看过爱 AI 电影院啦？感觉怎么样？', 'You’ve been to the AI cinema? How was it?'],
@@ -68,7 +119,8 @@ export const SAY = {
 // ---------- 路口 ----------
 const visited = ['去过。', 'I’ve been here.'], nowIn = ['现在常在的城市之一。', 'One of the cities I spend time in now.'];
 export const PLACES = [
-  [['冰岛', 'Iceland'], ['2023 年夏末，一个人，一辆特斯拉，环岛自驾。', 'Late summer, 2023. Just me, a Tesla and the road around Iceland.']],
+  [['冰岛', 'Iceland'], ['2023 年夏末，一个人，一辆特斯拉，环岛自驾。', 'Late summer, 2023. Just me, a Tesla and the road around Iceland.'],
+    ['在冰岛那次我看到了我的 dreamland，所以我想留在这里。', 'On that trip to Iceland I saw my dreamland. That’s why I want to stay here.']],   // 阿鱼 12-30 的原话；英文 ✎
   [['挪威', 'Norway'], visited], [['英国', 'UK'], visited], [['德国', 'Germany'], visited],
   [['中东', 'Middle East'], ['做海外直播时的用户在这里。', 'People here used the live-streaming product I worked on.']],
   [['日本', 'Japan'], ['去过，也做过这里的海外直播。', 'I’ve visited, and I worked on live streaming for people here.']],
@@ -155,6 +207,55 @@ export const BOOKS = {
   psy: [['心理学与生活', 'Psychology and Life'], ['社会心理学', 'Social Psychology'], ['自卑与超越', 'What Life Could Mean to You']],
   me: [['平凡的世界', 'Ordinary World'], ['白夜行', 'Journey Under the Midnight Sun'], ['红楼梦', 'Dream of the Red Chamber'], ['窄门', 'Strait Is the Gate']],
 };
+// ---------- 书墙：抽一本下来读 ----------
+// ✎ 这一段的说明、七本书的简介都是我补的，阿鱼可以在编辑页里改；书里阿鱼自己写的字原样不动。
+export const LIBRARY = {
+  title: ['书墙', 'The book wall'], take: ['抽一本书下来', 'Take a book down'],
+  hint: ['抽一本下来读。读到哪一页，下次来还在那一页。', 'Take one down. Next time you come, it opens where you stopped.'],
+  mine: ['这几本，是我自己写的。', 'These few, I wrote myself.'],
+  resume: ['接着读', 'Keep reading'], at: ['读到第', 'page '], atEnd: ['页', ''], back: ['放回书架', 'Back on the shelf'], done: ['读完了。', 'That’s the end.'],
+  zhOnly: ['这一本只有中文。', 'This one is in Chinese only.'],
+  about: ['这本书讲什么', 'What it is about'], partial: ['这里只放了简介，没有放全书。想读的话，去找一本纸的。', 'Only a short introduction is kept here, not the book itself. To read it, find a paper copy.'],
+  excerpt: ['第一回 · 开头', 'Chapter One · the opening'],
+  ten: { by: ['阿鱼', 'Ayu'] },
+  cats: { title: ['为什么猫咪要在深夜开会？', 'Why do cats hold meetings late at night?'], by: ['阿鱼，2020 年', 'Ayu, 2020'], note: ['2020 年在大疆写的故事，DJI 疆小喵从这里来。', 'A story I wrote at DJI in 2020. DJI 疆小喵 came from here.'] },
+  seasons: { title: ['和小克的四季', 'Four seasons with Ke'], by: ['阿鱼和小克', 'Ayu and Ke'], note: ['四十集短片的创作者手记。片子在幕布上放。', 'Creator’s notes for forty short films. The films play on the screen.'], ask: ['留给你的问题', 'A question for you'] },
+  fav: [
+    { by: ['理查德·格里格、菲利普·津巴多', 'Richard Gerrig & Philip Zimbardo'], about: ['一本心理学的入门教科书。从感觉、记忆、学习，讲到情绪、人格和心理障碍，例子都取自日常生活。', 'An introductory psychology textbook. It runs from sensation, memory and learning to emotion, personality and mental disorders, with examples taken from everyday life.'] },
+    { by: ['戴维·迈尔斯', 'David Myers'], about: ['讲人在别人面前会怎样想、怎样被影响、怎样相处：从众、说服、偏见、吸引和帮助。', 'How people think about, influence and relate to one another: conformity, persuasion, prejudice, attraction and helping.'] },
+    { by: ['阿尔弗雷德·阿德勒', 'Alfred Adler'], about: ['阿德勒说，人人都有自卑感，要紧的是怎样对待它；人生的意义，在于对别人的兴趣和与人合作。', 'Adler says everyone feels inferior at times, and what matters is what we do with that feeling; the meaning of life lies in interest in others and in cooperation.'] },
+    { by: ['路遥', 'Lu Yao'], about: ['1975 到 1985 年的陕北。孙少安、孙少平两兄弟，在黄土地上各自走出自己的路。', 'Northern Shaanxi, 1975 to 1985. Two brothers, Sun Shao’an and Sun Shaoping, each find their own way on the loess plateau.'] },
+    { by: ['东野圭吾', 'Keigo Higashino'], about: ['大阪一桩当铺老板的命案之后，嫌疑人的女儿和被害人的儿子各自长大，一位警察追了十九年。', 'After a pawnbroker is murdered in Osaka, the suspect’s daughter and the victim’s son grow up apart, and one detective keeps following the case for nineteen years.'] },
+    { by: ['曹雪芹', 'Cao Xueqin'], about: ['贾府由盛转衰。贾宝玉、林黛玉、薛宝钗，和大观园里一群女儿的故事。', 'The rise and fall of the Jia household, and the story of Jia Baoyu, Lin Daiyu, Xue Baochai and the young women of the Grand View Garden.'],
+      text: ['此开卷第一回也。作者自云：因曾历过一番梦幻之后，故将真事隐去，而借“通灵”之说，撰此《石头记》一书也。故曰“甄士隐”云云。', '但书中所记何事何人？自又云：“今风尘碌碌，一事无成，忽念及当日所有之女子，一一细考较去，觉其行止见识，皆出于我之上。何我堂堂须眉，诚不若彼裙钗哉？”', '满纸荒唐言，一把辛酸泪。', '都云作者痴，谁解其中味？'] },
+    { by: ['安德烈·纪德', 'André Gide'], about: ['杰罗姆爱着表姐阿丽莎，阿丽莎也爱他，却为了更高的信仰，一步一步退开。', 'Jérôme loves his cousin Alissa, and she loves him, yet for the sake of a higher faith she draws back, step by step.'] },
+  ],
+  rec: { open: ['留一本你推荐的书', 'Leave a book you recommend'], to: ['阿鱼，我想推荐你读：', 'Ayu, I think you should read:'], name: ['书名', 'The book'], why: ['为什么想推荐它（可以不写）', 'Why this one (optional)'], who: ['怎么称呼你（可以不写）', 'What should I call you (optional)'],
+    send: ['放到书架上', 'Put it on the shelf'], sending: ['正在放…', 'Putting it there…'], empty: ['先写上书名。', 'Write the title first.'],
+    ok: ['收到了，阿鱼会看到。谢谢你。', 'Got it. Ayu will see it. Thank you.'], preview: ['这里是备用的小屋，推荐送不到阿鱼那里。书名先替你记在这台设备上了。', 'This is the backup house, so it can’t reach Ayu. The title is kept on this device for now.'],
+    fail: ['没送到，等一会儿再试一次。', 'It didn’t go through. Try again in a little while.'], yours: ['你推荐过：', 'You recommended: '] },
+};
+// ---------- 屏幕上：阿鱼最近在做的事 ----------
+// ✎ 这一页是我按阿鱼说过的话整理的，阿鱼可以在编辑页里改。
+export const NOWDOING = {
+  hot: ['屏幕上：最近在做的事', 'On the screen: what I’m working on'], title: ['最近在做的事', 'What I’m working on'], doing: ['正在做', 'In progress'],
+  items: [
+    { name: ['这间湖边的屋子', 'This house by the lake'], note: ['就是你现在站的地方。我和 Claude 一起，一点一点把它搭起来，还在搭。', 'The place you are standing in. Claude and I are building it together, bit by bit, and we are still building.'], ver: true, doing: true },
+    { name: ['心理普筛与数字健康', 'Mental health screening and digital health'], note: ['我现在的创业方向，常驻上海和香港。', 'What my company works on now, between Shanghai and Hong Kong.'], doing: true },
+    { name: ['和小克的四季短片', 'Four seasons of short films with Ke'], note: ['四季，一共 40 集。从「假如 AI 有假期」聊起，聊到 AI 的世界、心理疾病和人生的大问题。', 'Four seasons, forty episodes. It starts with “what if an AI had a holiday” and goes on to the world of AI, mental illness and life’s big questions.'], go: 'film', act: ['去幕布上看', 'Watch on the screen'] },
+    { name: ['苏七镇奇缘', 'Suqi Town'], note: ['做了约 8 个月的游戏世界，讲的是我和 Toretto 的真实故事。出门往镇上走就是。', 'A game world I spent about eight months on, telling the true story of Toretto and me. It is down the road, in town.'] },
+  ],
+  foot: ['桌上永远有我想要探索的下一个项目和好奇心。', 'There is always a next project on this desk, and the curiosity to explore it.'],
+};
+// ---------- 在屋里找阿鱼说话（她的 AI） ----------
+// ✎ 界面上的字是我补的。「阿鱼会看到」的提示、关心的话那几句在 ayu-agent.js 里，是另一份定稿，不在这里改。
+export const ASK = {
+  open: ['找阿鱼问点事', 'Ask Ayu something'], short: ['问阿鱼', 'Ask Ayu'], title: ['和阿鱼说说话', 'Talk with Ayu'], who: ['阿鱼（AI）', 'Ayu (AI)'], you: ['你', 'You'],
+  ph: ['想问阿鱼什么？', 'What would you like to ask Ayu?'], send: ['说', 'Send'], thinking: ['在想', 'Thinking'], share: ['给阿鱼本人看', 'Let Ayu read this'],
+  page: ['整理成一页给阿鱼', 'Turn this into one page for Ayu'], making: ['正在整理…', 'Putting it together…'], pageHint: ['先看一遍，可以改。点了寄才会寄出去。', 'Read it through and change anything you like. Nothing is sent until you press send.'],
+  contact: ['怎么回你（邮箱、微信都行，可以不填）', 'How to reply (email or WeChat; optional)'], sendPage: ['寄给阿鱼', 'Send to Ayu'], sent: ['寄到了。', 'It has arrived.'], failed: ['没寄出去，等一会儿再试。', 'It didn’t go through. Try again in a little while.'],
+  write: ['给阿鱼写信', 'Write Ayu a letter'], again: ['重新开一段', 'Start a new conversation'],
+};
 export const SONGS = { title: ['收音机里常放的歌', 'Songs the radio keeps playing'], hint: ['点一首，去网易云听', 'Pick one to hear it on NetEase Music'],    // ✎
   list: [['我是一只鱼', '落日飞车'], ['Silent Day', '便利商店'], ['水星记', '郭顶'], ['吴哥窟', '吴雨霏'], ['My Jinji', '落日飞车'], ['爱人错过', '告五人'], ['唯一', '告五人'], ['你在终点等我', '王菲'], ['鱼', '怕胖团'], ['Sunny', 'Boney M.']] };
 export const PETS = {
@@ -183,12 +284,13 @@ export const CAT = {
       ['我看到它，灵机一动。', 'I looked at it and had an idea.'],
       ['小时候的电脑桌面上，不是有一只瑞星小狮子吗？', 'When we were kids, wasn’t there a little Rising lion living on the computer desktop?'],
       ['<u>那就让求求也住到大家的桌面上去。</u>', '<u>So let Qiuqiu live on everyone’s desktop, too.</u>']] },
-    { k: 'draft', img: 'img/cat/drafts.webp', alt: ['32 只猫的草图，其中一只上了颜色', 'Sketches of 32 cats, one of them coloured in'], cards: [['img/cat/momo.webp', ['第一只的人设：Momo，温柔，喜欢音乐、烹饪和心理学', 'Character sheet for Momo: gentle, loves music, cooking and psychology']], ['img/cat/mavic.webp', ['第二只的人设：Mavic，喜欢无人机和拼乐高，最爱看星球大战', 'Character sheet for Mavic: loves drones and Lego, and Star Wars most of all']]], ink: [
+    { k: 'draft', img: 'img/cat/drafts.webp', alt: ['32 只猫的草图，其中一只上了颜色', 'Sketches of 32 cats, one of them coloured in'], cards: [['img/cat/mavic.webp', ['第二只的人设：Mavic，喜欢无人机和拼乐高，最爱看星球大战', 'Character sheet for Mavic: loves drones and Lego, and Star Wars most of all']], ['img/cat/momo.webp', ['第一只的人设：Momo，温柔，喜欢音乐、烹饪和心理学', 'Character sheet for Momo: gentle, loves music, cooking and psychology']]], ink: [
       ['我给它写了人设，写了背景故事。其实一共设计了两只。', 'I wrote its character and its backstory. There were two cats, in fact.'],
       ['Momo 先上线，擅长倾听，喜欢音乐、烹饪和心理学。', 'Momo launched first: a good listener who loves music, cooking and psychology.'],
       ['Mavic 是工程师，喜欢玩无人机、拼乐高，最爱看《星球大战》。', 'Mavic is an engineer who loves drones and Lego, and Star Wars most of all.'],
+      ['两只都在。现在更火的是男猫 Mavic。', 'Both are still around. The one people love most now is Mavic, the boy.'],   // ✎ 照阿鱼 12-31 说的「现在火的是男猫」
       ['画是设计同事画的。画了 32 只，<u class="red">留下这一只。</u>', 'A designer colleague drew them. 32 cats, and <u class="red">this one stayed.</u>']] },
-    { k: 'eyes', img: 'img/cat/pink.webp', alt: ['疆小喵的形象预览原稿', 'The original preview sheet of 疆小喵'], say: [['喵~你好呀，初次见面，我是疆小喵。', 'Meow~ Hello, nice to meet you. I’m 疆小喵.'], ['你的工作小助手~', 'Your little helper at work~'], ['多喝热水，有益健康~', 'Drink more hot water. It’s good for you~']], ink: [
+    { k: 'eyes', img: 'img/cat/mavic-preview.webp', eyes: [[361, 508], [575, 508]], er: [12, 22], alt: ['疆小喵的形象预览：男猫 Mavic，黑白花，黄眼睛', 'Preview of 疆小喵: Mavic, the boy cat, black and white with yellow eyes'], say: [['喵~你好呀，初次见面，我是疆小喵。', 'Meow~ Hello, nice to meet you. I’m 疆小喵.'], ['你的工作小助手~', 'Your little helper at work~'], ['多喝热水，有益健康~', 'Drink more hot water. It’s good for you~']], ink: [
       ['它会动，就挂在桌面上，有任何问题都可以找它。', 'It moved. It sat on your desktop, and you could ask it anything.'],
       ['那时候还没有 AI Agent 的概念。', 'Nobody talked about AI agents back then.'],
       ['现在回头看，它和今天的桌面宠物很像。', 'Looking back, it was a lot like today’s desktop pets.']] },
@@ -226,7 +328,7 @@ export const TOWN = {
   real: ['这里讲的是我和 Toretto 的真实故事。', 'This is the true story of Toretto and me.'],        // 来自阿鱼的任务说明
   twoD: ['2026 年 5 月到 12 月，我一个人，把我们的故事还原成了一个游戏。', 'From May to December 2026, on my own, I rebuilt our story as a game.'],
   felt: ['又用了 3 周，它变成了一个可以走动的世界。', 'Three more weeks, and it became a world you can walk around in.'],
-  scan: ['手机扫码，走进我的回忆。', 'Scan with your phone and walk into my memories.'], play: ['走进苏七镇', 'Walk into Suqi Town'], phone: ['2D 版是手机竖屏玩的', 'The 2D version is made for a phone held upright'],   // phone ✎
+  scan: ['手机扫码，走进我的回忆。', 'Scan with your phone and walk into my memories.'], play: ['走进苏七镇', 'Walk into Suqi Town'], play3: ['走进 3D 毛毡版', 'Walk into the 3D felt version'], play2: ['玩 2D 版', 'Play the 2D version'], phone: ['2D 版是手机竖屏玩的', 'The 2D version is made for a phone held upright'],   // phone ✎
   shots: [['img/suqi/suqi-opening.webp', ['苏七镇的夜晚，河边挂满灯笼，两个人在桥头挥手', 'Suqi Town at night, lanterns along the river, two people waving by the bridge']], ['img/suqi/suqi-harbour.webp', ['码头上停着一艘乌龟船', 'A turtle-shaped boat moored at the harbour']], ['img/suqi/suqi-letter.webp', ['一个人坐在书桌前写信', 'Someone writing a letter at a desk']]],
   couple: ['img/suqi/couple-felt.webp', ['毛毡版里的两个人', 'The two of us in the felt version']],
 };
@@ -259,7 +361,7 @@ export const LETTER = {
   body: ['想说的话', 'What you’d like to say'], name: ['怎么称呼你', 'What should I call you'], contact: ['怎么回你（邮箱、微信都行，可以不填）', 'How to reply (email or WeChat; optional)'],
   send: ['投进邮筒', 'Post it'], sending: ['正在寄…', 'Posting…'], empty: ['先写一句话再寄。', 'Write a line before posting.'],
   ok: ['信寄到了。谢谢你。', 'Your note has arrived. Thank you.'],                                  // ✎
-  preview: ['这里是预览，信还寄不出去。想找我，可以直接发邮件：', 'This is a preview, so the note can’t be posted yet. To reach me, email me directly:'],   // ✎
+  preview: ['这里是备用的小屋，信寄不出去。想找我，可以直接发邮件：', 'This is the backup house, so notes can’t be posted from here. To reach me, email me directly:'],   // ✎
   fail: ['没寄出去。可以再试一次，或者直接发邮件：', 'It didn’t go through. Try again, or email me directly:'],   // ✎
   busy: ['寄得太勤了，等一会儿再试。', 'Too many notes at once. Try again in a little while.'],          // ✎
   mailto: ['用邮件写', 'Write an email instead'],
@@ -278,4 +380,8 @@ export const CARD = {
   open: ['一页名片', 'One-page card'],                                                         // ✎              // ✎
 };
 export const DAWN = { card: ['今天的湖', 'The lake today'], save: ['存下这张明信片', 'Save this postcard'], saved: ['存好了', 'Saved'], hold: ['长按或右键图片，可以存下来', 'Press and hold or right-click the picture to save it'], from: ['阿鱼的世界', 'Ayu’s World'], write: ['给阿鱼留一句话', 'Leave Ayu a note'] };
-export const MAPT = { title: ['从傍晚到天亮', 'From dusk to dawn'], here: ['你在这儿', 'You are here'] };
+// ---------- 右上角的更新提示 ----------
+// 每一条更新不写在这里，在编辑页（edit.html）里加；这里只是按钮上的字  ✎
+export const NEWS = { label: ['更新', 'New'], title: ['最近更新', 'What’s new'], unread: ['{n} 条没看过', '{n} unread'], go: ['去看看', 'Take me there'], ok: ['知道了', 'Got it'] };
+
+export const MAPT = { title: ['阿鱼的湖边小屋', 'Ayu’s house by the lake'], here: ['你在这儿', 'You are here'] };

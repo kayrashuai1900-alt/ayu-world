@@ -24,6 +24,7 @@ void main(){
   float F=.022+.978*pow(1.-max(dot(N,V),0.),5.);
   vec4 q=uReflM*vec4(vP.x-n.x*min(L,46.)*.55,0.,vP.z-n.y*min(L,46.)*1.6,1.); vec2 ru=q.xy/q.w;
   vec3 R=texture(uRefl,clamp(ru,.002,.998)).rgb;
+  if(far>.5){ vec2 e=vec2(0.,1.6/float(textureSize(uRefl,0).y)); R=min(R,min(texture(uRefl,clamp(ru+e,.002,.998)).rgb,texture(uRefl,clamp(ru-e,.002,.998)).rgb)); }      // 对岸水边那一行会取到山脚底下的天，亮成一道细线：取上下最暗的
   // 水底：岸边看得见石子，深处是湖的颜色
   float k=1.-exp(-max(dep,0.)*1.15);
   vec2 bp=p+n*1.4; float st=vnoise(bp*4.)*.6+vnoise(bp*11.)*.4;

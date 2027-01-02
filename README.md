@@ -13,6 +13,12 @@
 
 键盘支持方向键 ↑ ↓ 和 Page Up、Page Down 逐站浏览，Home、End 前往开头和结尾，Esc 关闭当前窗口。
 
+## 湖边的小屋（备用站）
+
+**[进入湖边的小屋](https://kayrashuai1900-alt.github.io/ayu-world/lake/)**
+
+[ayu.thinkinggyro.com](https://ayu.thinkinggyro.com/) 的备用地址，文件在 [lake/](lake/)。主站打不开时，从这里进。备用站不能寄信，也不能和 AI 阿鱼聊天，短片要从主站读取。
+
 ## 本地打开
 
 下载完整仓库，解压后用浏览器打开 `index.html`。也可以在仓库根目录启动本地预览。
